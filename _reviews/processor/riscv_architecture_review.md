@@ -2,8 +2,8 @@
 
 **Date:** 2026-07-01
 **Scope:** Instruction set conformance, CPU core correctness, toolchain
-interoperability with standard Linux RISC-V tooling, and FPGA synthesizability
-(review only — no synthesis run).
+interoperability with standard Linux RISC-V tooling (GNU binutils **and** LLVM),
+and FPGA synthesizability (review only — no synthesis run).
 
 ## 1. Executive summary
 
@@ -22,16 +22,17 @@ RV32IM assembly programs, and used it to find and fix real core defects.
 
 | Assembler → Core        | Result |
 |-------------------------|--------|
-| GNU (riscv64-elf-as) → QEMU        | **47/47** |
+| GNU (riscv64-elf-as) → QEMU           | **47/47** |
 | GNU (riscv64-elf-as) → **Aruvi core** | **47/47** |
+| LLVM (llvm-mc) → QEMU                  | **47/47** |
+| LLVM (llvm-mc) → **Aruvi core**        | **47/47** |
 | AruviAsm → QEMU         | 39/47 |
 | AruviAsm → Aruvi core   | 44/47 |
-| LLVM (llvm-mc) → both   | skipped (no RISC-V-capable LLVM on host; see §6) |
 
-The **GNU → Aruvi core 47/47** row is the key claim: *the Aruvi FPGA core
-executes binaries produced by the standard GNU RISC-V toolchain, bit-for-bit
-identically to QEMU.* The AruviAsm shortfall is due to specific, documented
-assembler limitations (§5), not core bugs.
+The **GNU/LLVM → Aruvi core 47/47** rows are the key claim: *the Aruvi FPGA core
+executes binaries produced by both standard RISC-V toolchains (GNU binutils and
+LLVM), bit-for-bit identically to the QEMU reference.* The AruviAsm shortfall is
+due to specific, documented assembler limitations (§5), not core bugs.
 
 ## 2. What was fixed (core defects found via the matrix)
 
@@ -126,8 +127,8 @@ GNU column). They are the backlog for "third parties can use our assembler."
 
 - **Standards conformance**: 20/25 curated C tests
   (`sample_programs/compiler/c/`) compile with AruviCompiler *and* are accepted
-  by the standard GNU assembler (`riscv64-elf-as`). Harness:
-  `tools/check_c_conformance.sh` (also runs `llvm-mc` when present). The 5
+  by **both** the standard GNU assembler (`riscv64-elf-as`) and LLVM's `llvm-mc`
+  (0 assembler rejections). Harness: `tools/check_c_conformance.sh`. The 5
   failures are **front-end** gaps (`enum`, `typedef`, pointer arithmetic,
   aggregate "comprehensive" features) — AruviCompiler cannot compile them; none
   are assembler rejections.
@@ -202,4 +203,6 @@ tools/check_c_conformance.sh
 ```
 
 Requires: `riscv64-elf-{as,ld,objcopy}`, `qemu-system-riscv32`, `iverilog`/`vvp`,
-`gtimeout`. Optional: `llvm-mc` (`brew install llvm`) to enable the LLVM columns.
+`gtimeout`, and `llvm-mc` (Homebrew LLVM at `/opt/homebrew/opt/llvm/bin`, which
+the runner auto-detects) for the LLVM columns. All four standard-toolchain
+columns (GNU/LLVM × QEMU/Aruvi core) currently pass 47/47.
