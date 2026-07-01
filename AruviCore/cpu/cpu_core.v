@@ -124,6 +124,9 @@ module cpu_core (
     wire [4:0] rd, rs1, rs2; 
     wire [2:0] funct3;
     wire [6:0] funct7;
+    wire [6:0] funct7_raw; // MUST be declared: otherwise an implicit 1-bit net
+                           // truncates instruction[31:25] to bit 25, breaking
+                           // SUB/SRA (funct7=0x20) which then decode as ADD/SRL.
     wire [11:0] imm12_i, imm12_s, imm12_b;
     wire [31:0] imm31_20_u;
     wire [19:0] imm20_j;
@@ -268,21 +271,25 @@ module cpu_core (
                             halted_reg <= 1'b1;
                             mepc <= pc_reg;
                             mcause <= 32'd3; // Breakpoint
-                            $display("EXCEPTION: EBREAK at PC=0x%08x", pc_reg - 4);
+                            $display("EXCEPTION: EBREAK at PC=0x%08x", pc_reg);
                         end else if (instruction_reg[31:20] == 12'h302) begin // MRET
                              pc_reg <= mepc;
                              $display("MRET: Returning to PC=0x%08x", mepc);
                         end
                     end
                     
-                    // Handle Jumps/Branches
+                    // Handle Jumps/Branches.
+                    // NOTE: pc_reg holds the CURRENT instruction's address during
+                    // EXECUTE (the +4 increment is deferred to WRITEBACK), so jump
+                    // and branch targets are pc_reg + immediate (no -4 correction),
+                    // and the link/return address is pc_reg + 4.
                     if (is_jal || is_jalr) begin
-                        alu_result_reg <= pc_reg; // Save return address (already PC+4)
-                        pc_reg <= (is_jalr) ? (alu_out_wire & ~32'h1) : (pc_reg - 4 + immediate);
-                        $display("DEBUG CPU: Jump taken to PC=0x%x, RA set to 0x%x", 
-                                (is_jalr) ? (alu_out_wire & ~32'h1) : (pc_reg - 4 + immediate), pc_reg);
+                        alu_result_reg <= pc_reg + 32'h4; // Return address = PC + 4
+                        pc_reg <= (is_jalr) ? (alu_out_wire & ~32'h1) : (pc_reg + immediate);
+                        $display("DEBUG CPU: Jump taken to PC=0x%x, RA set to 0x%x",
+                                (is_jalr) ? (alu_out_wire & ~32'h1) : (pc_reg + immediate), pc_reg + 32'h4);
                     end else if (is_branch && branch_taken) begin
-                        pc_reg <= (pc_reg - 4 + immediate);
+                        pc_reg <= (pc_reg + immediate);
                     end
                 end
                 
@@ -350,14 +357,15 @@ module cpu_core (
     wire branch_taken =
         (funct3 == F3_BEQ)  ? (reg_data_a == reg_data_b) :
         (funct3 == F3_BNE)  ? (reg_data_a != reg_data_b) :
-        (funct3 == F3_BLT)  ? (reg_data_a < reg_data_b) :  // Simplified - should be signed
-        (funct3 == F3_BGE)  ? (reg_data_a >= reg_data_b) : // Simplified - should be signed
+        (funct3 == F3_BLT)  ? ($signed(reg_data_a) <  $signed(reg_data_b)) :  // signed less-than
+        (funct3 == F3_BGE)  ? ($signed(reg_data_a) >= $signed(reg_data_b)) :  // signed greater-or-equal
         (funct3 == F3_BLTU) ? (reg_data_a < reg_data_b) :
         (funct3 == F3_BGEU) ? (reg_data_a >= reg_data_b) :
         1'b0;
 
     // ALU connections
-    assign operand_a = (opcode == OP_AUIPC) ? (pc_reg - 4) : reg_data_a;
+    // AUIPC: rd = PC + (imm<<12). pc_reg is the current instruction's PC during EXECUTE.
+    assign operand_a = (opcode == OP_AUIPC) ? pc_reg : reg_data_a;
     // For branches, we compare rs1 and rs2. rs2 is on reg_data_b.
     assign operand_b = (opcode == OP_REG || opcode == OP_BRANCH) ? reg_data_b : immediate;
     

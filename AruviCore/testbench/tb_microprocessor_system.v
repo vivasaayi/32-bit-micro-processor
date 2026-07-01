@@ -38,6 +38,8 @@ module tb_microprocessor_system;
     integer cycle_count;
     integer max_cycles = 50000;
     reg [8*100:1] hexfile; // String for filename
+    integer uart_fd;       // dedicated file for UART TX bytes (clean of $display noise)
+    reg [8*200:1] uartfile;
     
     // Instantiate the 32-bit microprocessor
     microprocessor_system uut (
@@ -70,6 +72,13 @@ module tb_microprocessor_system;
         $display("Loading program from: %s", hexfile);
         // Load program at offset 0x8000/4 = 8192 (where CPU starts execution)
         $readmemh(hexfile, uut.internal_memory, 32'h8000/4);
+        // Optional dedicated UART capture file (isolates program output from
+        // the core's $display debug lines so the harness can grep it cleanly).
+        if ($value$plusargs("uartfile=%s", uartfile)) begin
+            uart_fd = $fopen(uartfile, "w");
+        end else begin
+            uart_fd = 0;
+        end
     end
     
     // Main test sequence
@@ -135,6 +144,7 @@ module tb_microprocessor_system;
             $display("✗ Test FAILED - Program did not complete within %d cycles", max_cycles);
         end
         $display("\nTest completed.");
+        if (uart_fd != 0) $fclose(uart_fd);
         $finish;
     end
     
@@ -144,6 +154,7 @@ module tb_microprocessor_system;
             // UART TX at 0x10000000
             if (ext_mem_write && ext_addr == 32'h10000000) begin
                 $write("%c", ext_data[7:0]);
+                if (uart_fd != 0) $fwrite(uart_fd, "%c", ext_data[7:0]);
             end else begin
                 $display("External memory access: addr=0x%08X, read=%b, write=%b, data=0x%08x", 
                      ext_addr, ext_mem_read, ext_mem_write, ext_data);

@@ -132,9 +132,10 @@ module alu (
                         3'h2: result = ($signed(a) < $signed(b)) ? 32'h1 : 32'h0; // SLT
                         3'h3: result = (a < b) ? 32'h1 : 32'h0;                // SLTU
                         3'h4: result = a ^ b;                                   // XOR
-                        3'h5: begin // SRL / SRA
-                            result = (a >> b[4:0]) | ((funct7 == 7'h00 && rd == 7) ? ((b[4:0] == 0) ? 32'h0 : (a[31] ? (32'hFFFFFFFF << (32 - b[4:0])) : 32'h0)) : 32'h0);
-                        end
+                        // SRL (funct7=0x00, logical) / SRA (funct7=0x20, arithmetic).
+                        // `>>` is always a logical shift; `>>>` on a signed value
+                        // is arithmetic (sign-filling).
+                        3'h5: result = (funct7 == 7'h20) ? ($signed(a) >>> b[4:0]) : (a >> b[4:0]);
                         3'h6: result = a | b;                                   // OR
                         3'h7: result = a & b;                                   // AND
                         default: result = 32'h0;
@@ -151,11 +152,8 @@ module alu (
                     3'h2: result = ($signed(a) < $signed(b)) ? 32'h1 : 32'h0;           // SLTI: rd = (rs1 < imm) ? 1 : 0 (signed)
                     3'h3: result = (a < b) ? 32'h1 : 32'h0;                             // SLTIU: rd = (rs1 < imm) ? 1 : 0 (unsigned)
                     3'h4: result = a ^ b;                                                // XORI: rd = rs1 ^ imm
-                    3'h5: begin // SRLI / SRAI
-                        $display("DEBUG ALU SHIFT I: a=0x%08x, b=0x%08x, b[4:0]=%d, funct7=0x%02x, opcode=0x%02x", a, b, b[4:0], funct7, opcode);
-                        result = (a >> b[4:0]) | ((funct7 == 7'h20) ? ((b[4:0] == 0) ? 32'h0 : (a[31] ? (32'hFFFFFFFF << (32 - b[4:0])) : 32'h0)) : 32'h0);
-                        $display("DEBUG ALU SHIFT I RESULT: logical=0x%08x, sign_fill=0x%08x, final=0x%08x", (a >> b[4:0]), ((funct7 == 7'h20) ? ((b[4:0] == 0) ? 32'h0 : (a[31] ? (32'hFFFFFFFF << (32 - b[4:0])) : 32'h0)) : 32'h0), result);
-                    end
+                    // SRLI (funct7=0x00, logical) / SRAI (funct7=0x20, arithmetic)
+                    3'h5: result = (funct7 == 7'h20) ? ($signed(a) >>> b[4:0]) : (a >> b[4:0]);
                     3'h6: result = a | b;                                                // ORI: rd = rs1 | imm
                     3'h7: result = a & b;                                                // ANDI: rd = rs1 & imm
                     default: result = 32'h0;

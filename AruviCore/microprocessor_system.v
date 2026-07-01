@@ -212,15 +212,18 @@ module microprocessor_system (
             internal_memory[i] = 32'h00000000;
         end
         
-        // Default test program loaded at 0x8000 (word address 0x2000)
-        // LOADI R1, #42 (Load immediate 42 into R1)
-        // LOADI R2, #10 (Load immediate 10 into R2) 
-        // ADD R3, R1, R2 (Add R1 and R2, store in R3)
-        // HALT
-        internal_memory[32768] = 32'h2001002A; // LOADI R1, #42 at 0x8000
-        internal_memory[32769] = 32'h2002000A; // LOADI R2, #10 at 0x8004
-        internal_memory[32770] = 32'h00031102; // ADD R3, R1, R2 at 0x8008
-        internal_memory[32771] = 32'hF0000000; // HALT at 0x800C
+        // Default RV32I test program at 0x8000 (word address 0x2000).
+        // Real programs are loaded via $readmemh(+hexfile=...) in the
+        // testbenches; this default is valid RISC-V so a bare run does
+        // something sensible instead of legacy custom-ISA opcodes.
+        //   addi x1, x0, 42   ; x1 = 42
+        //   addi x2, x0, 10   ; x2 = 10
+        //   add  x3, x1, x2   ; x3 = 52
+        //   jal  x0, 0        ; spin forever (self-loop)
+        internal_memory[32768] = 32'h02A00093; // addi x1, x0, 42  @ 0x8000
+        internal_memory[32769] = 32'h00A00113; // addi x2, x0, 10  @ 0x8004
+        internal_memory[32770] = 32'h002081B3; // add  x3, x1, x2  @ 0x8008
+        internal_memory[32771] = 32'h0000006F; // jal  x0, 0       @ 0x800C
     end
 
 endmodule
