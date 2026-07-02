@@ -1,0 +1,44 @@
+# ULX3S (Lattice ECP5) constraints for the AruviX SoC.
+#
+# Pin sites below are the standard ULX3S assignments (25 MHz oscillator, the 8
+# on-board LEDs, and the FTDI UART). They are stable across ULX3S revisions, but
+# ALWAYS double-check against your board's schematic / the official
+# ulx3s_vXX.lpf for your exact revision before trusting a bitstream.
+
+# 25 MHz system clock
+LOCATE COMP "clk" SITE "G2";
+IOBUF  PORT "clk" IO_TYPE=LVCMOS33;
+FREQUENCY PORT "clk" 25 MHZ;
+
+# Divided core clock (clk/8 = ~3.125 MHz). The core's single-cycle RV32M divide
+# limits it to ~5 MHz; constrain the derived clock so nextpnr times it correctly.
+FREQUENCY NET "core_clk" 3.2 MHZ;
+
+# 8 user LEDs
+LOCATE COMP "led[0]" SITE "B2";
+LOCATE COMP "led[1]" SITE "C2";
+LOCATE COMP "led[2]" SITE "C1";
+LOCATE COMP "led[3]" SITE "D1";
+LOCATE COMP "led[4]" SITE "E1";
+LOCATE COMP "led[5]" SITE "E2";
+LOCATE COMP "led[6]" SITE "D2";
+LOCATE COMP "led[7]" SITE "E3";
+IOBUF PORT "led[0]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[1]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[2]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[3]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[4]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[5]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[6]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[7]" IO_TYPE=LVCMOS33 DRIVE=4;
+
+# FTDI UART: the FPGA transmits on the FTDI's RXD line (appears as a USB serial
+# port on the host). uart_tx_pin -> ftdi_rxd.
+LOCATE COMP "uart_tx_pin" SITE "M1";
+IOBUF  PORT "uart_tx_pin" IO_TYPE=LVCMOS33;
+
+# Reset button: the power button (PWRn) idles high, pressed = low (active-low).
+LOCATE COMP "rst_n_btn" SITE "D6";
+IOBUF  PORT "rst_n_btn" IO_TYPE=LVCMOS33 PULLMODE=UP;
+
+# `halted` is a debug/sim output; not routed to a pin on hardware.

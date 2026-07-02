@@ -23,11 +23,25 @@ module aruvix_soc #(
     input  wire       clk,
     input  wire       rst_n_btn,  // active-low reset button (optional)
     output wire [7:0] led,
-    output wire       uart_tx_pin,
-    output wire       halted      // CPU ebreak reached (sim/debug; unused on board)
+    output wire       uart_tx_pin
 );
+    // CPU halt (ebreak) — internal only; the testbench reads it hierarchically
+    // (dut.cpu_i.halted / dut.halted). Not a pin on hardware.
+    wire halted;
     localparam integer MEM_AWORDS = 15;                    // 32K words = 128 KB
     localparam integer MEM_BYTES  = (1 << (MEM_AWORDS + 2));
+
+    // ---- clock divider: the single-cycle RV32M divide makes the core's critical
+    // path too long for 25 MHz (~5 MHz max), so run the whole SoC on clk/8
+    // (~3.125 MHz from the 25 MHz oscillator). Plenty for a blink/UART, and it
+    // meets timing with margin. (A pipelined divider would let it run faster.)
+    localparam integer CORE_HZ = CLK_HZ / 8;
+    reg [2:0] cdiv = 3'd0;
+    always @(posedge clk) cdiv <= cdiv + 3'd1;
+    // `keep` preserves the net name so the .lpf can constrain its frequency
+    // (nextpnr does not auto-derive a /8 counter clock; it assumes source/2).
+    (* keep *) wire core_clk;
+    assign core_clk = cdiv[2];
 
     // ---- power-on reset (holds reset a while after config), AND'd with button.
     reg [7:0] por = 8'd0;
@@ -49,7 +63,7 @@ module aruvix_soc #(
 
     // ---- one-cycle wait state for registered BRAM reads
     reg ram_read_d;
-    always @(posedge clk or negedge rst_n)
+    always @(posedge core_clk or negedge rst_n)
         if (!rst_n) ram_read_d <= 1'b0; else ram_read_d <= ram_read;
     assign cpu_mem_ready = ram_read ? ram_read_d : 1'b1;
 
@@ -79,7 +93,7 @@ module aruvix_soc #(
     // ---- block RAM
     wire [31:0] ram_rdata;
     ram #(.AWORDS(MEM_AWORDS), .INIT_FILE(FIRMWARE)) ram_i (
-        .clk   (clk),
+        .clk   (core_clk),
         .addr  (cpu_addr[MEM_AWORDS+1:2]),
         .we    (ram_write),
         .be    (be),
@@ -90,7 +104,7 @@ module aruvix_soc #(
     // ---- GPIO / LED
     wire [31:0] gpio_rdata;
     gpio #(.WIDTH(8)) gpio_i (
-        .clk(clk), .rst_n(rst_n),
+        .clk(core_clk), .rst_n(rst_n),
         .we(cpu_mem_write && sel_gpio),
         .wdata(cpu_wdata), .rdata(gpio_rdata),
         .gpio_out(led)
@@ -99,8 +113,8 @@ module aruvix_soc #(
     // ---- UART TX. A load from the UART address returns {31'b0, busy} so
     // software can poll before writing the next byte (hardware flow control).
     wire uart_busy;
-    uart_tx #(.CLK_HZ(CLK_HZ), .BAUD(BAUD)) uart_i (
-        .clk(clk), .rst_n(rst_n),
+    uart_tx #(.CLK_HZ(CORE_HZ), .BAUD(BAUD)) uart_i (
+        .clk(core_clk), .rst_n(rst_n),
         .we(cpu_mem_write && sel_uart),
         .wdata(cpu_wdata[7:0]),
         .busy(uart_busy), .tx(uart_tx_pin)
@@ -113,7 +127,7 @@ module aruvix_soc #(
 
     // ---- CPU
     cpu_core cpu_i (
-        .clk(clk), .rst_n(rst_n),
+        .clk(core_clk), .rst_n(rst_n),
         .addr_bus(cpu_addr),
         .data_in(cpu_rdata),
         .data_out(cpu_wdata),

@@ -12,7 +12,7 @@
 module tb_aruvix_soc;
     reg clk = 0, rst_n_btn = 1;
     wire [7:0] led;
-    wire uart_tx_pin, halted;
+    wire uart_tx_pin;
     reg [8*100:1] hexfile;
     integer i, cyc;
 
@@ -22,10 +22,21 @@ module tb_aruvix_soc;
 
     aruvix_soc #(.CLK_HZ(25_000_000), .BAUD(BAUD)) dut (
         .clk(clk), .rst_n_btn(rst_n_btn),
-        .led(led), .uart_tx_pin(uart_tx_pin), .halted(halted)
+        .led(led), .uart_tx_pin(uart_tx_pin)
     );
 
     always #20 clk = ~clk; // 25 MHz
+
+    // Report every LED change (proves GPIO toggling for the blink program).
+    reg [7:0] led_prev = 8'h00;
+    integer led_changes = 0;
+    always @(posedge clk) begin
+        if (led !== led_prev) begin
+            $display("LED -> 0x%02x", led);
+            led_prev <= led;
+            led_changes = led_changes + 1;
+        end
+    end
 
     // --- UART receiver (samples uart_tx_pin) to recover transmitted bytes ---
     reg [7:0] rx_bytes [0:63];
@@ -55,12 +66,12 @@ module tb_aruvix_soc;
         rst_n_btn = 0; #200; rst_n_btn = 1;
 
         cyc = 0;
-        while (!halted && cyc < 2_000_000) begin @(posedge clk); cyc = cyc + 1; end
+        while (!dut.halted && cyc < 2_000_000) begin @(posedge clk); cyc = cyc + 1; end
 
         #40000; // let any last UART byte finish transmitting
 
         $display("=== AruviX SoC test ===");
-        $display("halted=%b  cycles=%0d", halted, cyc);
+        $display("halted=%b  cycles=%0d", dut.halted, cyc);
         $display("LED = 0x%02x", led);
         $write("UART bytes: \"");
         for (b = 0; b < rx_n; b = b + 1)
