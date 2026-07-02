@@ -33,7 +33,8 @@ module cpu_core (
     
     // Memory interface - 32-bit address and data
     output wire [31:0] addr_bus,
-    inout wire [31:0] data_bus,
+    input  wire [31:0] data_in,   // read data from memory/peripherals
+    output wire [31:0] data_out,  // write data to memory/peripherals (stores)
     output wire mem_read,
     output wire mem_write,
     input wire mem_ready,
@@ -227,9 +228,9 @@ module cpu_core (
             case (state)
                 FETCH: begin
                     if (mem_ready) begin
-                        instruction_reg <= data_bus;
-                        $display("==== INSTR_START ==== PC=0x%08x IS=0x%08x ====", pc_reg, data_bus);
-                        $display("FETCH_DONE: PC=0x%x, fetched instruction=0x%x", pc_reg, data_bus);
+                        instruction_reg <= data_in;
+                        $display("==== INSTR_START ==== PC=0x%08x IS=0x%08x ====", pc_reg, data_in);
+                        $display("FETCH_DONE: PC=0x%x, fetched instruction=0x%x", pc_reg, data_in);
                     end
                 end
                 
@@ -296,8 +297,8 @@ module cpu_core (
                 MEMORY: begin
                     $display("MEMORY_START: PC=0x%08x, IS=0x%08x, addr=0x%08x", pc_reg, instruction_reg, alu_result_reg);
                     if (is_load) begin
-                        memory_data_reg <= data_bus;
-                        $display("MEMORY_LOAD: Read 0x%08x from address 0x%08x", data_bus, alu_result_reg);
+                        memory_data_reg <= data_in;
+                        $display("MEMORY_LOAD: Read 0x%08x from address 0x%08x", data_in, alu_result_reg);
                     end else if (is_store) begin
                         $display("MEMORY_STORE: Writing 0x%08x to address 0x%08x", reg_data_b, alu_result_reg);
                     end
@@ -429,7 +430,7 @@ module cpu_core (
     assign addr_bus = (state == FETCH) ? pc_reg : 
                      (state == MEMORY) ? alu_result : pc_reg;
     
-    assign data_bus = (state == MEMORY && is_store && mem_write) ? reg_data_b : 32'hZZZZZZZZ;
+    assign data_out = reg_data_b; // memory latches this only when mem_write
     
     assign mem_read = (state == FETCH) ? 1'b1 : 
                      (state == MEMORY && is_load) ? 1'b1 : 1'b0;

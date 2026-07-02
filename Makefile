@@ -69,11 +69,23 @@ test-all:
 test-comprehensive:
 	python3 test_all_asm.py
 
-# Synthesis using Yosys
+# Generic synthesis (netlist only)
 synth: $(ALL_SOURCES)
 	@echo "Running Yosys synthesis..."
 	@yosys -p "read_verilog $(ALL_SOURCES); synth; stat; write_verilog synth_out.v" \
 	   && echo "Synthesis complete: output in synth_out.v"
+
+# ECP5 synthesizability check for the CPU core (block-RAM inference, no latches).
+# Reports DP16KD/LUT4/DSP usage so you can confirm it fits the ULX3S ECP5.
+CORE_SYNTH_SRC = AruviCore/cpu/alu.v AruviCore/cpu/register_file.v \
+                 AruviCore/cpu/cpu_core.v AruviCore/memory/ram.v \
+                 AruviCore/microprocessor_system.v
+synth-check:
+	@yosys -p "read_verilog -sv $(CORE_SYNTH_SRC); \
+	           hierarchy -top microprocessor_system; \
+	           synth_ecp5; stat" 2>&1 | \
+	   grep -iE "DP16KD|LUT4|TRELLIS_FF|MULT18X18D|CCU2C|Number of cells|conflicting driver" || true
+	@echo "synth-check done (expect: DP16KD inferred, LUT4 ~12k, no conflicting drivers)"
 
 # Lint check (placeholder)
 lint:
@@ -205,4 +217,4 @@ run-qemu-asm:
 	@echo "Running QEMU with UART output (will show PASS/FAIL if asserted)..."
 	gtimeout 10 qemu-system-riscv32 -M virt -cpu rv32 -bios none -device loader,file=temp/test.elf,addr=0x80000000 -nographic -serial stdio 2>&1 || true
 
-.PHONY: all sim wave clean test-alu test-reg test-all test-comprehensive assemble synth lint docs install-deps qemu-asm qemu-c toolchain clean-toolchain run_c_cross_check run_assembly_using_riscv_assembler_on_riscv_core run_assembly_using_riscv_assembler_on_aruvi_core run_assembly_using_aruvi_assembler_on_riscv_core run_assembly_using_aruvi_assembler_on_aruvi_core test-runner test-all-asm test-asm run-qemu-asm build-runner matrix
+.PHONY: all sim wave clean test-alu test-reg test-all test-comprehensive assemble synth lint docs install-deps qemu-asm qemu-c toolchain clean-toolchain run_c_cross_check run_assembly_using_riscv_assembler_on_riscv_core run_assembly_using_riscv_assembler_on_aruvi_core run_assembly_using_aruvi_assembler_on_riscv_core run_assembly_using_aruvi_assembler_on_aruvi_core test-runner test-all-asm test-asm run-qemu-asm build-runner matrix synth-check

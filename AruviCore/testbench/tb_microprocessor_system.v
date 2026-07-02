@@ -71,7 +71,7 @@ module tb_microprocessor_system;
         end
         $display("Loading program from: %s", hexfile);
         // Load program at offset 0x8000/4 = 8192 (where CPU starts execution)
-        $readmemh(hexfile, uut.internal_memory, 32'h8000/4);
+        $readmemh(hexfile, uut.mem_inst.mem, 32'h8000/4);
         // Optional dedicated UART capture file (isolates program output from
         // the core's $display debug lines so the harness can grep it cleanly).
         if ($value$plusargs("uartfile=%s", uartfile)) begin
@@ -114,29 +114,29 @@ module tb_microprocessor_system;
             if (hexfile == "testbench/simple_sort.hex") begin
                 // Check sorted array in memory
                 $display("Sorted array in memory:");
-                $display("Memory[0x1000] = %d (should be 10000)", uut.internal_memory[16'h1000/4]);
-                $display("Memory[0x1004] = %d (should be 30000)", uut.internal_memory[16'h1004/4]);
-                $display("Memory[0x1008] = %d (should be 50000)", uut.internal_memory[16'h1008/4]);
-                $display("Memory[0x100C] = %d (should be 80000)", uut.internal_memory[16'h100C/4]);
+                $display("Memory[0x1000] = %d (should be 10000)", uut.mem_inst.mem[16'h1000/4]);
+                $display("Memory[0x1004] = %d (should be 30000)", uut.mem_inst.mem[16'h1004/4]);
+                $display("Memory[0x1008] = %d (should be 50000)", uut.mem_inst.mem[16'h1008/4]);
+                $display("Memory[0x100C] = %d (should be 80000)", uut.mem_inst.mem[16'h100C/4]);
                 
                 // Verify sorting was successful
-                if (uut.internal_memory[16'h1000/4] == 32'd10000 &&
-                    uut.internal_memory[16'h1004/4] == 32'd30000 &&
-                    uut.internal_memory[16'h1008/4] == 32'd50000 &&
-                    uut.internal_memory[16'h100C/4] == 32'd80000) begin
+                if (uut.mem_inst.mem[16'h1000/4] == 32'd10000 &&
+                    uut.mem_inst.mem[16'h1004/4] == 32'd30000 &&
+                    uut.mem_inst.mem[16'h1008/4] == 32'd50000 &&
+                    uut.mem_inst.mem[16'h100C/4] == 32'd80000) begin
                     $display("\n✓ SORTING TEST PASSED - Array correctly sorted!");
                 end else begin
                     $display("\n✗ SORTING TEST FAILED - Array not correctly sorted");
                 end
             end else begin
                 // Generic pass/fail check for C programs
-                $display("Checking status code at 0x2000 (uut.internal_memory[0x800]): %d", uut.internal_memory[32'h2000/4]);
-                if (uut.internal_memory[32'h2000/4] == 1) begin
+                $display("Checking status code at 0x2000 (uut.mem_inst.mem[0x800]): %d", uut.mem_inst.mem[32'h2000/4]);
+                if (uut.mem_inst.mem[32'h2000/4] == 1) begin
                     $display("\n✓ PROGRAM PASSED (status code = 1)");
-                end else if (uut.internal_memory[32'h2000/4] == 0) begin
+                end else if (uut.mem_inst.mem[32'h2000/4] == 0) begin
                     $display("\n✗ PROGRAM FAILED (status code = 0)");
                 end else begin
-                    $display("\n? PROGRAM STATUS UNKNOWN (status code = %d)", uut.internal_memory[32'h2000/4]);
+                    $display("\n? PROGRAM STATUS UNKNOWN (status code = %d)", uut.mem_inst.mem[32'h2000/4]);
                 end
             end
             $display("\n✓ 32-bit Processor Test PASSED");
