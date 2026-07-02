@@ -154,20 +154,35 @@ with the GNU/LLVM columns (see the matrix totals in §1).
   definitions. With these, C programs self-check over UART on the Aruvi core
   (e.g. `sample_programs/crosscheck/c/arith_check.c` prints `PASS` via both
   GNU→core and AruviAsm→core).
-- **Remaining AruviCompiler codegen bugs (found, not fixed — deeper than this
-  effort)**: the *runtime* now works, but the code generator still miscompiles
-  several constructs, so only a subset of C runs correctly end-to-end:
-  - `for`/`while` loops produce wrong results;
-  - recursion and **multi-argument** functions mishandle the stack/arguments;
-  - functions with an early/mid `return`;
-  - hex integer literals and some bitwise expressions.
-  Reliable today: decimal integer arithmetic (`+ - * / %`), single-argument
-  helper functions, and `if`/`else`. These are worthwhile follow-ups but are
-  distinct from the ISA/core work.
-- The fixed `li sp, 0x000F0000` stack is valid on the Aruvi core (1 MB memory)
-  but not on QEMU (`virt` RAM at `0x80000000`); C execution currently targets the
-  Aruvi core. A `la`-based stack would be needed for QEMU, but AruviAsm does not
-  yet support `.space`/`.bss` (only `.word`).
+- **AruviCompiler codegen bugs — NOW FIXED.** The code generator previously
+  miscompiled several core constructs; each was root-caused and fixed, verified
+  end-to-end on the core via *both* AruviAsm and GNU
+  (`tools/run_c_tests.sh`, 9/9 pass):
+  - **Nested expressions** (`a*100 + b*10`): `codegen_binary_op` used a fixed
+    two-register scheme (left→t0, right→t1) that clobbered the left operand when
+    the right was compound. Fixed by spilling the left result to the stack across
+    the right evaluation.
+  - **`for` loops**: the parser *discarded* the init/condition/increment clauses
+    and codegen was a body-only stub. The parser now parses all three clauses
+    into a fixed `[init, cond, incr, body]` layout and codegen emits a proper
+    init → test → body → increment → back-edge loop (nested loops and `break`
+    verified).
+  - **Hex literals** (`0x..`): the lexer didn't scan the `0x` prefix and the
+    parser used `atoi`. Fixed the lexer to read hex and switched to `strtol(…,0)`.
+  - **`mv` / `not` (in AruviAsm, not the compiler)**: `mv rd, rs` assembled as
+    `addi rd, rs, 1` (off by one) and `not` emitted a zero word. These are why
+    multi-argument functions, recursion, and any use of a function's return value
+    appeared broken — the compiler output was correct, but AruviAsm mis-encoded
+    `mv`. Both fixed in `assembler.c`.
+  - The C runtime stack pointer was moved from `0x000F0000` to `0x0001FFF0` to fit
+    the core's 128 KB block RAM.
+  Now working: integer arithmetic (incl. nested/compound), hex & bitwise/shift,
+  `if`/`else`, `for`/`while`/nested loops, `break`, multi-argument functions,
+  recursion, and using function return values. Regression corpus:
+  `sample_programs/crosscheck/c/`.
+- Still targeting the Aruvi core (not QEMU) for C: the fixed low stack fits the
+  128 KB core but not QEMU's `virt` RAM at `0x80000000`. Front-end gaps remain
+  (`enum`, `typedef`, structs, pointer arithmetic) — separate from codegen.
 
 ## 7. FPGA synthesizability audit (review only)
 

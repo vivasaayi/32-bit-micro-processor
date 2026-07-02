@@ -108,7 +108,19 @@ static Token read_number(Lexer* lexer) {
     char buffer[256];
     int i = 0;
     int has_dot = 0;
-    
+
+    // Hexadecimal literal: 0x... / 0X...
+    if (peek(lexer, 0) == '0' && (peek(lexer, 1) == 'x' || peek(lexer, 1) == 'X')) {
+        buffer[i++] = advance(lexer); // '0'
+        buffer[i++] = advance(lexer); // 'x'
+        while (isxdigit(peek(lexer, 0))) {
+            buffer[i++] = advance(lexer);
+            if (i >= (int)sizeof(buffer) - 1) break;
+        }
+        buffer[i] = '\0';
+        return make_token(TOK_INT_LITERAL, buffer, start_line, start_column);
+    }
+
     while (isdigit(peek(lexer, 0)) || peek(lexer, 0) == '.') {
         char ch = peek(lexer, 0);
         if (ch == '.') {

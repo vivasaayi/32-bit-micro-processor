@@ -33,7 +33,7 @@ int generate_code(AstNode *ast, SymbolTable *symbols, FILE *output) {
   fprintf(output, ".section .text\n");
   fprintf(output, ".globl _start\n");
   fprintf(output, "_start:\n");
-  fprintf(output, "    li sp, 0x000F0000\n"); // High address for stack
+  fprintf(output, "    li sp, 0x0001FFF0\n"); // top of 128 KB RAM (grows down)
   fprintf(output, "    call main\n");
   fprintf(output, "    li a7, 93\n"); // Linux-compatible exit syscall number
   fprintf(output, "    ecall\n");
@@ -358,9 +358,17 @@ void codegen_binary_op(AstNode *expr, CodegenContext *ctx,
                        const char *result_reg) {
   TokenType op = expr->data.binary_op.op;
 
-  // Generate code for operands
+  // Evaluate operands. The naive scheme (left->t0, right->t1) is WRONG when the
+  // right operand is itself a compound expression, because its codegen reuses
+  // t0/t1 and clobbers the saved left operand. Spill the left result to the
+  // stack across the right evaluation, then restore it. Locals are addressed via
+  // the frame pointer s0, so temporarily moving sp here is safe.
   codegen_expression(expr->children[0], ctx, "t0");
+  emit_instruction(ctx, "addi", "sp, sp, -4");
+  emit_instruction(ctx, "sw", "t0, 0(sp)");
   codegen_expression(expr->children[1], ctx, "t1");
+  emit_instruction(ctx, "lw", "t0, 0(sp)");
+  emit_instruction(ctx, "addi", "sp, sp, 4");
 
   switch (op) {
   case TOK_PLUS:
@@ -857,12 +865,36 @@ void codegen_while_stmt(AstNode *stmt, CodegenContext *ctx) {
 
 // Generate code for for statement (simplified)
 void codegen_for_stmt(AstNode *stmt, CodegenContext *ctx) {
-  emit_comment(ctx, "For loop (simplified)");
-
-  // For now, just generate the body
-  if (stmt->child_count > 0) {
-    codegen_node(stmt->children[stmt->child_count - 1], ctx);
+  // Fixed child layout from the parser: [0]=init, [1]=cond, [2]=incr, [3]=body.
+  if (stmt->child_count < 4) {
+    // Defensive: malformed for — just run the body once.
+    if (stmt->child_count > 0)
+      codegen_node(stmt->children[stmt->child_count - 1], ctx);
+    return;
   }
+
+  int start_label = get_next_label(ctx);
+  int cont_label  = get_next_label(ctx); // `continue` jumps here (the increment)
+  int end_label   = get_next_label(ctx);
+
+  int old_break = ctx->break_label;
+  int old_continue = ctx->continue_label;
+  ctx->break_label = end_label;
+  ctx->continue_label = cont_label;
+
+  emit_comment(ctx, "For loop");
+  codegen_node(stmt->children[0], ctx);                 // init
+  emit_label(ctx, start_label);
+  codegen_expression(stmt->children[1], ctx, "a0");     // condition
+  emit_instruction(ctx, "beq", "a0, zero, L%d", end_label);
+  codegen_node(stmt->children[3], ctx);                 // body
+  emit_label(ctx, cont_label);
+  codegen_expression(stmt->children[2], ctx, "a0");     // increment (side effects)
+  emit_instruction(ctx, "j", "L%d", start_label);
+  emit_label(ctx, end_label);
+
+  ctx->break_label = old_break;
+  ctx->continue_label = old_continue;
 }
 
 // Generate code for return statement

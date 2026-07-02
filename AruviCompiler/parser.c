@@ -557,11 +557,41 @@ AstNode *parse_for_statement(Parser *parser) {
     return NULL;
   }
 
-  // For now, just skip the for statement parts and parse the body
-  while (!check(parser, TOK_RPAREN) && !is_at_end(parser)) {
-    advance(parser);
+  // init clause: a declaration or an expression statement (both consume ';'),
+  // or empty. Always produce a non-NULL node so the children layout is a fixed
+  // [init, cond, incr, body] that codegen can index unambiguously.
+  AstNode *init;
+  if (check(parser, TOK_SEMICOLON)) {
+    advance(parser); // consume ';'
+    init = create_expression_stmt(create_int_literal(0)); // no-op
+  } else if (check(parser, TOK_INT) || check(parser, TOK_CHAR) ||
+             check(parser, TOK_FLOAT) || check(parser, TOK_DOUBLE) ||
+             check(parser, TOK_VOID) || check(parser, TOK_BOOL)) {
+    init = parse_variable_declaration(parser); // consumes ';'
+  } else {
+    init = parse_expression_statement(parser); // consumes ';'
+  }
+  if (!init) return NULL;
+
+  // condition clause: an expression (empty -> always true), terminated by ';'.
+  AstNode *cond;
+  if (check(parser, TOK_SEMICOLON)) {
+    cond = create_int_literal(1);
+  } else {
+    cond = parse_expression(parser);
+  }
+  if (!match(parser, TOK_SEMICOLON)) {
+    parser_error(parser, "Expected ';' after for condition");
+    return NULL;
   }
 
+  // increment clause: an expression (empty -> no-op), terminated by ')'.
+  AstNode *incr;
+  if (check(parser, TOK_RPAREN)) {
+    incr = create_int_literal(0);
+  } else {
+    incr = parse_expression(parser);
+  }
   if (!match(parser, TOK_RPAREN)) {
     parser_error(parser, "Expected ')' after for clauses");
     return NULL;
@@ -571,9 +601,7 @@ AstNode *parse_for_statement(Parser *parser) {
   if (!body)
     return NULL;
 
-  // Create placeholder for statement - in real implementation would parse init,
-  // condition, increment
-  return create_for_stmt(NULL, NULL, NULL, body);
+  return create_for_stmt(init, cond, incr, body);
 }
 
 // Parse switch statement
@@ -1041,7 +1069,8 @@ AstNode *parse_postfix(Parser *parser) {
 // Parse primary
 AstNode *parse_primary(Parser *parser) {
   if (match(parser, TOK_INT_LITERAL)) {
-    int value = atoi(previous(parser)->value);
+    // strtol with base 0 auto-detects decimal (42) and hex (0x2A).
+    int value = (int)strtol(previous(parser)->value, NULL, 0);
     return create_int_literal(value);
   }
 

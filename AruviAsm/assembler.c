@@ -904,6 +904,7 @@ static void assemble_instruction(const char *line, int line_num) {
           strcasecmp(work_inst.name, "not") == 0) {
         work_inst.opcode = OP_IMM; // XORI is OP_IMM with funct3=4
         work_inst.funct3 = 4;      // XORI
+        work_inst.type = RV_TYPE_I; // must set, else it stays RV_PSEUDO -> emits 0
         immediate = -1;
       } else if (strcasecmp(work_inst.name, "LI") == 0 ||
                  strcasecmp(work_inst.name, "li") == 0) {
@@ -1103,10 +1104,17 @@ static void assemble_instruction(const char *line, int line_num) {
     // Note: OP_JALR pseudos (RET) take no operands and are handled below, so
     // exclude them from this 2-register pseudo branch (SEQZ etc.).
     if (inst->type == RV_PSEUDO && work_inst.opcode != OP_JALR) {
-      // SEQZ rd, rs → sltiu rd, rs, 1
+      // Two-register I-type pseudos share this branch but need DIFFERENT
+      // immediates (keyed on funct3):
+      //   SEQZ rd, rs -> sltiu rd, rs, 1   (funct3=3, imm=1)
+      //   NOT  rd, rs -> xori  rd, rs, -1  (funct3=4, imm=-1)
+      //   MV   rd, rs -> addi  rd, rs, 0   (funct3=0, imm=0)
+      // Hardcoding imm=1 here made `mv` assemble as `addi rd, rs, 1` (off by one).
       rd = parse_register(tokens[1]);
       rs1 = parse_register(tokens[2]);
-      immediate = 1;
+      if (work_inst.funct3 == 3)      immediate = 1;   // SEQZ
+      else if (work_inst.funct3 == 4) immediate = -1;  // NOT
+      else                            immediate = 0;   // MV / MOVE / MOV
       encoded = encode_instruction(&work_inst, rd, rs1, 0, immediate);
     } else if (work_inst.opcode == OP_LOAD) { // Load instructions
       // Support LW rd, offset(rs1) OR LW rd, [rs1+offset] (legacy)
