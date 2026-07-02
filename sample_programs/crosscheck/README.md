@@ -8,13 +8,12 @@ Each program computes a value, compares it to a known constant, prints
 (portable termination on both cores). A cell passes iff its captured output
 contains `PASS`.
 
-## Portability rules (so one source runs under all three assemblers)
-
-- one instruction per line (AruviAsm does not split on `;`)
-- numeric constants only (AruviAsm does not parse char literals like `'P'`)
-- program-relative scratch/stack via `la` (auipc) — note this only resolves
-  correctly under GNU/LLVM; AruviAsm's `la`/`call` use a fixed base, so
-  `la`-based tests are expected to diverge in the AruviAsm columns.
+All three assemblers (GNU, LLVM, AruviAsm) now assemble these sources
+identically, and all pass on both cores (6/6 matrix columns 47/47). The corpus
+still follows a portable style (numeric constants, one instruction per line,
+program-relative `la`); AruviAsm previously diverged on char literals, `;`
+separators, and position-independent `la`/`call`, but those assembler bugs have
+been fixed (see the review doc §5).
 
 ## Files
 

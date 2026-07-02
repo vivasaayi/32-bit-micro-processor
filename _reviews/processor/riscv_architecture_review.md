@@ -26,13 +26,16 @@ RV32IM assembly programs, and used it to find and fix real core defects.
 | GNU (riscv64-elf-as) → **Aruvi core** | **47/47** |
 | LLVM (llvm-mc) → QEMU                  | **47/47** |
 | LLVM (llvm-mc) → **Aruvi core**        | **47/47** |
-| AruviAsm → QEMU         | 39/47 |
-| AruviAsm → Aruvi core   | 44/47 |
+| AruviAsm → QEMU                       | **47/47** |
+| AruviAsm → **Aruvi core**             | **47/47** |
 
-The **GNU/LLVM → Aruvi core 47/47** rows are the key claim: *the Aruvi FPGA core
-executes binaries produced by both standard RISC-V toolchains (GNU binutils and
-LLVM), bit-for-bit identically to the QEMU reference.* The AruviAsm shortfall is
-due to specific, documented assembler limitations (§5), not core bugs.
+After the assembler fixes in §5, **all six columns pass 47/47**. The
+**GNU/LLVM → Aruvi core** rows are the headline: *the Aruvi FPGA core executes
+binaries produced by both standard RISC-V toolchains (GNU binutils and LLVM),
+bit-for-bit identically to the QEMU reference.* The **AruviAsm → QEMU** row is
+the reverse claim: *AruviAsm-generated code runs unmodified on a standard
+reference core.* (AruviAsm initially failed 8/47; those were assembler bugs,
+now fixed — see §5.)
 
 ## 2. What was fixed (core defects found via the matrix)
 
@@ -106,22 +109,30 @@ Verified by the matrix (GNU assembler on both cores, 47/47):
 
 ## 5. AruviAsm interoperability findings
 
-AruviAsm assembles the same sources but diverges on 8/47 tests. Root causes
-(assembler limitations, each a concrete improvement task):
+The initial matrix showed AruviAsm diverging on 8/47 tests. Each was root-caused
+to an assembler bug and **fixed** (`AruviAsm/assembler.c`):
 
-1. **Character literals unsupported** — `li t1, 'P'` assembles to 0. (Corpus
-   works around this with numeric constants.)
-2. **No `;` instruction separator** — a second instruction on one line is
-   dropped. (Corpus uses one instruction per line.)
-3. **`la` / `call` not position-independent** — AruviAsm resolves `auipc`-based
-   `la`/`call` against a fixed base, so they work when the image loads at
-   `0x8000` (Aruvi core) but produce wrong addresses at `0x80000000` (QEMU).
-   This is why the `la`-based tests (`sb_lb`, `sh_lh`, `sw_lw`, `factorial`,
-   `nested_call`, `jal_call`, …) pass `AruviAsm → Aruvi core` but fail
-   `AruviAsm → QEMU`.
+1. **Character literals** — `li t1, 'P'` assembled to 0. Now `parse_immediate`
+   handles `'X'` and escapes (`'\n'`, `'\0'`, `'\\'`, …).
+2. **`;` treated as a comment** — a second instruction after `;` on a line was
+   dropped. `;` is now a statement separator (GNU/LLVM convention); `#`/`//`
+   remain comments. The line is split on `;` and each statement assembled.
+3. **`la` was absolute (`LUI+ADDI`)** — not position-independent, so it broke
+   when the image loaded at a different address than the assembler assumed. `la`
+   now emits **`AUIPC+ADDI` with paired `%pcrel_hi`/`%pcrel_lo`** (the ADDI's low
+   part is relative to the AUIPC's address). `li` stays absolute.
+4. **`ret` → "Invalid register"** — the JALR pseudo (RET) was caught by a generic
+   2-register pseudo branch that parsed non-existent operands. Now excluded so
+   the no-operand RET path handles it.
+5. **Data words placed out of order** — a `.word` in the middle of the code
+   advanced `current_address` (so later PC-relative offsets assumed the data was
+   inline), but the writer appended all data at the end, shifting every
+   instruction after the `.word` 4 bytes early and corrupting jump targets. The
+   writer now emits instructions **and** data in **address order** (gap-filled).
+   This was the last blocker for running AruviCompiler output through AruviAsm.
 
-These do not affect the "run standard tooling on our FPGA" claim (that is the
-GNU column). They are the backlog for "third parties can use our assembler."
+After these fixes, AruviAsm assembles and runs the cross-check corpus in step
+with the GNU/LLVM columns (see the matrix totals in §1).
 
 ## 6. C compiler (AruviCompiler) conformance
 
@@ -132,14 +143,31 @@ GNU column). They are the backlog for "third parties can use our assembler."
   failures are **front-end** gaps (`enum`, `typedef`, pointer arithmetic,
   aggregate "comprehensive" features) — AruviCompiler cannot compile them; none
   are assembler rejections.
-- **Bare-metal execution gap**: AruviCompiler's `putchar`/exit use OS syscalls
-  (`ecall` with `a7=1`/`a7=93`) and a fixed `li sp, 0x000F0000`. In the
-  bare-metal cross-check environment there is no syscall handler, so C programs
-  cannot self-check via UART, and the fixed SP is valid on the Aruvi core (1 MB
-  space) but not on QEMU (`virt` RAM at `0x80000000`).
-  **Recommendation**: add a memory-mapped `putchar` (store to `0x10000000`) and
-  a linker/`la`-based stack init so C tests self-check on bare metal and join
-  the matrix.
+- **Bare-metal self-check — FIXED**: `putchar` was a syscall (`ecall a7=1`) with
+  no handler on bare metal, so C could not self-check. `putchar` is now
+  **memory-mapped** — it stores its argument to the UART at `0x10000000`
+  (`codegen.c`). The compiler passes arguments on the stack, so the runtime
+  `putchar` reads its char from `0(sp)`. `_start` now also emits `ebreak` after
+  `main` returns, halting the core cleanly. A duplicate-label bug (builtin
+  prototypes such as `putchar` were emitted as empty stubs colliding with the
+  runtime) was fixed by skipping bodiless / runtime-provided function
+  definitions. With these, C programs self-check over UART on the Aruvi core
+  (e.g. `sample_programs/crosscheck/c/arith_check.c` prints `PASS` via both
+  GNU→core and AruviAsm→core).
+- **Remaining AruviCompiler codegen bugs (found, not fixed — deeper than this
+  effort)**: the *runtime* now works, but the code generator still miscompiles
+  several constructs, so only a subset of C runs correctly end-to-end:
+  - `for`/`while` loops produce wrong results;
+  - recursion and **multi-argument** functions mishandle the stack/arguments;
+  - functions with an early/mid `return`;
+  - hex integer literals and some bitwise expressions.
+  Reliable today: decimal integer arithmetic (`+ - * / %`), single-argument
+  helper functions, and `if`/`else`. These are worthwhile follow-ups but are
+  distinct from the ISA/core work.
+- The fixed `li sp, 0x000F0000` stack is valid on the Aruvi core (1 MB memory)
+  but not on QEMU (`virt` RAM at `0x80000000`); C execution currently targets the
+  Aruvi core. A `la`-based stack would be needed for QEMU, but AruviAsm does not
+  yet support `.space`/`.bss` (only `.word`).
 
 ## 7. FPGA synthesizability audit (review only)
 

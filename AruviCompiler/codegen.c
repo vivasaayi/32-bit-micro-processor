@@ -36,7 +36,8 @@ int generate_code(AstNode *ast, SymbolTable *symbols, FILE *output) {
   fprintf(output, "    li sp, 0x000F0000\n"); // High address for stack
   fprintf(output, "    call main\n");
   fprintf(output, "    li a7, 93\n"); // Linux-compatible exit syscall number
-  fprintf(output, "    ecall\n\n");
+  fprintf(output, "    ecall\n");
+  fprintf(output, "    ebreak\n\n"); // Bare-metal halt (Aruvi core / QEMU) if no OS
 
   // Emit runtime functions
   emit_runtime_functions(&ctx);
@@ -114,6 +115,20 @@ void codegen_declaration(AstNode *decl, CodegenContext *ctx) {
 // Generate code for function declaration
 void codegen_function_decl(AstNode *func, CodegenContext *ctx) {
   const char *name = func->data.function_decl.name;
+
+  // Skip prototypes / builtin declarations (no body). Emitting a bodiless
+  // function would create an empty stub that collides with the runtime
+  // definition (e.g. putchar/malloc/strlen) -> "Duplicate label".
+  if (!(func->child_count > 1 && func->children[1])) {
+    return;
+  }
+
+  // Never emit a user definition for a name the runtime already provides
+  // (emit_runtime_functions emits these). Prevents a "Duplicate label".
+  if (name && (strcmp(name, "putchar") == 0 || strcmp(name, "malloc") == 0 ||
+               strcmp(name, "strlen") == 0)) {
+    return;
+  }
 
   // Clear any previous local variables
   clear_local_variables(ctx);
@@ -913,11 +928,15 @@ void emit_runtime_functions(CodegenContext *ctx) {
   fprintf(ctx->output, "    mv a0, t1\n");
   fprintf(ctx->output, "    ret\n\n");
 
-  // Simple putchar implementation
+  // Memory-mapped putchar: write the low byte of a0 to the UART TX register at
+  // 0x10000000. This works on bare metal (both the Aruvi core and QEMU 'virt'),
+  // unlike a syscall-based ecall which needs an OS/trap handler.
   fprintf(ctx->output, "putchar:\n");
-  fprintf(ctx->output, "    # Output character in a0\n");
-  fprintf(ctx->output, "    li a7, 1\n"); // System call for print
-  fprintf(ctx->output, "    ecall\n");
+  fprintf(ctx->output, "    # The compiler passes arguments on the stack, so the\n");
+  fprintf(ctx->output, "    # character is at 0(sp) on entry (call does not push).\n");
+  fprintf(ctx->output, "    lw a0, 0(sp)\n");
+  fprintf(ctx->output, "    li t0, 0x10000000\n");
+  fprintf(ctx->output, "    sb a0, 0(t0)\n");
   fprintf(ctx->output, "    ret\n\n");
 
   // Simple strlen implementation
