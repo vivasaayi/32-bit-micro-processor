@@ -1502,6 +1502,14 @@ AstNode *parse_parameter_list(Parser *parser) {
   if (check(parser, TOK_RPAREN)) {
     return params; // Empty parameter list
   }
+  // `f(void)` is an explicitly empty parameter list — consume the lone `void`
+  // and stop (a bare `void` parameter has no name, which would otherwise create
+  // a nameless parameter that later passes crash on).
+  if (check(parser, TOK_VOID) &&
+      parser->tokens->tokens[parser->current + 1].type == TOK_RPAREN) {
+    advance(parser); // consume 'void'
+    return params;
+  }
   do {
     Type *type = parse_type(parser);
     if (!type) {

@@ -1,12 +1,23 @@
 #!/bin/bash
-# Assemble a program and emit a $readmemh image for the SoC block RAM.
-# The CPU resets to 0x8000, so the words are placed at word index 0x2000 via a
-# `@2000` directive (0x2000 words * 4 = byte 0x8000).
+# Build a $readmemh image for the SoC block RAM from an assembly OR C program.
+# A .c input is first compiled with AruviCompiler; the resulting (or given)
+# assembly is then assembled+linked with the GNU toolchain. The CPU resets to
+# 0x8000, so the words are placed at word index 0x2000 via a `@2000` directive
+# (0x2000 words * 4 = byte 0x8000).
 #
-# Usage: fpga/gen_firmware.sh <program.s> <out.hex>
+# Usage: fpga/gen_firmware.sh <program.s|program.c> <out.hex>
 set -e
-ASM="$1"; OUT="$2"
+SRC="$1"; OUT="$2"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+# A C program is compiled to assembly with AruviCompiler first, proving the whole
+# home-grown compiler -> firmware -> silicon path.
+if [[ "$SRC" == *.c ]]; then
+    "$ROOT/AruviCompiler/ccompiler" "$SRC" -o /tmp/aruvi_fw.s >/dev/null
+    ASM=/tmp/aruvi_fw.s
+else
+    ASM="$SRC"
+fi
 
 riscv64-elf-as  -march=rv32im -mabi=ilp32 "$ASM" -o /tmp/aruvi_fw.o
 riscv64-elf-ld  -m elf32lriscv -T "$ROOT/temp/link_aruvi.ld" /tmp/aruvi_fw.o -o /tmp/aruvi_fw.elf

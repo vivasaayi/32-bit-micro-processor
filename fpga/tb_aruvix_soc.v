@@ -57,16 +57,21 @@ module tb_aruvix_soc;
         end
     end
 
+    integer max_cycles;
     initial begin
         if (!$value$plusargs("hexfile=%s", hexfile))
             hexfile = "fpga/soc_selftest.hex";
+        // Non-halting programs (e.g. the blink) run until this budget; override
+        // with +max_cycles=N.
+        if (!$value$plusargs("max_cycles=%d", max_cycles))
+            max_cycles = 2_000_000;
         for (i = 0; i < 32768; i = i + 1) dut.ram_i.mem[i] = 32'h0;
         $readmemh(hexfile, dut.ram_i.mem, 32'h8000/4);
 
         rst_n_btn = 0; #200; rst_n_btn = 1;
 
         cyc = 0;
-        while (!dut.halted && cyc < 2_000_000) begin @(posedge clk); cyc = cyc + 1; end
+        while (!dut.halted && cyc < max_cycles) begin @(posedge clk); cyc = cyc + 1; end
 
         #40000; // let any last UART byte finish transmitting
 

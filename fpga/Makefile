@@ -11,7 +11,10 @@
 TOP      = aruvix_soc
 DEVICE  ?= 85k
 PACKAGE ?= CABGA381
-FW_SRC  ?= ../sample_programs/blink/assembly/blink.s
+# Firmware defaults to the C blink (compiled by AruviCompiler -> GNU as/ld inside
+# gen_firmware.sh). Override for the assembly blink or any other program, e.g.
+#   make FW_SRC=../sample_programs/blink/assembly/blink.s
+FW_SRC  ?= ../sample_programs/blink/c/blink.c
 FIRMWARE = firmware.hex
 
 RTL = ../AruviCore/cpu/alu.v ../AruviCore/cpu/register_file.v \

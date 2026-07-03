@@ -240,6 +240,14 @@ with the GNU/LLVM columns (see the matrix totals in §1).
   top-level scope before returning. Verified on the core via both AruviAsm and
   GNU: `global_vars.c` (scalar, zero-init, initialized array, global struct, and
   state mutated across calls).
+- **C runs on the FPGA SoC — the maturity milestone.** A C blink
+  (`sample_programs/blink/c/blink.c`) writes to the memory-mapped LED register
+  (`int *led = 0x10001000; *led = state;` — no cast needed), compiled by
+  AruviCompiler and baked into the SoC block RAM. Sim-verified on
+  `tb_aruvix_soc` (45 clean `0x00`↔`0xFF` LED toggles) and built to a real
+  bitstream (`fpga/make`, DEVICE=85k) — nextpnr meets timing (core_clk 5.04 MHz,
+  PASS at the 3.20 MHz `/8` constraint). `(void)` parameter lists were fixed
+  along the way (previously segfaulted the compiler). See `docs/fpga/02-c-blink.md`.
 - Still targeting the Aruvi core (not QEMU) for C: the fixed low stack fits the
   128 KB core but not QEMU's `virt` RAM at `0x80000000`. Remaining front-end
   gaps: function pointers, `float`/`double` codegen, and struct pass/return by
