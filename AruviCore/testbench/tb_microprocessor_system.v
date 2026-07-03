@@ -89,7 +89,14 @@ module tb_microprocessor_system;
         ext_mem_ready = 1;
         external_interrupts = 8'h00;
         cycle_count = 0;
-        
+
+        // Allow the cycle budget to be raised for long-running programs
+        // (e.g. recursive/backtracking DSA), e.g. +max_cycles=5000000.
+        // Defaults to 50000 when the plusarg is absent, so existing runs are
+        // unchanged.
+        if (!$value$plusargs("max_cycles=%d", max_cycles))
+            max_cycles = 50000;
+
         // Reset sequence
         #10 rst_n = 1;
         

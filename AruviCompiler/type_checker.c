@@ -116,6 +116,20 @@ int add_symbol(SymbolTable *table, const char *name, SymbolType symbol_type,
 }
 
 // Main type checking function
+// Resolve the struct layout behind a value used with '.' or '->'. Accepts both
+// a struct value and a pointer-to-struct (we are lenient about which operator
+// is used, matching this compiler's permissive stance).
+static StructLayout *struct_layout_of(Type *t) {
+  if (!t)
+    return NULL;
+  if (t->base_type == TYPE_STRUCT)
+    return struct_lookup(t->name);
+  if (t->base_type == TYPE_POINTER && t->element_type &&
+      t->element_type->base_type == TYPE_STRUCT)
+    return struct_lookup(t->element_type->name);
+  return NULL;
+}
+
 int type_check(AstNode *ast, SymbolTable *symbols) {
   if (!ast || !symbols)
     return 0;
@@ -274,29 +288,28 @@ int type_check_expression(AstNode *expr, SymbolTable *symbols,
     // Check type compatibility based on operator
     switch (expr->data.binary_op.op) {
     case TOK_PLUS:
-    case TOK_MINUS:
-      // Handle pointer arithmetic: ptr + int, ptr - int, ptr - ptr
-      if (left_type->base_type == TYPE_POINTER &&
-          right_type->base_type == TYPE_INT) {
-        local_result = left_type; // Result is same pointer type
-      } else if (left_type->base_type == TYPE_INT &&
-                 right_type->base_type == TYPE_POINTER) {
-        if (expr->data.binary_op.op == TOK_PLUS) {
-          local_result = right_type; // Result is pointer type
-        } else {
-          printf("Error: Cannot subtract pointer from integer\n");
-          local_result = NULL;
-          success = 0;
-        }
-      } else if (left_type->base_type == TYPE_POINTER &&
-                 right_type->base_type == TYPE_POINTER) {
-        if (expr->data.binary_op.op == TOK_MINUS) {
-          local_result = create_type(TYPE_INT); // Result is integer (offset)
-        } else {
-          printf("Error: Cannot add two pointers\n");
-          local_result = NULL;
-          success = 0;
-        }
+    case TOK_MINUS: {
+      // Pointer arithmetic. Arrays decay to a pointer-to-element, so treat
+      // POINTER and ARRAY uniformly and always yield a pointer (so the result
+      // can be dereferenced/indexed).
+      int l_ptr = left_type->base_type == TYPE_POINTER ||
+                  left_type->base_type == TYPE_ARRAY;
+      int r_ptr = right_type->base_type == TYPE_POINTER ||
+                  right_type->base_type == TYPE_ARRAY;
+      int is_int = right_type->base_type == TYPE_INT ||
+                   right_type->base_type == TYPE_CHAR;
+      int l_int = left_type->base_type == TYPE_INT ||
+                  left_type->base_type == TYPE_CHAR;
+      if (l_ptr && is_int) {
+        local_result = (left_type->base_type == TYPE_POINTER)
+                           ? left_type
+                           : create_pointer_type(left_type->element_type);
+      } else if (l_int && r_ptr && expr->data.binary_op.op == TOK_PLUS) {
+        local_result = (right_type->base_type == TYPE_POINTER)
+                           ? right_type
+                           : create_pointer_type(right_type->element_type);
+      } else if (l_ptr && r_ptr && expr->data.binary_op.op == TOK_MINUS) {
+        local_result = create_type(TYPE_INT); // pointer difference (offset)
       } else {
         if (!types_compatible(left_type, right_type)) {
           printf("Error: Incompatible types in arithmetic operation\n");
@@ -307,6 +320,7 @@ int type_check_expression(AstNode *expr, SymbolTable *symbols,
         }
       }
       break;
+    }
 
     case TOK_MULTIPLY:
     case TOK_DIVIDE:
@@ -526,18 +540,7 @@ int type_check_expression(AstNode *expr, SymbolTable *symbols,
     break;
   }
 
-  case AST_MEMBER_ACCESS: {
-    Type *obj_type;
-    if (!type_check_expression(expr->children[0], symbols, &obj_type)) {
-      local_result = NULL;
-      success = 0;
-      break;
-    }
-    local_result = create_type(TYPE_INT);
-    success = 1;
-    break;
-  }
-
+  case AST_MEMBER_ACCESS:
   case AST_POINTER_ACCESS: {
     Type *obj_type;
     if (!type_check_expression(expr->children[0], symbols, &obj_type)) {
@@ -545,8 +548,25 @@ int type_check_expression(AstNode *expr, SymbolTable *symbols,
       success = 0;
       break;
     }
-    local_result = create_type(TYPE_INT);
-    success = 1;
+    const char *field = (expr->type == AST_MEMBER_ACCESS)
+                            ? expr->data.member_access.member
+                            : expr->data.pointer_access.member;
+    StructLayout *layout = struct_layout_of(obj_type);
+    if (layout) {
+      StructField *f = struct_find_field(layout, field);
+      if (f) {
+        local_result = f->type; // shared with the layout; not freed by free_ast
+        success = 1;
+      } else {
+        printf("Error: struct '%s' has no field '%s'\n", layout->name, field);
+        local_result = NULL;
+        success = 0;
+      }
+    } else {
+      // Unknown/opaque struct: be lenient and treat the member as int.
+      local_result = create_type(TYPE_INT);
+      success = 1;
+    }
     break;
   }
 
@@ -640,6 +660,23 @@ int types_compatible(Type *type1, Type *type2) {
       (type2->base_type == TYPE_INT || type2->base_type == TYPE_CHAR)) {
     return 1;
   }
+
+  // Pointer/array/integer interchange (educational simplification):
+  //  - array decays to a pointer (int *p = arr;)
+  //  - any pointer is compatible with any pointer (no cast needed for malloc)
+  //  - a pointer is compatible with an integer (NULL == 0, address math)
+  int p1 = type1->base_type == TYPE_POINTER;
+  int p2 = type2->base_type == TYPE_POINTER;
+  int a1 = type1->base_type == TYPE_ARRAY;
+  int a2 = type2->base_type == TYPE_ARRAY;
+  int i1 = type1->base_type == TYPE_INT || type1->base_type == TYPE_CHAR;
+  int i2 = type2->base_type == TYPE_INT || type2->base_type == TYPE_CHAR;
+  if ((p1 || a1) && (p2 || a2))
+    return 1;
+  if ((p1 || a1) && i2)
+    return 1;
+  if (i1 && (p2 || a2))
+    return 1;
 
   return 0;
 }

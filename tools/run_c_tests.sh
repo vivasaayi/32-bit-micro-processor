@@ -24,7 +24,10 @@ iverilog -g2012 -o "$SIM" -s tb_microprocessor_system \
         echo "iverilog build failed"; exit 1; }
 
 run_core() { # $1 = hex file -> echoes captured UART
-    gtimeout 40 vvp "$SIM" +hexfile="$1" +uartfile=temp/c_uart.txt >/dev/null 2>&1 || true
+    # Raise the core's cycle budget so long-running recursive/backtracking
+    # programs (e.g. N-Queens) can finish before the testbench times out.
+    gtimeout 90 vvp "$SIM" +hexfile="$1" +uartfile=temp/c_uart.txt \
+        +max_cycles=20000000 >/dev/null 2>&1 || true
     cat temp/c_uart.txt 2>/dev/null
 }
 elf_to_hex() { riscv64-elf-objcopy -O binary "$1" temp/c.bin

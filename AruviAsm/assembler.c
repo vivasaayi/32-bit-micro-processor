@@ -1067,7 +1067,7 @@ static void assemble_instruction(const char *line, int line_num) {
     // ADD rd, rs1, rs2
     if (inst->type == RV_PSEUDO) {
       rd = parse_register(tokens[1]);
-      rs1 = parse_register(tokens[2]);
+      rs1 = parse_register(tokens[2]); // source register (tokens[2])
       if (strcasecmp(inst->name, "SNEZ") == 0 || strcasecmp(inst->name, "snez") == 0) {
         // SNEZ rd, rs → sltu rd, x0, rs
         encoded = encode_raw(OP_REG, RV_TYPE_R, 3, 0, rd, 0, rs1, 0);
@@ -1077,16 +1077,12 @@ static void assemble_instruction(const char *line, int line_num) {
       } else if (strcasecmp(inst->name, "SGTZ") == 0 || strcasecmp(inst->name, "sgtz") == 0) {
         // SGTZ rd, rs → slt rd, x0, rs
         encoded = encode_raw(OP_REG, RV_TYPE_R, 2, 0, rd, 0, rs1, 0);
+      } else if (strcasecmp(inst->name, "NEG") == 0 || strcasecmp(inst->name, "neg") == 0) {
+        // NEG rd, rs → sub rd, x0, rs (source goes in rs2, rs1 = x0).
+        // Must be handled HERE: NEG is RV_PSEUDO, so it enters this branch and
+        // would otherwise leave `encoded` = 0 (emitting a zero word).
+        encoded = encode_raw(OP_REG, RV_TYPE_R, 0, 0x20, rd, 0, rs1, 0);
       }
-    } else if (strcasecmp(work_inst.name, "NEG") == 0 ||
-        strcasecmp(work_inst.name, "neg") == 0) {
-      if (num_tokens < 3)
-        error("Missing operands for NEG", line_num);
-      rd = parse_register(tokens[1]);
-      rs2 = parse_register(tokens[2]);
-      rs1 = 0; // x0
-      // SUB rd, x0, rs2
-      encoded = encode_raw(OP_REG, RV_TYPE_R, 0, 0x20, rd, rs1, rs2, 0);
     } else {
       if (num_tokens < 4)
         error("Missing register operands", line_num);

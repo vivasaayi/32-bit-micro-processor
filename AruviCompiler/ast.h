@@ -51,6 +51,7 @@ typedef enum {
 
   // Statements
   AST_COMPOUND_STMT,
+  AST_DECL_GROUP, // several declarators sharing a base type: int a, b, c;
   AST_IF_STMT,
   AST_WHILE_STMT,
   AST_FOR_STMT,
@@ -312,6 +313,36 @@ AstNode *create_argument_list(void);
 AstNode *create_parameter(const char *name, Type *type);
 
 void add_child(AstNode *parent, AstNode *child);
+
+// --- Struct layout registry -------------------------------------------------
+// Shared across the parser (populates it from struct definitions), the type
+// checker (resolves member types), and the code generator (emits field offsets
+// and struct sizes). A translation unit is compiled per process, so a single
+// module-global table keyed by struct tag is sufficient.
+typedef struct StructField {
+  char *name;
+  Type *type;
+  int offset; // byte offset from the start of the struct
+} StructField;
+
+#define MAX_STRUCT_FIELDS 32
+
+typedef struct StructLayout {
+  char *name; // struct tag ("" for anonymous)
+  StructField fields[MAX_STRUCT_FIELDS];
+  int field_count;
+  int size; // total size in bytes (4-byte aligned fields)
+} StructLayout;
+
+StructLayout *struct_register(const char *name); // find existing or create new
+StructLayout *struct_lookup(const char *name);
+StructField *struct_find_field(StructLayout *layout, const char *field);
+void struct_add_field(StructLayout *layout, const char *name, Type *type);
+void struct_table_reset(void);
+
+// Size in bytes of a type: pointer=4, struct via the registry, array=n*elem,
+// everything scalar stored as a 4-byte word.
+int type_size(Type *type);
 
 // Type creation helpers
 Type *create_pointer_type(Type *base_type);

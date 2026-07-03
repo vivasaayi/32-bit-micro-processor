@@ -10,6 +10,55 @@
 #include <stdlib.h>
 #include <string.h>
 
+// Compute the ADDRESS of an lvalue expression into result_reg (used for member
+// access, array elements, dereference targets, and address-of).
+static void codegen_address(AstNode *node, CodegenContext *ctx,
+                            const char *result_reg);
+
+// Byte offset of a '.'/'->' member, from the object's static struct layout.
+static int member_offset(AstNode *node) {
+  const char *field = (node->type == AST_MEMBER_ACCESS)
+                          ? node->data.member_access.member
+                          : node->data.pointer_access.member;
+  Type *ot = node->children[0]->data_type;
+  StructLayout *l = NULL;
+  if (ot) {
+    if (ot->base_type == TYPE_STRUCT)
+      l = struct_lookup(ot->name);
+    else if (ot->base_type == TYPE_POINTER && ot->element_type &&
+             ot->element_type->base_type == TYPE_STRUCT)
+      l = struct_lookup(ot->element_type->name);
+  }
+  if (!l)
+    return 0;
+  StructField *f = struct_find_field(l, field);
+  return f ? f->offset : 0;
+}
+
+// Size in bytes of the elements addressed by an array/pointer expression.
+static int element_size(AstNode *arr_expr) {
+  Type *t = arr_expr->data_type;
+  if (t && t->element_type)
+    return type_size(t->element_type);
+  return 4;
+}
+
+// Emit code to scale index register `idx` by `esz` bytes in place.
+static void emit_scale(CodegenContext *ctx, const char *idx, int esz) {
+  if (esz == 1)
+    return;
+  if (esz == 2) {
+    emit_instruction(ctx, "slli", "%s, %s, 1", idx, idx);
+  } else if (esz == 4) {
+    emit_instruction(ctx, "slli", "%s, %s, 2", idx, idx);
+  } else if (esz == 8) {
+    emit_instruction(ctx, "slli", "%s, %s, 3", idx, idx);
+  } else {
+    emit_instruction(ctx, "li", "t4, %d", esz);
+    emit_instruction(ctx, "mul", "%s, %s, t4", idx, idx);
+  }
+}
+
 // Main code generation function
 int generate_code(AstNode *ast, SymbolTable *symbols, FILE *output) {
   if (!ast || !symbols || !output)
@@ -58,6 +107,14 @@ void codegen_node(AstNode *node, CodegenContext *ctx) {
     emit_comment(ctx, "Compound statement");
     for (int i = 0; i < node->child_count; i++) {
       codegen_node(node->children[i], ctx);
+    }
+    break;
+
+  case AST_DECL_GROUP:
+    // Several declarators sharing a base type (int a, b, c;). Emit each in the
+    // current scope (no new stack frame or scope).
+    for (int i = 0; i < node->child_count; i++) {
+      codegen_declaration(node->children[i], ctx);
     }
     break;
 
@@ -144,8 +201,10 @@ void codegen_function_decl(AstNode *func, CodegenContext *ctx) {
   emit_instruction(ctx, "sw", "s0, 8(sp)");
   emit_instruction(ctx, "addi", "s0, sp, 16");
 
-  // Allocate space for local variables (will be calculated as we go)
-  emit_instruction(ctx, "addi", "sp, sp, -256");
+  // Reserve a fixed local frame. Sized generously so struct/array locals plus
+  // deep recursion (each call gets its own frame) fit comfortably in the 128 KB
+  // core. Kept in sync with the epilogue/return below.
+  emit_instruction(ctx, "addi", "sp, sp, -512");
 
   // Register parameters from the parameter list if present
   if (func->child_count > 0 && func->children[0] &&
@@ -177,7 +236,7 @@ void codegen_function_decl(AstNode *func, CodegenContext *ctx) {
 
   // Function epilogue (if no explicit return)
   fprintf(ctx->output, "%s_end:\n", name);
-  emit_instruction(ctx, "addi", "sp, sp, 256");
+  emit_instruction(ctx, "addi", "sp, sp, 512");
   emit_instruction(ctx, "lw", "s0, 8(sp)");
   emit_instruction(ctx, "lw", "ra, 12(sp)");
   emit_instruction(ctx, "addi", "sp, sp, 16");
@@ -192,22 +251,24 @@ void codegen_variable_decl(AstNode *var, CodegenContext *ctx) {
 
   emit_comment(ctx, "Variable declaration");
 
-  // Check if it's an array type
+  // Allocate storage sized by the type: arrays get elem*count, structs get
+  // their full layout size, scalars/pointers get a word. Char arrays pack to 1
+  // byte per element.
   if (type && type->base_type == TYPE_ARRAY) {
-    int array_size = type->array_size;
-    int element_size = 4;
-    if (type->element_type && type->element_type->base_type == TYPE_CHAR) {
-      element_size = 1;
-    }
-    int total_size = array_size * element_size;
-
+    int esz = (type->element_type &&
+               type->element_type->base_type == TYPE_CHAR)
+                  ? 1
+                  : type_size(type->element_type);
+    int total_size = type->array_size * esz;
     fprintf(ctx->output, "# Array %s[%d] allocated (%d bytes)\n", name,
-            array_size, total_size);
-
-    // Add to local variables with proper stack offset
-    add_local_variable(ctx, name, total_size);
+            type->array_size, total_size);
+    add_local_variable(ctx, name, (total_size + 3) & ~3);
+  } else if (type && type->base_type == TYPE_STRUCT) {
+    int sz = type_size(type);
+    fprintf(ctx->output, "# Struct %s (%s) allocated (%d bytes)\n", name,
+            type->name ? type->name : "?", sz);
+    add_local_variable(ctx, name, (sz + 3) & ~3);
   } else {
-    // Regular variable allocation - 4 bytes for int
     add_local_variable(ctx, name, 4);
     VariableLocation *loc = get_variable_location(ctx, name);
     fprintf(ctx->output, "    # Initializing variable %s at offset %d\n", name,
@@ -316,35 +377,22 @@ void codegen_expression(AstNode *expr, CodegenContext *ctx,
     codegen_function_call(expr, ctx, result_reg);
     break;
 
-  case AST_ARRAY_ACCESS:
-    // Generate array access: array[index]
-    // Calculate: base_address + (index * element_size)
-    codegen_expression(expr->children[0], ctx, "t0"); // Array base address
-    codegen_expression(expr->children[1], ctx, "t1"); // Index
-    // Check type for scale
-    int scale = 2; // Default << 2 (x4)
-    if (expr->children[0]->data_type &&
-        expr->children[0]->data_type->element_type &&
-        expr->children[0]->data_type->element_type->base_type == TYPE_CHAR) {
-      scale = 0;
-    }
-
-    if (scale > 0)
-      emit_instruction(ctx, "slli", "t1, t1, %d", scale);
-    emit_instruction(ctx, "add", "t0, t0, t1"); // Calculate final address
-    if (scale == 0) {
-      emit_instruction(ctx, "lb", "%s, 0(t0)",
-                       result_reg); // Load byte for char
-    } else {
-      emit_instruction(ctx, "lw", "%s, 0(t0)", result_reg); // Load word
-    }
+  case AST_ARRAY_ACCESS: {
+    // value at base + index*elem_size
+    codegen_address(expr, ctx, result_reg);
+    if (element_size(expr->children[0]) == 1)
+      emit_instruction(ctx, "lb", "%s, 0(%s)", result_reg, result_reg);
+    else
+      emit_instruction(ctx, "lw", "%s, 0(%s)", result_reg, result_reg);
     break;
+  }
 
   case AST_MEMBER_ACCESS:
   case AST_POINTER_ACCESS:
-    // Simplified member access
-    codegen_expression(expr->children[0], ctx, result_reg);
-    emit_comment(ctx, "Member access (simplified)");
+    // Load the member's word from its computed address. Struct fields occupy
+    // 4-byte slots, so a word load is always correct.
+    codegen_address(expr, ctx, result_reg);
+    emit_instruction(ctx, "lw", "%s, 0(%s)", result_reg, result_reg);
     break;
 
   default:
@@ -370,12 +418,39 @@ void codegen_binary_op(AstNode *expr, CodegenContext *ctx,
   emit_instruction(ctx, "lw", "t0, 0(sp)");
   emit_instruction(ctx, "addi", "sp, sp, 4");
 
+  // Pointer arithmetic scaling. When one side is a pointer/array and the other
+  // an integer, C scales the integer by the pointee size (p + 2 advances by
+  // 2*sizeof(*p) bytes). Indexing (p[i]) is scaled separately in
+  // codegen_address; this covers explicit +/- on pointers.
+  Type *lt = expr->children[0]->data_type;
+  Type *rt = expr->children[1]->data_type;
+  int l_ptr = lt && (lt->base_type == TYPE_POINTER || lt->base_type == TYPE_ARRAY);
+  int r_ptr = rt && (rt->base_type == TYPE_POINTER || rt->base_type == TYPE_ARRAY);
+  int ptr_diff = 0;
+  if (op == TOK_PLUS || op == TOK_MINUS) {
+    if (l_ptr && !r_ptr) {
+      int esz = type_size(lt->element_type);
+      if (esz != 1)
+        emit_scale(ctx, "t1", esz); // scale the integer operand
+    } else if (!l_ptr && r_ptr && op == TOK_PLUS) {
+      int esz = type_size(rt->element_type);
+      if (esz != 1)
+        emit_scale(ctx, "t0", esz);
+    } else if (l_ptr && r_ptr && op == TOK_MINUS) {
+      ptr_diff = type_size(lt->element_type); // divide result by element size
+    }
+  }
+
   switch (op) {
   case TOK_PLUS:
     emit_instruction(ctx, "add", "%s, t0, t1", result_reg);
     break;
   case TOK_MINUS:
     emit_instruction(ctx, "sub", "%s, t0, t1", result_reg);
+    if (ptr_diff > 1) {
+      emit_instruction(ctx, "li", "t2, %d", ptr_diff);
+      emit_instruction(ctx, "div", "%s, %s, t2", result_reg, result_reg);
+    }
     break;
   case TOK_MULTIPLY:
     emit_instruction(ctx, "mul", "%s, t0, t1", result_reg);
@@ -440,6 +515,60 @@ void codegen_binary_op(AstNode *expr, CodegenContext *ctx,
   }
 }
 
+static void codegen_address(AstNode *node, CodegenContext *ctx,
+                            const char *reg) {
+  switch (node->type) {
+  case AST_IDENTIFIER: {
+    const char *name = node->data.identifier.name;
+    VariableLocation *loc = get_variable_location(ctx, name);
+    if (loc)
+      emit_instruction(ctx, "addi", "%s, s0, %d", reg, loc->stack_offset);
+    else
+      emit_instruction(ctx, "la", "%s, %s", reg, name);
+    break;
+  }
+  case AST_UNARY_OP:
+    // &(*p) == p
+    if (node->data.unary_op.op == TOK_MULTIPLY)
+      codegen_expression(node->children[0], ctx, reg);
+    else
+      emit_comment(ctx, "address-of unsupported unary lvalue");
+    break;
+  case AST_MEMBER_ACCESS: {
+    // obj.field: address_of(obj) + field_offset
+    codegen_address(node->children[0], ctx, reg);
+    int off = member_offset(node);
+    if (off)
+      emit_instruction(ctx, "addi", "%s, %s, %d", reg, reg, off);
+    break;
+  }
+  case AST_POINTER_ACCESS: {
+    // obj->field: value_of(obj pointer) + field_offset
+    codegen_expression(node->children[0], ctx, reg);
+    int off = member_offset(node);
+    if (off)
+      emit_instruction(ctx, "addi", "%s, %s, %d", reg, reg, off);
+    break;
+  }
+  case AST_ARRAY_ACCESS: {
+    // base + index*elem_size; base = value-of(children[0]) (array decays to its
+    // address, a pointer yields its stored value).
+    codegen_expression(node->children[0], ctx, reg); // base address
+    emit_instruction(ctx, "addi", "sp, sp, -4");
+    emit_instruction(ctx, "sw", "%s, 0(sp)", reg);
+    codegen_expression(node->children[1], ctx, "t5"); // index
+    emit_scale(ctx, "t5", element_size(node->children[0]));
+    emit_instruction(ctx, "lw", "%s, 0(sp)", reg);
+    emit_instruction(ctx, "addi", "sp, sp, 4");
+    emit_instruction(ctx, "add", "%s, %s, t5", reg, reg);
+    break;
+  }
+  default:
+    emit_comment(ctx, "address-of unsupported lvalue");
+    break;
+  }
+}
+
 // Helper to store a value to an lvalue expression
 void codegen_store_lvalue(AstNode *lvalue, CodegenContext *ctx,
                           const char *src_reg) {
@@ -447,48 +576,46 @@ void codegen_store_lvalue(AstNode *lvalue, CodegenContext *ctx,
     const char *var_name = lvalue->data.identifier.name;
     VariableLocation *loc = get_variable_location(ctx, var_name);
     if (loc) {
-      // Local variable
       emit_instruction(ctx, "sw", "%s, %d(s0)", src_reg, loc->stack_offset);
     } else {
-      // Global variable
       emit_instruction(ctx, "la", "t3, %s", var_name);
       emit_instruction(ctx, "sw", "%s, 0(t3)", src_reg);
     }
-  } else if (lvalue->type == AST_ARRAY_ACCESS) {
-    fprintf(ctx->output, "    # Store back to array element\n");
-    // We need to preserve src_reg, so use t4, t5
-    codegen_expression(lvalue->children[0], ctx, "t4"); // base
-    codegen_expression(lvalue->children[1], ctx, "t5"); // index
-    int scale = 2;
-    if (lvalue->children[0]->data_type &&
-        lvalue->children[0]->data_type->element_type &&
-        lvalue->children[0]->data_type->element_type->base_type == TYPE_CHAR) {
-      scale = 0;
-    }
-    if (scale > 0)
-      emit_instruction(ctx, "slli", "t5, t5, %d", scale);
-    emit_instruction(ctx, "add", "t4, t4, t5"); // Address
-    if (scale == 0) {
-      emit_instruction(ctx, "sb", "%s, 0(t4)", src_reg);
-    } else {
-      emit_instruction(ctx, "sw", "%s, 0(t4)", src_reg);
-    }
-  } else if (lvalue->type == AST_UNARY_OP &&
-             lvalue->data.unary_op.op == TOK_MULTIPLY) {
-    fprintf(ctx->output, "    ; Store back to pointer dereference\n");
-    codegen_expression(lvalue->children[0], ctx, "t4"); // address
-    if (lvalue->data_type && lvalue->data_type->base_type == TYPE_CHAR) {
-      emit_instruction(ctx, "sb", "%s, 0(t4)", src_reg);
-    } else {
-      emit_instruction(ctx, "sw", "%s, 0(t4)", src_reg);
-    }
+    return;
   }
+
+  // Complex lvalue (array element, struct member, or pointer dereference).
+  // Compute the destination address without clobbering src_reg by spilling it.
+  emit_instruction(ctx, "addi", "sp, sp, -4");
+  emit_instruction(ctx, "sw", "%s, 0(sp)", src_reg);
+  codegen_address(lvalue, ctx, "t4"); // address -> t4
+  emit_instruction(ctx, "lw", "t5, 0(sp)"); // restore value -> t5
+  emit_instruction(ctx, "addi", "sp, sp, 4");
+
+  // Byte store only for char array elements / char* dereference; struct members
+  // occupy word slots and are always stored as words.
+  int byte_store = 0;
+  if (lvalue->type == AST_ARRAY_ACCESS &&
+      element_size(lvalue->children[0]) == 1)
+    byte_store = 1;
+  else if (lvalue->type == AST_UNARY_OP &&
+           lvalue->data.unary_op.op == TOK_MULTIPLY && lvalue->data_type &&
+           lvalue->data_type->base_type == TYPE_CHAR)
+    byte_store = 1;
+
+  emit_instruction(ctx, byte_store ? "sb" : "sw", "t5, 0(t4)");
 }
 
 // Generate code for unary operations
 void codegen_unary_op(AstNode *expr, CodegenContext *ctx,
                       const char *result_reg) {
   TokenType op = expr->data.unary_op.op;
+
+  // Address-of does not evaluate its operand as a value; it computes an address.
+  if (op == TOK_BITAND) {
+    codegen_address(expr->children[0], ctx, result_reg);
+    return;
+  }
 
   codegen_expression(expr->children[0], ctx, "t0");
 
@@ -520,18 +647,7 @@ void codegen_unary_op(AstNode *expr, CodegenContext *ctx,
       emit_instruction(ctx, "lw", "%s, 0(t0)", result_reg);
     }
     break;
-  case TOK_BITAND: // Address-of (&var)
-    if (expr->children[0]->type == AST_IDENTIFIER) {
-      const char *var_name = expr->children[0]->data.identifier.name;
-      VariableLocation *loc = get_variable_location(ctx, var_name);
-      if (loc) {
-        emit_instruction(ctx, "addi", "%s, s0, %d", result_reg,
-                         loc->stack_offset);
-      } else {
-        emit_instruction(ctx, "la", "%s, %s", result_reg, var_name);
-      }
-    }
-    break;
+  // TOK_BITAND (address-of) is handled above, before operand evaluation.
   case TOK_DECREMENT:
     emit_instruction(ctx, "addi", "%s, t0, -1", result_reg);
     // Store back
@@ -602,50 +718,15 @@ void codegen_assignment(AstNode *expr, CodegenContext *ctx,
   if (op != TOK_ASSIGN) {
     emit_comment(ctx, "Compound assignment - expanding to regular assignment");
 
-    // For compound assignment: lval OP= rval becomes lval = lval OP rval
-    // First, load current value of left-hand side
-    if (expr->children[0]->type == AST_IDENTIFIER) {
-      const char *var_name = expr->children[0]->data.identifier.name;
-      fprintf(ctx->output, "    # Load current value of %s\n", var_name);
-
-      // Check if it's a local variable
-      VariableLocation *loc = get_variable_location(ctx, var_name);
-      if (loc) {
-        // Local variable - use stack-relative addressing
-        emit_instruction(ctx, "lw", "t1, %d(s0)", loc->stack_offset);
-      } else {
-        // Global variable
-        emit_instruction(ctx, "la", "t2, %s", var_name);
-        emit_instruction(ctx, "lw", "t1, 0(t2)");
-      }
-    } else if (expr->children[0]->type == AST_ARRAY_ACCESS) {
-      // Load current array element value
-      fprintf(ctx->output, "    # Load current array element value\n");
-      codegen_expression(expr->children[0]->children[0], ctx,
-                         "t1"); // Array base
-      codegen_expression(expr->children[0]->children[1], ctx, "t2"); // Index
-      int scale = 2;
-      if (expr->children[0]->children[0]->data_type &&
-          expr->children[0]->children[0]->data_type->element_type &&
-          expr->children[0]->children[0]->data_type->element_type->base_type ==
-              TYPE_CHAR) {
-        scale = 0;
-      }
-      if (scale > 0)
-        emit_instruction(ctx, "slli", "t2, t2, %d", scale);
-      emit_instruction(ctx, "add", "t1, t1, t2"); // Calculate address
-      if (scale == 0) {
-        emit_instruction(ctx, "lb", "t1, 0(t1)");
-      } else {
-        emit_instruction(ctx, "lw", "t1, 0(t1)");
-      }
-    } else {
-      fprintf(ctx->output, "    # Load current value (complex lvalue)\n");
-      emit_instruction(ctx, "mv", "t1, zero"); // Fallback
-    }
-
-    // Generate code for right-hand side
-    codegen_expression(expr->children[1], ctx, "t2");
+    // lval OP= rval  becomes  lval = lval OP rval. Load the current lvalue via
+    // the generic reader (works for identifiers, array elements, and struct
+    // members), then spill it so evaluating rval cannot clobber it.
+    codegen_expression(expr->children[0], ctx, "t1"); // current value
+    emit_instruction(ctx, "addi", "sp, sp, -4");
+    emit_instruction(ctx, "sw", "t1, 0(sp)");
+    codegen_expression(expr->children[1], ctx, "t2"); // right-hand side
+    emit_instruction(ctx, "lw", "t1, 0(sp)");
+    emit_instruction(ctx, "addi", "sp, sp, 4");
 
     // Perform the compound operation
     switch (op) {
@@ -660,6 +741,24 @@ void codegen_assignment(AstNode *expr, CodegenContext *ctx,
       break;
     case TOK_DIV_ASSIGN:
       emit_instruction(ctx, "div", "t0, t1, t2");
+      break;
+    case TOK_MOD_ASSIGN:
+      emit_instruction(ctx, "rem", "t0, t1, t2");
+      break;
+    case TOK_AND_ASSIGN:
+      emit_instruction(ctx, "and", "t0, t1, t2");
+      break;
+    case TOK_OR_ASSIGN:
+      emit_instruction(ctx, "or", "t0, t1, t2");
+      break;
+    case TOK_XOR_ASSIGN:
+      emit_instruction(ctx, "xor", "t0, t1, t2");
+      break;
+    case TOK_SHL_ASSIGN:
+      emit_instruction(ctx, "sll", "t0, t1, t2");
+      break;
+    case TOK_SHR_ASSIGN:
+      emit_instruction(ctx, "sra", "t0, t1, t2");
       break;
     default:
       emit_comment(ctx, "Unknown compound assignment operator");
@@ -909,7 +1008,7 @@ void codegen_return_stmt(AstNode *stmt, CodegenContext *ctx) {
   }
 
   // Jump to function epilogue
-  emit_instruction(ctx, "addi", "sp, sp, 256");
+  emit_instruction(ctx, "addi", "sp, sp, 512");
   emit_instruction(ctx, "lw", "s0, 8(sp)");
   emit_instruction(ctx, "lw", "ra, 12(sp)");
   emit_instruction(ctx, "addi", "sp, sp, 16");
@@ -952,7 +1051,10 @@ void emit_runtime_functions(CodegenContext *ctx) {
   emit_comment(ctx, "Runtime support functions");
 
   fprintf(ctx->output, "malloc:\n");
-  fprintf(ctx->output, "    # Simple malloc - returns fixed heap addresses\n");
+  fprintf(ctx->output, "    # Bump allocator. Arguments are passed on the stack\n");
+  fprintf(ctx->output, "    # (see the calling convention), so the requested\n");
+  fprintf(ctx->output, "    # size is at 0(sp) on entry, mirroring putchar.\n");
+  fprintf(ctx->output, "    lw a0, 0(sp)\n");
   fprintf(ctx->output, "    la t0, heap_ptr\n");
   fprintf(ctx->output, "    lw t1, 0(t0)\n");
   fprintf(ctx->output, "    add t2, t1, a0\n");

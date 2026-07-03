@@ -196,12 +196,43 @@ with the GNU/LLVM columns (see the matrix totals in §1).
     documented simplification — the core is two's-complement and arithmetic is
     signed; `*U` opcodes are not yet selected by type).
   Verified end-to-end on the core via *both* AruviAsm and GNU
-  (`tools/run_c_tests.sh`, now 12/12): `enum_values.c`, `typedef_basic.c`,
+  (`tools/run_c_tests.sh`): `enum_values.c`, `typedef_basic.c`,
   `unsigned_types.c`.
+- **Aggregate data types & the heap — NOW ADDED (structs, pointers, `malloc`).**
+  This closes the gap to real data-structures/algorithms code:
+  - **`struct`**: full field layout with byte offsets in a shared registry
+    (`ast.c`), 4-byte-aligned fields, struct-typed locals/params, and `.`/`->`
+    member read *and* write via a unified `codegen_address()` lvalue path.
+    Supports named, anonymous, and `typedef struct { … } T;` forms, nested
+    pointer members, and pointer chains (`root->left->val`).
+  - **Pointers**: `&lvalue` (variable, member, or array element), `*p`
+    dereference read/write, `->`, and **pointer arithmetic scaled by element
+    size** (`p + 2`, `*(p+1)`, `p[-1]`); arrays **decay** to pointers
+    (`int *p = arr;`). `NULL` folds to `0`.
+  - **`sizeof(type)`** folds to a compile-time byte count; a bump-allocator
+    `malloc` (reads its size argument from the stack, like `putchar`) provides
+    heap allocation so recursive structures can be built at run time.
+  - **Multiple declarators** (`int i, j, key;`, `int a, *p;`) via an
+    `AST_DECL_GROUP` node, and the missing compound assignments
+    (`%=`, `&=`, `|=`, `^=`, `<<=`, `>>=`).
+  - **AruviAsm `neg` fix** (another cross-check win): `neg rd, rs` was an
+    unreachable pseudo branch that emitted a **zero word**; now correctly
+    `sub rd, x0, rs`. Found because a C program's `p[-1]` passed on GNU→core but
+    failed on AruviAsm→core — the exact value of the dual-toolchain matrix.
+  - The local frame was raised to 512 bytes to hold struct/array locals across
+    deep recursion, and the core testbench gained a `+max_cycles=` plusarg
+    (default unchanged at 50000) so long backtracking/DP runs can complete.
+- **Data-structures & algorithms now run on the core**, each self-checking over
+  UART and assembled by **both** AruviAsm and GNU (`sample_programs/crosscheck/c/`):
+  singly-linked list (`linked_list.c`), binary search tree with recursive
+  insert/sum/height/range-count (`binary_tree.c`), N-Queens solution counter for
+  N=4/5/6 (`backtracking_queens.c`), insertion sort (`insertion_sort.c`),
+  bottom-up DP coin-change (`dp_coins.c`), graph DFS over an adjacency matrix
+  (`graph_dfs.c`), and pointer-arithmetic/array-decay (`pointer_arith.c`).
 - Still targeting the Aruvi core (not QEMU) for C: the fixed low stack fits the
   128 KB core but not QEMU's `virt` RAM at `0x80000000`. Remaining front-end
-  gaps: `struct` (member layout/access) and pointer arithmetic (array→pointer
-  decay + scaled `+`) — both need code-generator work, unlike the above.
+  gaps: global variables with `.data`/`.bss` (locals + heap are the supported
+  storage today), function pointers, and float/double codegen.
 
 ## 7. FPGA synthesizability audit (review only)
 
