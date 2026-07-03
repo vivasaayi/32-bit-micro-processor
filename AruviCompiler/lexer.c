@@ -12,6 +12,7 @@
 
 static const char* keywords[] = {
     "int", "char", "float", "double", "void", "bool",
+    "unsigned", "signed",
     "if", "else", "while", "for", "return",
     "break", "continue", "struct", "enum", "typedef",
     "switch", "case", "default", "true", "false"
@@ -19,6 +20,7 @@ static const char* keywords[] = {
 
 static const TokenType keyword_tokens[] = {
     TOK_INT, TOK_CHAR, TOK_FLOAT, TOK_DOUBLE, TOK_VOID, TOK_BOOL,
+    TOK_UNSIGNED, TOK_SIGNED,
     TOK_IF, TOK_ELSE, TOK_WHILE, TOK_FOR, TOK_RETURN,
     TOK_BREAK, TOK_CONTINUE, TOK_STRUCT, TOK_ENUM, TOK_TYPEDEF,
     TOK_SWITCH, TOK_CASE, TOK_DEFAULT, TOK_BOOL_LITERAL, TOK_BOOL_LITERAL
@@ -484,6 +486,8 @@ const char* token_type_name(TokenType type) {
         case TOK_RETURN: return "RETURN";
         case TOK_BREAK: return "BREAK";
         case TOK_CONTINUE: return "CONTINUE";
+        case TOK_UNSIGNED: return "UNSIGNED";
+        case TOK_SIGNED: return "SIGNED";
         case TOK_STRUCT: return "STRUCT";
         case TOK_ENUM: return "ENUM";
         case TOK_TYPEDEF: return "TYPEDEF";

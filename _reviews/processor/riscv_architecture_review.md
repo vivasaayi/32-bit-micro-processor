@@ -140,8 +140,8 @@ with the GNU/LLVM columns (see the matrix totals in §1).
   (`sample_programs/compiler/c/`) compile with AruviCompiler *and* are accepted
   by **both** the standard GNU assembler (`riscv64-elf-as`) and LLVM's `llvm-mc`
   (0 assembler rejections). Harness: `tools/check_c_conformance.sh`. The 5
-  failures are **front-end** gaps (`enum`, `typedef`, pointer arithmetic,
-  aggregate "comprehensive" features) — AruviCompiler cannot compile them; none
+  failures were **front-end** gaps — `enum`, `typedef`, and `unsigned`/`signed`
+  are now supported (see below); `struct` and pointer arithmetic remain. None
   are assembler rejections.
 - **Bare-metal self-check — FIXED**: `putchar` was a syscall (`ecall a7=1`) with
   no handler on bare metal, so C could not self-check. `putchar` is now
@@ -180,9 +180,28 @@ with the GNU/LLVM columns (see the matrix totals in §1).
   `if`/`else`, `for`/`while`/nested loops, `break`, multi-argument functions,
   recursion, and using function return values. Regression corpus:
   `sample_programs/crosscheck/c/`.
+- **Front-end features — NOW ADDED (`enum`, `typedef`, `unsigned`/`signed`).**
+  These are handled entirely in the parser (+ two lexer keywords), so the type
+  checker and code generator are untouched and see only primitive/pointer types:
+  - **`enum`**: enumerator lists are parsed with default (`0,1,2,…`), explicit
+    (`= 5`), and continued values, plus anonymous enums and one enumerator
+    referencing a prior one (`enum { LO = 10, HI = LO }`). Each enumerator is
+    registered as a compile-time integer constant, and `parse_primary` folds
+    uses of the name into an `int` literal.
+  - **`typedef`**: a per-parse name→type table lets declarations recognise
+    typedef names as types; `parse_type` resolves them (including typedef-of-
+    typedef and `typedef … *Name`) to a fresh copy of the underlying type.
+  - **`unsigned`/`signed`**: accepted as specifiers on `int`/`char` and bare
+    (`unsigned x`), mapped onto the existing 32-bit `int`/`char` kinds (a
+    documented simplification — the core is two's-complement and arithmetic is
+    signed; `*U` opcodes are not yet selected by type).
+  Verified end-to-end on the core via *both* AruviAsm and GNU
+  (`tools/run_c_tests.sh`, now 12/12): `enum_values.c`, `typedef_basic.c`,
+  `unsigned_types.c`.
 - Still targeting the Aruvi core (not QEMU) for C: the fixed low stack fits the
-  128 KB core but not QEMU's `virt` RAM at `0x80000000`. Front-end gaps remain
-  (`enum`, `typedef`, structs, pointer arithmetic) — separate from codegen.
+  128 KB core but not QEMU's `virt` RAM at `0x80000000`. Remaining front-end
+  gaps: `struct` (member layout/access) and pointer arithmetic (array→pointer
+  decay + scaled `+`) — both need code-generator work, unlike the above.
 
 ## 7. FPGA synthesizability audit (review only)
 

@@ -9,6 +9,81 @@
 #include <stdlib.h>
 #include <string.h>
 
+/*
+ * Front-end symbol tables kept during a single parse.
+ *
+ * These let the recursive-descent parser recognise typedef names as types and
+ * fold enum constants into integer literals, so the type checker and code
+ * generator never need to know about typedef/enum at all. A translation unit is
+ * compiled per process invocation, so file-static storage (reset in parse()) is
+ * sufficient and avoids threading extra state through every grammar rule.
+ */
+#define MAX_TYPEDEFS 256
+static char *g_typedef_names[MAX_TYPEDEFS];
+static Type *g_typedef_types[MAX_TYPEDEFS];
+static int g_typedef_count;
+
+#define MAX_ENUM_CONSTS 512
+static char *g_enum_names[MAX_ENUM_CONSTS];
+static int g_enum_values[MAX_ENUM_CONSTS];
+static int g_enum_count;
+
+// Deep-copy a Type so each declaration owns its own tree (free_ast frees types).
+static Type *clone_type(Type *t) {
+  if (!t)
+    return NULL;
+  if (t->base_type == TYPE_POINTER)
+    return create_pointer_type(clone_type(t->element_type));
+  if (t->base_type == TYPE_ARRAY)
+    return create_array_type(clone_type(t->element_type), t->array_size);
+  return create_type(t->base_type);
+}
+
+static Type *lookup_typedef(const char *name) {
+  for (int i = 0; i < g_typedef_count; i++) {
+    if (strcmp(g_typedef_names[i], name) == 0)
+      return g_typedef_types[i];
+  }
+  return NULL;
+}
+
+static void register_typedef(const char *name, Type *type) {
+  if (g_typedef_count >= MAX_TYPEDEFS)
+    return;
+  g_typedef_names[g_typedef_count] = strdup(name);
+  g_typedef_types[g_typedef_count] = type; // owned by the table
+  g_typedef_count++;
+}
+
+static int lookup_enum_const(const char *name, int *out_value) {
+  for (int i = 0; i < g_enum_count; i++) {
+    if (strcmp(g_enum_names[i], name) == 0) {
+      *out_value = g_enum_values[i];
+      return 1;
+    }
+  }
+  return 0;
+}
+
+static void register_enum_const(const char *name, int value) {
+  if (g_enum_count >= MAX_ENUM_CONSTS)
+    return;
+  g_enum_names[g_enum_count] = strdup(name);
+  g_enum_values[g_enum_count] = value;
+  g_enum_count++;
+}
+
+static void reset_frontend_tables(void) {
+  for (int i = 0; i < g_typedef_count; i++) {
+    free(g_typedef_names[i]);
+    free_type(g_typedef_types[i]);
+  }
+  for (int i = 0; i < g_enum_count; i++)
+    free(g_enum_names[i]);
+  g_typedef_count = 0;
+  g_enum_count = 0;
+}
+
 // Error reporting
 void parser_error(Parser *parser, const char *message) {
   Token *token = peek(parser);
@@ -56,6 +131,7 @@ AstNode *parse_logical_or(Parser *parser);
 AstNode *parse(TokenList *tokens) {
   Parser parser = {.tokens = tokens, .current = 0, .had_error = 0};
 
+  reset_frontend_tables();
   AstNode *program = parse_program(&parser);
 
   if (parser.had_error) {
@@ -99,12 +175,31 @@ AstNode *parse_program(Parser *parser) {
   return program;
 }
 
+// True if the current token begins a (non-struct/enum) type: a primitive
+// keyword, an unsigned/signed specifier, or a registered typedef name. Used to
+// tell a variable/function declaration apart from an expression statement.
+static int is_type_start(Parser *parser) {
+  switch (peek(parser)->type) {
+  case TOK_INT:
+  case TOK_CHAR:
+  case TOK_FLOAT:
+  case TOK_DOUBLE:
+  case TOK_VOID:
+  case TOK_BOOL:
+  case TOK_UNSIGNED:
+  case TOK_SIGNED:
+    return 1;
+  case TOK_IDENTIFIER:
+    return lookup_typedef(peek(parser)->value) != NULL;
+  default:
+    return 0;
+  }
+}
+
 // Parse declaration
 AstNode *parse_declaration(Parser *parser) {
   // Check for type keywords to distinguish declarations from expressions
-  if (check(parser, TOK_INT) || check(parser, TOK_CHAR) ||
-      check(parser, TOK_FLOAT) || check(parser, TOK_DOUBLE) ||
-      check(parser, TOK_VOID)) {
+  if (is_type_start(parser)) {
 
     // Try to parse as function or variable declaration
     int saved_pos = parser->current;
@@ -325,42 +420,74 @@ AstNode *parse_struct_declaration(Parser *parser) {
   return struct_decl;
 }
 
-// Parse enum declaration (placeholder)
+// Parse enum declaration: enum [Name] { A, B = 5, C, ... };
+// Each enumerator is registered as a compile-time integer constant; parse_primary
+// then folds uses of the name into an int literal, so no other pass sees enums.
 AstNode *parse_enum_declaration(Parser *parser) {
   advance(parser); // consume 'enum'
 
-  if (!check(parser, TOK_IDENTIFIER)) {
-    parser_error(parser, "Expected enum name");
-    return NULL;
+  char *name = NULL;
+  if (check(parser, TOK_IDENTIFIER)) {
+    name = strdup(peek(parser)->value);
+    advance(parser);
   }
 
-  char *name = strdup(peek(parser)->value);
-  advance(parser);
-
   if (!match(parser, TOK_LBRACE)) {
-    parser_error(parser, "Expected '{' after enum name");
+    parser_error(parser, "Expected '{' after enum");
     free(name);
     return NULL;
   }
 
-  // Skip enum body for now
-  int brace_count = 1;
-  while (brace_count > 0 && !is_at_end(parser)) {
-    if (peek(parser)->type == TOK_LBRACE)
-      brace_count++;
-    if (peek(parser)->type == TOK_RBRACE)
-      brace_count--;
+  int next_value = 0;
+  while (!check(parser, TOK_RBRACE) && !is_at_end(parser)) {
+    if (!check(parser, TOK_IDENTIFIER)) {
+      parser_error(parser, "Expected enumerator name");
+      free(name);
+      return NULL;
+    }
+    char *enumerator = strdup(peek(parser)->value);
     advance(parser);
+
+    // Optional explicit value: = <[-]int-literal | enum-constant>
+    if (match(parser, TOK_ASSIGN)) {
+      int sign = 1;
+      if (match(parser, TOK_MINUS))
+        sign = -1;
+      if (match(parser, TOK_INT_LITERAL)) {
+        next_value = sign * (int)strtol(previous(parser)->value, NULL, 0);
+      } else if (check(parser, TOK_IDENTIFIER) &&
+                 lookup_enum_const(peek(parser)->value, &next_value)) {
+        next_value *= sign;
+        advance(parser);
+      } else {
+        parser_error(parser,
+                     "Enum value must be an integer or a prior enumerator");
+        free(enumerator);
+        free(name);
+        return NULL;
+      }
+    }
+
+    register_enum_const(enumerator, next_value);
+    free(enumerator);
+    next_value++;
+
+    if (!match(parser, TOK_COMMA))
+      break; // last enumerator (trailing comma already consumed if present)
   }
 
+  if (!match(parser, TOK_RBRACE)) {
+    parser_error(parser, "Expected '}' after enumerators");
+    free(name);
+    return NULL;
+  }
   if (!match(parser, TOK_SEMICOLON)) {
     parser_error(parser, "Expected ';' after enum declaration");
     free(name);
     return NULL;
   }
 
-  // Create placeholder enum declaration
-  AstNode *enum_decl = create_enum_decl(name, NULL);
+  AstNode *enum_decl = create_enum_decl(name ? name : "", NULL);
   free(name);
   return enum_decl;
 }
@@ -391,6 +518,10 @@ AstNode *parse_typedef_declaration(Parser *parser) {
     return NULL;
   }
 
+  // Remember the name so later declarations recognise it as a type. The table
+  // owns a private copy; the AST node keeps its own via create_typedef_decl.
+  register_typedef(name, clone_type(type));
+
   AstNode *typedef_decl = create_typedef_decl(name, type);
   free(name);
   return typedef_decl;
@@ -399,9 +530,7 @@ AstNode *parse_typedef_declaration(Parser *parser) {
 // Parse statement
 AstNode *parse_statement(Parser *parser) {
   // Check for declarations first (for local variables)
-  if (check(parser, TOK_INT) || check(parser, TOK_CHAR) ||
-      check(parser, TOK_FLOAT) || check(parser, TOK_DOUBLE) ||
-      check(parser, TOK_VOID) || check(parser, TOK_BOOL)) {
+  if (is_type_start(parser)) {
     return parse_variable_declaration(parser);
   }
 
@@ -1098,10 +1227,13 @@ AstNode *parse_primary(Parser *parser) {
   }
 
   if (match(parser, TOK_IDENTIFIER)) {
-    char *name = strdup(previous(parser)->value);
-    AstNode *node = create_identifier(name);
-    free(name);
-    return node;
+    const char *name = previous(parser)->value;
+    // Enum constants are compile-time integers: fold them to a literal here so
+    // the rest of the pipeline treats them as ordinary ints.
+    int enum_value;
+    if (lookup_enum_const(name, &enum_value))
+      return create_int_literal(enum_value);
+    return create_identifier(name);
   }
 
   if (match(parser, TOK_LPAREN)) {
@@ -1177,7 +1309,20 @@ AstNode *parse_member_access(Parser *parser, AstNode *object) {
 // Parse type
 Type *parse_type(Parser *parser) {
   Type *base = NULL;
-  if (match(parser, TOK_INT)) {
+
+  // Optional signedness specifier. The core is 32-bit two's-complement; we map
+  // unsigned/signed onto the existing int/char kinds (a documented
+  // simplification) so the front end accepts `unsigned int`, `signed char`, and
+  // bare `unsigned`/`signed`.
+  if (match(parser, TOK_UNSIGNED) || match(parser, TOK_SIGNED)) {
+    if (match(parser, TOK_CHAR))
+      base = create_type(TYPE_CHAR);
+    else if (match(parser, TOK_INT))
+      base = create_type(TYPE_INT);
+    else
+      base = create_type(TYPE_INT); // bare `unsigned` / `signed` == int
+    // Fall through to pointer handling below.
+  } else if (match(parser, TOK_INT)) {
     base = create_type(TYPE_INT);
   } else if (match(parser, TOK_FLOAT)) {
     base = create_type(TYPE_FLOAT);
@@ -1190,9 +1335,14 @@ Type *parse_type(Parser *parser) {
   } else if (match(parser, TOK_BOOL)) {
     base = create_type(TYPE_BOOL);
   } else if (match(parser, TOK_IDENTIFIER)) {
-    // Support typedefs and custom types (e.g., uint8_t)
     char *name = strdup(previous(parser)->value);
-    base = create_custom_type(name);
+    // A typedef name resolves to a fresh copy of its underlying type, so the
+    // type checker and code generator only ever see primitive/pointer types.
+    Type *td = lookup_typedef(name);
+    if (td)
+      base = clone_type(td);
+    else
+      base = create_custom_type(name); // unknown custom type (e.g., uint8_t)
     free(name);
   }
   if (!base)
