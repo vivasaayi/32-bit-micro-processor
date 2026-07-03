@@ -14,6 +14,7 @@
 // access, array elements, dereference targets, and address-of).
 static void codegen_address(AstNode *node, CodegenContext *ctx,
                             const char *result_reg);
+static void emit_data_section(CodegenContext *ctx, AstNode *program);
 
 // Byte offset of a '.'/'->' member, from the object's static struct layout.
 static int member_offset(AstNode *node) {
@@ -88,11 +89,43 @@ int generate_code(AstNode *ast, SymbolTable *symbols, FILE *output) {
   fprintf(output, "    ecall\n");
   fprintf(output, "    ebreak\n\n"); // Bare-metal halt (Aruvi core / QEMU) if no OS
 
-  // Emit runtime functions
+  // Register globals and functions in the symbol table so codegen_identifier
+  // resolves them. The type checker adds top-level declarations to a scope that
+  // it pops before returning, so its table is empty of globals by now; re-add
+  // them here directly from the AST.
+  for (int i = 0; i < ast->child_count; i++) {
+    AstNode *child = ast->children[i];
+    if (child->type == AST_FUNCTION_DECL) {
+      add_symbol(symbols, child->data.function_decl.name, SYMBOL_FUNCTION,
+                 child->data.function_decl.return_type, child);
+    } else if (child->type == AST_VARIABLE_DECL) {
+      add_symbol(symbols, child->data.variable_decl.name, SYMBOL_VARIABLE,
+                 child->data.variable_decl.type, child);
+    } else if (child->type == AST_DECL_GROUP) {
+      for (int j = 0; j < child->child_count; j++) {
+        AstNode *d = child->children[j];
+        if (d->type == AST_VARIABLE_DECL)
+          add_symbol(symbols, d->data.variable_decl.name, SYMBOL_VARIABLE,
+                     d->data.variable_decl.type, d);
+      }
+    }
+  }
+
+  // Emit runtime functions (text only)
   emit_runtime_functions(&ctx);
 
-  // Generate code for the entire program
-  codegen_node(ast, &ctx);
+  // Emit user function bodies into .text. Top-level variable declarations are
+  // globals: they carry no runtime code here and are emitted as static storage
+  // in the .data section below (NOT via codegen_variable_decl, which is the
+  // local-variable path).
+  for (int i = 0; i < ast->child_count; i++) {
+    AstNode *child = ast->children[i];
+    if (child->type == AST_FUNCTION_DECL)
+      codegen_function_decl(child, &ctx);
+  }
+
+  // Emit .data: heap pointer + all globals.
+  emit_data_section(&ctx, ast);
 
   return 1;
 }
@@ -1086,13 +1119,110 @@ void emit_runtime_functions(CodegenContext *ctx) {
   fprintf(ctx->output, "    j strlen_loop\n");
   fprintf(ctx->output, "strlen_end:\n");
   fprintf(ctx->output, "    ret\n\n");
+  // NOTE: the .data section (heap_ptr + globals) is emitted once at the very end
+  // by emit_data_section(), so user function bodies stay in .text.
+}
 
-  // Data section
-  fprintf(ctx->output, "# Data section\n");
+// Best-effort compile-time evaluation of a constant expression, used for global
+// initializers (which C requires to be constant). Folds int/char/bool literals
+// and simple unary/binary operators; sets *ok = 0 if it hits something dynamic.
+static int eval_const(AstNode *e, int *ok) {
+  if (!e) {
+    *ok = 0;
+    return 0;
+  }
+  switch (e->type) {
+  case AST_INT_LITERAL:
+    return e->data.int_literal.value;
+  case AST_CHAR_LITERAL:
+    return (int)e->data.char_literal.value;
+  case AST_BOOL_LITERAL:
+    return e->data.bool_literal.value;
+  case AST_UNARY_OP: {
+    int v = eval_const(e->children[0], ok);
+    switch (e->data.unary_op.op) {
+    case TOK_MINUS: return -v;
+    case TOK_BITNOT: return ~v;
+    case TOK_NOT: return !v;
+    default: return v;
+    }
+  }
+  case AST_BINARY_OP: {
+    int a = eval_const(e->children[0], ok);
+    int b = eval_const(e->children[1], ok);
+    switch (e->data.binary_op.op) {
+    case TOK_PLUS: return a + b;
+    case TOK_MINUS: return a - b;
+    case TOK_MULTIPLY: return a * b;
+    case TOK_DIVIDE: return b ? a / b : 0;
+    case TOK_MODULO: return b ? a % b : 0;
+    case TOK_BITAND: return a & b;
+    case TOK_BITOR: return a | b;
+    case TOK_BITXOR: return a ^ b;
+    case TOK_SHL: return a << b;
+    case TOK_SHR: return a >> b;
+    default: *ok = 0; return 0;
+    }
+  }
+  default:
+    *ok = 0;
+    return 0;
+  }
+}
+
+// Emit static storage for one global variable declaration into the .data
+// section, honoring a constant initializer. Arrays and structs are laid out as
+// zeroed .word/.byte slots (no .bss/.space, so the output stays assemblable by
+// AruviAsm as well as GNU).
+static void emit_global(CodegenContext *ctx, AstNode *decl) {
+  const char *name = decl->data.variable_decl.name;
+  Type *type = decl->data.variable_decl.type;
+  AstNode *init = (decl->child_count > 0) ? decl->children[0] : NULL;
+
+  if (type && type->base_type == TYPE_ARRAY) {
+    int is_char = type->element_type &&
+                  type->element_type->base_type == TYPE_CHAR;
+    int n = type->array_size;
+    int count = (init && init->type == AST_ARRAY_INITIALIZER)
+                    ? init->child_count
+                    : 0;
+    if (n == 0)
+      n = count; // unsized array: size from the initializer
+    fprintf(ctx->output, ".p2align 2\n%s:\n", name);
+    for (int i = 0; i < n; i++) {
+      int ok = 1, v = 0;
+      if (i < count)
+        v = eval_const(init->children[i], &ok);
+      fprintf(ctx->output, is_char ? "    .byte %d\n" : "    .word %d\n",
+              is_char ? (v & 0xff) : v);
+    }
+  } else if (type && type->base_type == TYPE_STRUCT) {
+    int words = (type_size(type) + 3) / 4;
+    fprintf(ctx->output, ".p2align 2\n%s:\n", name);
+    for (int i = 0; i < words; i++)
+      fprintf(ctx->output, "    .word 0\n");
+  } else {
+    int ok = 1, v = init ? eval_const(init, &ok) : 0;
+    fprintf(ctx->output, ".p2align 2\n%s: .word %d\n", name, v);
+  }
+}
+
+// Emit the .data section: the heap bump pointer plus every global variable.
+static void emit_data_section(CodegenContext *ctx, AstNode *program) {
+  fprintf(ctx->output, "\n# Data section\n");
   fprintf(ctx->output, ".section .data\n");
-  // Align to 2^2 = 4 bytes
   fprintf(ctx->output, ".p2align 2\n");
-  fprintf(ctx->output, "heap_ptr: .word 0x10000\n\n");
+  fprintf(ctx->output, "heap_ptr: .word 0x10000\n");
+  for (int i = 0; i < program->child_count; i++) {
+    AstNode *child = program->children[i];
+    if (child->type == AST_VARIABLE_DECL) {
+      emit_global(ctx, child);
+    } else if (child->type == AST_DECL_GROUP) {
+      for (int j = 0; j < child->child_count; j++)
+        if (child->children[j]->type == AST_VARIABLE_DECL)
+          emit_global(ctx, child->children[j]);
+    }
+  }
 }
 
 // Variable location management functions

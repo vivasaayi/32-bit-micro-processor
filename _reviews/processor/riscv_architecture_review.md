@@ -229,10 +229,21 @@ with the GNU/LLVM columns (see the matrix totals in §1).
   N=4/5/6 (`backtracking_queens.c`), insertion sort (`insertion_sort.c`),
   bottom-up DP coin-change (`dp_coins.c`), graph DFS over an adjacency matrix
   (`graph_dfs.c`), and pointer-arithmetic/array-decay (`pointer_arith.c`).
+- **Global variables — NOW ADDED.** Top-level scalar/array/struct declarations
+  are emitted as static storage in a single `.data` section (heap pointer +
+  globals), with constant initializers folded at compile time (`eval_const`).
+  Arrays/structs are laid out as zeroed `.word`/`.byte` slots — no `.bss`/`.space`
+  — so the output stays assemblable by AruviAsm as well as GNU. The section
+  emission was also fixed so user function bodies stay in `.text` (previously the
+  runtime's mid-stream `.data` switch put them in `.data`). Codegen re-registers
+  globals/functions in its symbol table because the type checker pops the
+  top-level scope before returning. Verified on the core via both AruviAsm and
+  GNU: `global_vars.c` (scalar, zero-init, initialized array, global struct, and
+  state mutated across calls).
 - Still targeting the Aruvi core (not QEMU) for C: the fixed low stack fits the
   128 KB core but not QEMU's `virt` RAM at `0x80000000`. Remaining front-end
-  gaps: global variables with `.data`/`.bss` (locals + heap are the supported
-  storage today), function pointers, and float/double codegen.
+  gaps: function pointers, `float`/`double` codegen, and struct pass/return by
+  value.
 
 ## 7. FPGA synthesizability audit (review only)
 
