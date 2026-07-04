@@ -139,6 +139,8 @@ fn handle_command(line: &str) {
             uart::puts("  copy <s> <d>      - copy a file\n");
             uart::puts("  rename <o> <n>    - rename a file\n");
             uart::puts("  df                - filesystem usage\n");
+            uart::puts("\nPrograms (compiled by AruviCompiler):\n");
+            uart::puts("  nqueens           - N-Queens solver (DSA demo)\n");
             uart::puts("\nUtilities (also runnable by name):\n");
             for util in UTILITIES {
                 uart::puts("  ");
@@ -174,6 +176,8 @@ fn handle_command(line: &str) {
         "copy" | "cp" => cmd_copy(args),
         "rename" | "ren" | "mv" => cmd_rename(args),
         "df" | "free" => cmd_df(),
+        // ─── Run a baked-in DSA program compiled by AruviCompiler (-os) ───
+        "nqueens" => cmd_run_prog(include_bytes!("progs/nqueens.bin"), "nqueens"),
         _ => {
             // Try direct utility name (convenience — no need for "run" prefix)
             if let Some(util) = UTILITIES.iter().find(|u| u.name == cmd) {
@@ -392,6 +396,19 @@ fn cmd_rename(args: &[&str]) {
         return;
     }
     report(fs::fs().rename(args[0].as_bytes(), args[1].as_bytes()), "renamed");
+}
+
+/// Load and run a program image (compiled by AruviCompiler in -os mode).
+fn cmd_run_prog(image: &[u8], name: &str) {
+    uart::puts("[");
+    uart::puts(name);
+    uart::puts("] running...\n");
+    let code = crate::proc::run(image);
+    uart::puts("[");
+    uart::puts(name);
+    uart::puts("] exit ");
+    uart::put_i32(code);
+    uart::puts("\n");
 }
 
 fn cmd_df() {

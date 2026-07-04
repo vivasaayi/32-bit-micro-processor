@@ -10,6 +10,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+// AruviOS-hosted target (see codegen.h). Default 0 = bare-metal.
+int g_os_target = 0;
+
 // Compute the ADDRESS of an lvalue expression into result_reg (used for member
 // access, array elements, dereference targets, and address-of).
 static void codegen_address(AstNode *node, CodegenContext *ctx,
@@ -83,11 +86,19 @@ int generate_code(AstNode *ast, SymbolTable *symbols, FILE *output) {
   fprintf(output, ".section .text\n");
   fprintf(output, ".globl _start\n");
   fprintf(output, "_start:\n");
-  fprintf(output, "    li sp, 0x0001FFF0\n"); // top of 128 KB RAM (grows down)
-  fprintf(output, "    call main\n");
-  fprintf(output, "    li a7, 93\n"); // Linux-compatible exit syscall number
-  fprintf(output, "    ecall\n");
-  fprintf(output, "    ebreak\n\n"); // Bare-metal halt (Aruvi core / QEMU) if no OS
+  if (g_os_target) {
+    // Hosted by AruviOS: the OS sets up the stack and jumps here; return value
+    // of main becomes the exit code, delivered via the exit syscall (a7=93).
+    fprintf(output, "    call main\n");
+    fprintf(output, "    li a7, 93\n"); // exit(a0 = main's return value)
+    fprintf(output, "    ecall\n\n");
+  } else {
+    fprintf(output, "    li sp, 0x0001FFF0\n"); // top of 128 KB RAM (grows down)
+    fprintf(output, "    call main\n");
+    fprintf(output, "    li a7, 93\n"); // Linux-compatible exit syscall number
+    fprintf(output, "    ecall\n");
+    fprintf(output, "    ebreak\n\n"); // Bare-metal halt (Aruvi core / QEMU)
+  }
 
   // Register globals and functions in the symbol table so codegen_identifier
   // resolves them. The type checker adds top-level declarations to a scope that
@@ -1095,16 +1106,22 @@ void emit_runtime_functions(CodegenContext *ctx) {
   fprintf(ctx->output, "    mv a0, t1\n");
   fprintf(ctx->output, "    ret\n\n");
 
-  // Memory-mapped putchar: write the low byte of a0 to the UART TX register at
-  // 0x10000000. This works on bare metal (both the Aruvi core and QEMU 'virt'),
-  // unlike a syscall-based ecall which needs an OS/trap handler.
+  // putchar. The compiler passes arguments on the stack, so the character is at
+  // 0(sp) on entry (call does not push).
   fprintf(ctx->output, "putchar:\n");
-  fprintf(ctx->output, "    # The compiler passes arguments on the stack, so the\n");
-  fprintf(ctx->output, "    # character is at 0(sp) on entry (call does not push).\n");
   fprintf(ctx->output, "    lw a0, 0(sp)\n");
-  fprintf(ctx->output, "    li t0, 0x10000000\n");
-  fprintf(ctx->output, "    sb a0, 0(t0)\n");
-  fprintf(ctx->output, "    ret\n\n");
+  if (g_os_target) {
+    // AruviOS syscall: sys_putchar = 1, char in a0.
+    fprintf(ctx->output, "    li a7, 1\n");
+    fprintf(ctx->output, "    ecall\n");
+    fprintf(ctx->output, "    ret\n\n");
+  } else {
+    // Bare metal: write the low byte to the UART TX register at 0x10000000
+    // (works on both the Aruvi core and QEMU 'virt').
+    fprintf(ctx->output, "    li t0, 0x10000000\n");
+    fprintf(ctx->output, "    sb a0, 0(t0)\n");
+    fprintf(ctx->output, "    ret\n\n");
+  }
 
   // Simple strlen implementation
   fprintf(ctx->output, "strlen:\n");

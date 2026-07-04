@@ -52,6 +52,9 @@ int main(int argc, char** argv) {
         if (strcmp(argv[i], "-o") == 0 && i + 1 < argc) {
             output_file = argv[i + 1];
             i++; // Skip next argument
+        } else if (strcmp(argv[i], "-os") == 0) {
+            // Emit an AruviOS-hosted program: I/O via ecall syscalls, OS-provided stack.
+            g_os_target = 1;
         }
     }
     

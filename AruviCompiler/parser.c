@@ -1337,7 +1337,9 @@ AstNode *parse_primary(Parser *parser) {
   }
 
   if (match(parser, TOK_CHAR_LITERAL)) {
-    char value = previous(parser)->value[1]; // Skip quotes
+    // The lexer already strips the quotes and decodes escapes, storing the
+    // decoded character at value[0] (value[1] is the NUL terminator).
+    char value = previous(parser)->value[0];
     return create_char_literal(value);
   }
 

@@ -12,6 +12,7 @@
 #![no_main]
 
 mod fs;
+mod proc;
 mod shell;
 mod uart;
 
@@ -19,6 +20,8 @@ use core::panic::PanicInfo;
 
 // Include the boot assembly — this provides _entry, the true entry point
 core::arch::global_asm!(include_str!("boot.S"));
+// Trap handler + program context switch (ecall syscalls, enter/exit_program)
+core::arch::global_asm!(include_str!("trap.S"));
 
 // ─── Platform Constants ─────────────────────────────────────────────────────
 

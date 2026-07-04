@@ -42,15 +42,5 @@ halt_loop:
     wfi
     j       halt_loop
 
-# ── Minimal trap handler ──
-# For now, just loops forever on any trap.
-# Will be expanded to handle interrupts and syscalls.
-.align 4
-_trap_handler:
-    # Save minimal context
-    csrr    t0, mcause
-    csrr    t1, mepc
-
-    # TODO: proper interrupt/exception dispatch
-    # For now, infinite loop on any trap
-    j       _trap_handler
+# The real trap handler (_trap_handler) and the program context switch live in
+# trap.S. mtvec is pointed at _trap_handler above.
