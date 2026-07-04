@@ -651,75 +651,70 @@ static void handle_data_directive(const char *line, int line_num) {
 
     current_address += 4; // Each word is 4 bytes
   }
-  // Handle .string directive - convert string to bytes
-  else if (strncasecmp(line, ".string", 7) == 0) {
-    char *string_content = (char *)line + 7;
-    string_content = trim_whitespace(string_content);
+  // Handle .string / .asciz / .ascii — decode the (escaped) string to raw bytes
+  // and pack them into little-endian data words. .asciz and .string append a NUL
+  // terminator; .ascii does not. This mirrors GNU as, so string literals emitted
+  // by AruviCompiler (which uses .asciz with \n, \", \\, and \NNN octal escapes)
+  // assemble identically on both toolchains.
+  else if (strncasecmp(line, ".asciz", 6) == 0 ||
+           strncasecmp(line, ".string", 7) == 0 ||
+           strncasecmp(line, ".ascii", 6) == 0) {
+    bool nul_term = (strncasecmp(line, ".ascii", 6) != 0);
 
-    // Remove quotes if present
-    if (string_content[0] == '"') {
-      string_content++;
-      char *end_quote = strrchr(string_content, '"');
-      if (end_quote)
-        *end_quote = '\0';
-    }
-
-    // Convert string to data words (4 bytes per word)
-    int len = strlen(string_content);
-    for (int i = 0; i < len; i += 4) {
-      if (num_data_words >= MAX_DATA_WORDS) {
-        error("Too many data words", line_num);
-      }
-
-      uint32_t word = 0;
-      for (int j = 0; j < 4 && (i + j) < len; j++) {
-        char c = string_content[i + j];
-        // Handle escape sequences
-        if (c == '\\' && (i + j + 1) < len) {
-          switch (string_content[i + j + 1]) {
-          case 'n':
-            c = '\n';
-            j++;
+    unsigned char bytes[MAX_LINE_LENGTH];
+    int blen = 0;
+    char *start = strchr((char *)line, '"');
+    if (start) {
+      start++;
+      char *end = strrchr(start, '"');
+      for (char *c = start; *c && c != end; c++) {
+        if (*c == '\\') {
+          c++;
+          if (!*c)
             break;
-          case 't':
-            c = '\t';
-            j++;
-            break;
-          case 'r':
-            c = '\r';
-            j++;
-            break;
-          case '\\':
-            c = '\\';
-            j++;
-            break;
-          case '"':
-            c = '"';
-            j++;
-            break;
+          switch (*c) {
+          case 'n': bytes[blen++] = '\n'; break;
+          case 't': bytes[blen++] = '\t'; break;
+          case 'r': bytes[blen++] = '\r'; break;
+          case 'b': bytes[blen++] = '\b'; break;
+          case 'f': bytes[blen++] = '\f'; break;
+          case '\\': bytes[blen++] = '\\'; break;
+          case '"': bytes[blen++] = '"'; break;
+          case '\'': bytes[blen++] = '\''; break;
+          default:
+            if (*c >= '0' && *c <= '7') { // octal escape, up to 3 digits
+              int val = 0, k = 0;
+              while (k < 3 && *c >= '0' && *c <= '7') {
+                val = val * 8 + (*c - '0');
+                c++;
+                k++;
+              }
+              c--; // the for-loop will advance past the last digit
+              bytes[blen++] = (unsigned char)val;
+            } else {
+              bytes[blen++] = (unsigned char)*c;
+            }
           }
+        } else {
+          bytes[blen++] = (unsigned char)*c;
         }
-        word |= ((uint32_t)(c & 0xFF)) << (j * 8);
+        if (blen >= (int)sizeof(bytes) - 1)
+          break;
       }
+    }
+    if (nul_term)
+      bytes[blen++] = 0;
 
+    for (int i = 0; i < blen; i += 4) {
+      if (num_data_words >= MAX_DATA_WORDS)
+        error("Too many data words", line_num);
+      uint32_t word = 0;
+      for (int j = 0; j < 4 && (i + j) < blen; j++)
+        word |= ((uint32_t)bytes[i + j]) << (j * 8);
       data_words[num_data_words].address = current_address;
       data_words[num_data_words].value = word;
       data_words[num_data_words].label[0] = '\0';
       num_data_words++;
-
-      current_address += 4;
-    }
-
-    // Add null terminator if needed
-    if (len % 4 != 0 || len == 0) {
-      // The null terminator is already included in the last word
-    } else {
-      // Need an extra word for null terminator
-      data_words[num_data_words].address = current_address;
-      data_words[num_data_words].value = 0; // Null terminator
-      data_words[num_data_words].label[0] = '\0';
-      num_data_words++;
-
       current_address += 4;
     }
   }
