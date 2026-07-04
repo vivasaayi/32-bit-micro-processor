@@ -64,10 +64,10 @@ fn read_line(buf: &mut [u8; MAX_INPUT]) -> usize {
     let mut len = 0;
 
     loop {
-        // Poll UART for input
+        // Poll UART for input. We busy-poll rather than `wfi`: RX interrupts are
+        // not enabled, so `wfi` would halt the hart with nothing to wake it
+        // (deadlock on both QEMU and the interrupt-less FPGA SoC).
         let Some(c) = uart::getc() else {
-            // No data — yield the hart briefly
-            unsafe { core::arch::asm!("wfi") };
             continue;
         };
 
@@ -127,20 +127,22 @@ fn handle_command(line: &str) {
     match cmd {
         "help" => {
             uart::puts("Built-in commands:\n");
-            uart::puts("  help         - show this help\n");
-            uart::puts("  ls           - list utilities\n");
-            uart::puts("  run <name>   - run a utility\n");
-            uart::puts("  clear        - clear screen\n");
-            uart::puts("\nUtilities:\n");
+            uart::puts("  help              - show this help\n");
+            uart::puts("  clear / cls       - clear screen\n");
+            uart::puts("  run <name> [args] - run a utility\n");
+            uart::puts("\nFile commands (RAM disk):\n");
+            uart::puts("  dir               - list files\n");
+            uart::puts("  type <f>          - print file contents\n");
+            uart::puts("  write <f> <text>  - create/overwrite a file with a line\n");
+            uart::puts("  append <f> <text> - add a line to a file\n");
+            uart::puts("  del <f>           - delete a file\n");
+            uart::puts("  copy <s> <d>      - copy a file\n");
+            uart::puts("  rename <o> <n>    - rename a file\n");
+            uart::puts("  df                - filesystem usage\n");
+            uart::puts("\nUtilities (also runnable by name):\n");
             for util in UTILITIES {
                 uart::puts("  ");
                 uart::puts(util.help);
-                uart::puts("\n");
-            }
-        }
-        "ls" => {
-            for util in UTILITIES {
-                uart::puts(util.name);
                 uart::puts("\n");
             }
         }
@@ -159,10 +161,19 @@ fn handle_command(line: &str) {
                 uart::puts("\n");
             }
         }
-        "clear" => {
+        "clear" | "cls" => {
             // ANSI escape: clear screen + move cursor home
             uart::puts("\x1b[2J\x1b[H");
         }
+        // ─── RAM-disk file commands (DOS-style) ───
+        "dir" | "ls" => cmd_dir(),
+        "type" | "cat" => cmd_type(args),
+        "write" => cmd_write(args, false),
+        "append" => cmd_write(args, true),
+        "del" | "rm" | "erase" => cmd_del(args),
+        "copy" | "cp" => cmd_copy(args),
+        "rename" | "ren" | "mv" => cmd_rename(args),
+        "df" | "free" => cmd_df(),
         _ => {
             // Try direct utility name (convenience — no need for "run" prefix)
             if let Some(util) = UTILITIES.iter().find(|u| u.name == cmd) {
@@ -247,6 +258,153 @@ fn util_memw(args: &[&str]) {
         }
         _ => uart::puts("error: invalid hex value\n"),
     }
+}
+
+// ─── File Commands (RAM disk) ───────────────────────────────────────────────
+
+use crate::fs::{self, FsError};
+
+fn fs_err_msg(e: FsError) -> &'static str {
+    match e {
+        FsError::NotFound => "file not found",
+        FsError::Exists => "file already exists",
+        FsError::NoSpace => "directory full",
+        FsError::TooLarge => "file too large",
+        FsError::NameTooLong => "name too long",
+    }
+}
+
+fn report(res: Result<(), FsError>, ok_msg: &str) {
+    match res {
+        Ok(()) => {
+            uart::puts(ok_msg);
+            uart::puts("\n");
+        }
+        Err(e) => {
+            uart::puts("error: ");
+            uart::puts(fs_err_msg(e));
+            uart::puts("\n");
+        }
+    }
+}
+
+fn put_bytes(data: &[u8]) {
+    for &b in data {
+        uart::putc(b);
+    }
+}
+
+fn cmd_dir() {
+    let mut any = false;
+    fs::fs().for_each(|name, len| {
+        any = true;
+        put_bytes(name);
+        // pad the name column so sizes line up
+        for _ in name.len()..(fs::MAX_NAME + 2) {
+            uart::putc(b' ');
+        }
+        uart::put_dec(len as u32);
+        uart::puts(" bytes\n");
+    });
+    if !any {
+        uart::puts("(no files)\n");
+    }
+    let (used, bytes, cap) = fs::fs().stats();
+    uart::puts("  ");
+    uart::put_dec(used as u32);
+    uart::puts(" file(s), ");
+    uart::put_dec(bytes as u32);
+    uart::puts(" bytes, ");
+    uart::put_dec((cap - used) as u32);
+    uart::puts(" free slot(s)\n");
+}
+
+fn cmd_type(args: &[&str]) {
+    if args.is_empty() {
+        uart::puts("usage: type <file>\n");
+        return;
+    }
+    match fs::fs().read(args[0].as_bytes()) {
+        Some(data) => {
+            put_bytes(data);
+        }
+        None => {
+            uart::puts("file not found: ");
+            uart::puts(args[0]);
+            uart::puts("\n");
+        }
+    }
+}
+
+fn cmd_write(args: &[&str], append: bool) {
+    if args.len() < 2 {
+        uart::puts("usage: write <file> <text...>\n");
+        return;
+    }
+    // Join the remaining args with spaces and terminate with a newline, so
+    // repeated write/append build up readable multi-line files.
+    let mut buf = [0u8; fs::MAX_SIZE];
+    let mut n = 0;
+    for (i, a) in args[1..].iter().enumerate() {
+        if i > 0 && n < buf.len() {
+            buf[n] = b' ';
+            n += 1;
+        }
+        for &b in a.as_bytes() {
+            if n < buf.len() {
+                buf[n] = b;
+                n += 1;
+            }
+        }
+    }
+    if n < buf.len() {
+        buf[n] = b'\n';
+        n += 1;
+    }
+    let name = args[0].as_bytes();
+    let res = if append {
+        fs::fs().append(name, &buf[..n])
+    } else {
+        fs::fs().write(name, &buf[..n])
+    };
+    report(res, if append { "appended" } else { "written" });
+}
+
+fn cmd_del(args: &[&str]) {
+    if args.is_empty() {
+        uart::puts("usage: del <file>\n");
+        return;
+    }
+    report(fs::fs().delete(args[0].as_bytes()), "deleted");
+}
+
+fn cmd_copy(args: &[&str]) {
+    if args.len() != 2 {
+        uart::puts("usage: copy <src> <dst>\n");
+        return;
+    }
+    report(fs::fs().copy(args[0].as_bytes(), args[1].as_bytes()), "copied");
+}
+
+fn cmd_rename(args: &[&str]) {
+    if args.len() != 2 {
+        uart::puts("usage: rename <old> <new>\n");
+        return;
+    }
+    report(fs::fs().rename(args[0].as_bytes(), args[1].as_bytes()), "renamed");
+}
+
+fn cmd_df() {
+    let (used, bytes, cap) = fs::fs().stats();
+    uart::puts("RAM disk: ");
+    uart::put_dec(used as u32);
+    uart::puts("/");
+    uart::put_dec(cap as u32);
+    uart::puts(" files, ");
+    uart::put_dec(bytes as u32);
+    uart::puts(" bytes stored (max ");
+    uart::put_dec((fs::MAX_FILES * fs::MAX_SIZE) as u32);
+    uart::puts(")\n");
 }
 
 // ─── Parsing Helpers ────────────────────────────────────────────────────────

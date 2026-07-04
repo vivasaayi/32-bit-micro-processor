@@ -11,6 +11,7 @@
 #![no_std]
 #![no_main]
 
+mod fs;
 mod shell;
 mod uart;
 
