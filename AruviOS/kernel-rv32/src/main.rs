@@ -11,9 +11,12 @@
 #![no_std]
 #![no_main]
 
+mod demos;
 mod fs;
+mod gfx;
 mod proc;
 mod shell;
+mod task;
 mod uart;
 
 use core::panic::PanicInfo;

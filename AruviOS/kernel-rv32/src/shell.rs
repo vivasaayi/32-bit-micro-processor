@@ -141,6 +141,9 @@ fn handle_command(line: &str) {
             uart::puts("  df                - filesystem usage\n");
             uart::puts("\nPrograms (compiled by AruviCompiler):\n");
             uart::puts("  nqueens           - N-Queens solver (DSA demo)\n");
+            uart::puts("\nDemos:\n");
+            uart::puts("  tasks             - cooperative multitasking\n");
+            uart::puts("  anim [frames]     - bouncing-ball animation\n");
             uart::puts("\nUtilities (also runnable by name):\n");
             for util in UTILITIES {
                 uart::puts("  ");
@@ -178,6 +181,12 @@ fn handle_command(line: &str) {
         "df" | "free" => cmd_df(),
         // ─── Run a baked-in DSA program compiled by AruviCompiler (-os) ───
         "nqueens" => cmd_run_prog(include_bytes!("progs/nqueens.bin"), "nqueens"),
+        // ─── Multitasking + graphics demos ───
+        "tasks" => crate::demos::demo_tasks(),
+        "anim" => {
+            let frames = if args.is_empty() { 80 } else { parse_i32(args[0]).unwrap_or(80) as u32 };
+            crate::demos::demo_anim(frames);
+        }
         _ => {
             // Try direct utility name (convenience — no need for "run" prefix)
             if let Some(util) = UTILITIES.iter().find(|u| u.name == cmd) {
