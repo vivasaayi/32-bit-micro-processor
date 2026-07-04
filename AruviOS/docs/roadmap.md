@@ -1,34 +1,27 @@
-# AruviOS Roadmap (RV32 Focus)
+# AruviOS Roadmap (RV32)
 
-## Current Status ✅
-- **RV32 Kernel**: Fully functional on QEMU virt machine
-- **Interactive Shell**: UART-based command interface working
-- **QEMU Testing**: Cross-platform development environment ready
-- **AruviX Hardware**: Ready for FPGA deployment
+Runs on `qemu-system-riscv32` (`-machine virt`). Regression-tested by
+`kernel-rv32/run_tests.sh`.
 
-## Next Steps
+## Done ✅
+- **RV32 kernel + UART shell** — interactive command interface.
+- **RAM filesystem** — `dir/type/write/append/del/copy/rename/df` (`fs.rs`).
+- **Syscalls via `ecall`** — a real M-mode trap handler (`trap.S`) services
+  `sys_putchar`/`sys_getchar`/`sys_exit`, the DOS-style `INT 21h` model.
+- **Run compiled C programs** — AruviCompiler `-os` mode + a program loader
+  (`proc.rs`); `nqueens`, `tree` (malloc/heap), `sort` run as processes.
+- **Cooperative multitasking** — round-robin scheduler with a real context
+  switch (`task.rs`); `tasks` demo.
+- **Terminal graphics** — canvas + Bresenham line + midpoint circle over UART
+  (`gfx.rs`); `anim` animation demo.
 
-### Phase 1 (Immediate - AruviX Hardware Port)
-- [ ] Switch to `aruvix-hw` feature for custom UART @ 0xF0000000
-- [ ] Test on AruviX RISC processor FPGA
-- [ ] Validate hardware-specific peripherals
-
-### Phase 2 (Vertical Stack Integration)
-- [ ] Integrate JVM interpreter with OS
-- [ ] Add assembler execution environment
-- [ ] Connect compiler output to OS
-- [ ] Implement file I/O for source code
-
-### Phase 3 (Enhanced OS Features)
-- [ ] Add timer interrupts and system clock
-- [ ] Implement basic memory management
-- [ ] Add system calls for I/O operations
-- [ ] Create process model for running compiled programs
-
-### Phase 4 (Advanced Features)
-- [ ] Add ELF loader for RV32 binaries
-- [ ] Implement filesystem on flash storage
-- [ ] Add networking support
-- [ ] Create development tools (debugger, profiler)
-- Add tiny libc shim for utilities.
-- Add package script to bundle utilities into disk image.
+## Next
+- [ ] **FPGA port** — the synthesizable SoC is TX-only; wire the RX-capable
+      `AruviCore/io/uart.v` into a "full SoC", retarget the linker to 128 KB,
+      and boot the shell on the ULX3S. (Deferred until boards are in hand.)
+- [ ] **Preemptive scheduling** — wire `timer.v` + interrupt controller for
+      timer-driven task switches (lets multiple C programs run concurrently).
+- [ ] **File I/O syscalls** — let programs open/read/write files on the RAM disk.
+- [ ] **Pixel graphics** — an HDMI/DVI framebuffer on the ULX3S `gpdi` port; the
+      `gfx` primitives port directly to a pixel buffer.
+- [ ] **Persistent storage** — SPI flash filesystem so files survive reboot.

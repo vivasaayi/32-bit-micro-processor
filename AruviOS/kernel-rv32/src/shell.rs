@@ -140,7 +140,9 @@ fn handle_command(line: &str) {
             uart::puts("  rename <o> <n>    - rename a file\n");
             uart::puts("  df                - filesystem usage\n");
             uart::puts("\nPrograms (compiled by AruviCompiler):\n");
-            uart::puts("  nqueens           - N-Queens solver (DSA demo)\n");
+            uart::puts("  nqueens           - N-Queens solver (backtracking)\n");
+            uart::puts("  tree              - binary search tree (heap/malloc)\n");
+            uart::puts("  sort              - insertion sort\n");
             uart::puts("\nDemos:\n");
             uart::puts("  tasks             - cooperative multitasking\n");
             uart::puts("  anim [frames]     - bouncing-ball animation\n");
@@ -181,6 +183,8 @@ fn handle_command(line: &str) {
         "df" | "free" => cmd_df(),
         // ─── Run a baked-in DSA program compiled by AruviCompiler (-os) ───
         "nqueens" => cmd_run_prog(include_bytes!("progs/nqueens.bin"), "nqueens"),
+        "tree" => cmd_run_prog(include_bytes!("progs/tree.bin"), "tree"),
+        "sort" => cmd_run_prog(include_bytes!("progs/sort.bin"), "sort"),
         // ─── Multitasking + graphics demos ───
         "tasks" => crate::demos::demo_tasks(),
         "anim" => {
@@ -229,10 +233,13 @@ fn util_sum(args: &[&str]) {
 }
 
 fn util_about(_: &[&str]) {
-    uart::puts("AruviX HobbyOS — RV32IM Bare Metal Kernel\n");
-    uart::puts("Part of the AruviX full-vertical computing stack:\n");
-    uart::puts("  Processor (Verilog) → OS → C Compiler → Assembler → JVM\n");
-    uart::puts("  All targeting FPGA deployment on PYNQ-Z2\n");
+    uart::puts("AruviOS - a small RV32IM operating system\n");
+    uart::puts("Part of the AruviX platform, built end to end:\n");
+    uart::puts("  RISC-V core (Verilog) -> AruviAsm -> AruviCompiler (C) -> AruviOS\n");
+    uart::puts("Features: RAM filesystem, ecall syscalls, cooperative\n");
+    uart::puts("multitasking, and terminal graphics. Runs on QEMU today and\n");
+    uart::puts("targets the ULX3S (Lattice ECP5) FPGA.\n");
+    uart::puts("Programs (nqueens/tree/sort) are compiled by AruviCompiler.\n");
 }
 
 /// Read a 32-bit word from a memory address (hex).

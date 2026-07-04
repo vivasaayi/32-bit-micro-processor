@@ -13,6 +13,30 @@
 // AruviOS-hosted target (see codegen.h). Default 0 = bare-metal.
 int g_os_target = 0;
 
+// Emit a C string as a quoted assembler operand for `.asciz`, re-escaping the
+// raw bytes the lexer decoded (newline, quote, backslash, non-printables).
+// Without this a string containing e.g. '\n' would split the `.asciz` line.
+static void emit_asciz_operand(FILE *out, const char *s) {
+  fputc('"', out);
+  for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
+    unsigned char c = *p;
+    switch (c) {
+    case '"': fputs("\\\"", out); break;
+    case '\\': fputs("\\\\", out); break;
+    case '\n': fputs("\\n", out); break;
+    case '\t': fputs("\\t", out); break;
+    case '\r': fputs("\\r", out); break;
+    default:
+      if (c >= 32 && c < 127)
+        fputc(c, out);
+      else
+        fprintf(out, "\\%03o", c); // octal escape for the assembler
+      break;
+    }
+  }
+  fputc('"', out);
+}
+
 // Compute the ADDRESS of an lvalue expression into result_reg (used for member
 // access, array elements, dereference targets, and address-of).
 static void codegen_address(AstNode *node, CodegenContext *ctx,
@@ -927,11 +951,17 @@ void codegen_literal(AstNode *expr, CodegenContext *ctx,
     break;
 
   case AST_STRING_LITERAL: {
+    // The string is emitted inline in .text with a jump over it. `.asciz` can
+    // leave an odd length, so re-align to 4 bytes before the end label — both so
+    // the `j` target (a JAL) is representable and so the following instructions
+    // stay 4-byte aligned.
     int label = get_next_label(ctx);
     fprintf(ctx->output, "    la %s, str%d\n", result_reg, label);
     fprintf(ctx->output, "    j str%d_end\n", label);
-    fprintf(ctx->output, "str%d: .asciz \"%s\"\n", label,
-            expr->data.string_literal.value);
+    fprintf(ctx->output, "str%d: .asciz ", label);
+    emit_asciz_operand(ctx->output, expr->data.string_literal.value);
+    fprintf(ctx->output, "\n");
+    fprintf(ctx->output, "    .p2align 2\n");
     fprintf(ctx->output, "str%d_end:\n", label);
     break;
   }
@@ -1229,7 +1259,13 @@ static void emit_data_section(CodegenContext *ctx, AstNode *program) {
   fprintf(ctx->output, "\n# Data section\n");
   fprintf(ctx->output, ".section .data\n");
   fprintf(ctx->output, ".p2align 2\n");
-  fprintf(ctx->output, "heap_ptr: .word 0x10000\n");
+  // Heap base for the bump allocator. Bare metal: low RAM (0x10000). AruviOS:
+  // a user-heap region the OS reserves above the program's load address. It is
+  // reset every run because the program image (and this .data) is reloaded.
+  if (g_os_target)
+    fprintf(ctx->output, "heap_ptr: .word 0x80180000\n");
+  else
+    fprintf(ctx->output, "heap_ptr: .word 0x10000\n");
   for (int i = 0; i < program->child_count; i++) {
     AstNode *child = program->children[i];
     if (child->type == AST_VARIABLE_DECL) {

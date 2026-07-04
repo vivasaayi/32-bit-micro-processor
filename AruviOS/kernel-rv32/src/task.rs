@@ -91,9 +91,9 @@ pub fn spawn(f: fn()) -> bool {
     for i in 1..MAX_TASKS {
         if s.tasks[i].state == State::Unused {
             s.tasks[i].ctx = Ctx::ZERO;
-            s.tasks[i].ctx.ra = trampoline as usize;
+            s.tasks[i].ctx.ra = trampoline as *const () as usize;
             s.tasks[i].ctx.sp = stack_top(i);
-            s.tasks[i].entry = f as usize;
+            s.tasks[i].entry = f as *const () as usize;
             s.tasks[i].state = State::Ready;
             return true;
         }

@@ -80,8 +80,10 @@ int type_size(Type *type) {
     StructLayout *s = struct_lookup(type->name);
     return s ? s->size : 4;
   }
+  case TYPE_CHAR:
+    return 1; // char arrays/strings are byte-packed; sizeof(char)==1
   default:
-    return 4; // int / char / bool / etc. stored as a word
+    return 4; // int / bool / pointer-width scalars stored as a word
   }
 }
 
