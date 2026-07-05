@@ -22,6 +22,7 @@ module tb_aruvix_soc;
 
     aruvix_soc #(.CLK_HZ(25_000_000), .BAUD(BAUD)) dut (
         .clk(clk), .rst_n_btn(rst_n_btn),
+        .uart_rx_pin(1'b1),              // RX idle-high (no host input in this test)
         .led(led), .uart_tx_pin(uart_tx_pin)
     );
 

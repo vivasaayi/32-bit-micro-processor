@@ -3,3 +3,9 @@ aruvix.config
 aruvix.bit
 firmware.hex
 *.hex
+
+# Generated board_top P&R artifacts (large; rebuild with `make board`)
+board_top.json
+board_top.config
+board_top.bit
+board_top_timing.json

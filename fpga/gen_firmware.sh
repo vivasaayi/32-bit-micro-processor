@@ -19,7 +19,7 @@ else
     ASM="$SRC"
 fi
 
-riscv64-elf-as  -march=rv32im -mabi=ilp32 "$ASM" -o /tmp/aruvi_fw.o
+riscv64-elf-as  -march=rv32im_zicsr -mabi=ilp32 "$ASM" -o /tmp/aruvi_fw.o
 riscv64-elf-ld  -m elf32lriscv -T "$ROOT/temp/link_aruvi.ld" /tmp/aruvi_fw.o -o /tmp/aruvi_fw.elf
 riscv64-elf-objcopy -O binary /tmp/aruvi_fw.elf /tmp/aruvi_fw.bin
 
