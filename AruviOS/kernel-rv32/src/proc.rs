@@ -7,9 +7,15 @@
 
 use crate::uart;
 
-/// Fixed load/link address for user programs — well above the kernel image,
-/// inside QEMU virt RAM. Must match `user.ld`.
+/// Fixed load/link address for user programs. Must match the linker script used
+/// to build the program blobs.
+///  - QEMU / default: high in virt RAM (`user.ld`, 0x80100000).
+///  - AruviX SoC: the 32 KB below the kernel in the 128 KB RAM (`user-soc.ld`,
+///    0x1000); the kernel itself lives in [0x8000, 0x20000).
+#[cfg(not(feature = "aruvix-soc"))]
 pub const USER_LOAD_ADDR: usize = 0x8010_0000;
+#[cfg(feature = "aruvix-soc")]
+pub const USER_LOAD_ADDR: usize = 0x0000_1000;
 
 /// User-program stack (grows down from the top). Lives in kernel `.bss`.
 const USER_STACK_SIZE: usize = 16 * 1024;
@@ -56,6 +62,14 @@ pub fn run(image: &[u8]) -> i32 {
         let dst = USER_LOAD_ADDR as *mut u8;
         core::ptr::copy_nonoverlapping(image.as_ptr(), dst, image.len());
         // (No I-cache on this core / QEMU invalidates on write, so no fence.i.)
+        run_at()
+    }
+}
+
+/// Enter a program that has ALREADY been placed at `USER_LOAD_ADDR` (e.g. loaded
+/// there directly from storage), giving it a fresh stack. Returns the exit code.
+pub fn run_at() -> i32 {
+    unsafe {
         let top = core::ptr::addr_of!(USER_STACK) as usize + USER_STACK_SIZE;
         let sp = top & !15; // 16-byte aligned
         enter_program(USER_LOAD_ADDR, sp)

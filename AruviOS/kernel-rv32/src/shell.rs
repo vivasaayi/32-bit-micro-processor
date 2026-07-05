@@ -182,9 +182,28 @@ fn handle_command(line: &str) {
         "rename" | "ren" | "mv" => cmd_rename(args),
         "df" | "free" => cmd_df(),
         // ─── Run a baked-in DSA program compiled by AruviCompiler (-os) ───
-        "nqueens" => cmd_run_prog(include_bytes!("progs/nqueens.bin"), "nqueens"),
-        "tree" => cmd_run_prog(include_bytes!("progs/tree.bin"), "tree"),
-        "sort" => cmd_run_prog(include_bytes!("progs/sort.bin"), "sort"),
+        "nqueens" => cmd_run_prog(prog_blobs::NQUEENS, "nqueens"),
+        "tree" => cmd_run_prog(prog_blobs::TREE, "tree"),
+        "sort" => cmd_run_prog(prog_blobs::SORT, "sort"),
+        // ─── SPI flash: identify + boot a program off storage (SoC only) ───
+        #[cfg(feature = "aruvix-soc")]
+        "spiid" => cmd_spiid(),
+        #[cfg(feature = "aruvix-soc")]
+        "boot" | "flashrun" => cmd_flashrun(),
+        // ─── SD card (SPI mode): init + read a 512-byte block (SoC only) ───
+        #[cfg(feature = "aruvix-soc")]
+        "sdinit" => cmd_sdinit(),
+        #[cfg(feature = "aruvix-soc")]
+        "sdread" => cmd_sdread(args),
+        // ─── HDMI/DVI text screen (SoC only) ───
+        #[cfg(feature = "aruvix-soc")]
+        "screen" => cmd_screen(args),
+        // ─── Standalone terminal: PS/2 keyboard in, HDMI screen out ───
+        #[cfg(feature = "aruvix-soc")]
+        "term" => cmd_term(),
+        // ─── Scrolling console demo: print N numbered lines ───
+        #[cfg(feature = "aruvix-soc")]
+        "lines" => cmd_lines(args),
         // ─── Multitasking + graphics demos ───
         "tasks" => crate::demos::demo_tasks(),
         "anim" => {
@@ -414,6 +433,147 @@ fn cmd_rename(args: &[&str]) {
     report(fs::fs().rename(args[0].as_bytes(), args[1].as_bytes()), "renamed");
 }
 
+/// Print the SPI flash JEDEC ID (identify the storage device).
+#[cfg(feature = "aruvix-soc")]
+fn cmd_spiid() {
+    let (m, t, c) = crate::spi::jedec_id();
+    uart::puts("SPI flash JEDEC ID: ");
+    uart::put_hex(m as u32);
+    uart::puts(" ");
+    uart::put_hex(t as u32);
+    uart::puts(" ");
+    uart::put_hex(c as u32);
+    uart::puts("\n");
+}
+
+/// Boot a program off SPI flash: a 4-byte little-endian length header at offset
+/// 0, then the program image (linked at USER_LOAD_ADDR) from offset 4. Loads it
+/// straight into RAM and runs it — no baked-in blob. This is boot-from-storage.
+#[cfg(feature = "aruvix-soc")]
+fn cmd_flashrun() {
+    let len = crate::spi::flash_read_u32(0) as usize;
+    // Sanity-bound against the 28 KB program window below the kernel (0x1000..0x8000).
+    if len == 0 || len > 28 * 1024 {
+        uart::puts("boot: bad program length in flash header (0x");
+        uart::put_hex(len as u32);
+        uart::puts(")\n");
+        return;
+    }
+    uart::puts("[boot] loading ");
+    uart::put_dec(len as u32);
+    uart::puts(" bytes from SPI flash...\n");
+    unsafe {
+        let dst = core::slice::from_raw_parts_mut(crate::proc::USER_LOAD_ADDR as *mut u8, len);
+        crate::spi::flash_read(4, dst);
+    }
+    let code = crate::proc::run_at();
+    uart::puts("[boot] exit ");
+    uart::put_i32(code);
+    uart::puts("\n");
+}
+
+/// Initialize the SD card and report its addressing mode.
+#[cfg(feature = "aruvix-soc")]
+fn cmd_sdinit() {
+    match crate::sd::init() {
+        Ok(true) => uart::puts("SD card ready: SDHC/SDXC (block addressing)\n"),
+        Ok(false) => uart::puts("SD card ready: SDSC (byte addressing)\n"),
+        Err(()) => uart::puts("SD init failed\n"),
+    }
+}
+
+/// Read a 512-byte block off the SD card and dump its first 16 bytes (hex+ASCII).
+#[cfg(feature = "aruvix-soc")]
+fn cmd_sdread(args: &[&str]) {
+    let lba = if args.is_empty() {
+        0
+    } else {
+        parse_i32(args[0]).unwrap_or(0) as u32
+    };
+    if crate::sd::init().is_err() {
+        uart::puts("sdread: SD init failed\n");
+        return;
+    }
+    let mut buf = [0u8; 512];
+    if !crate::sd::read_block(lba, &mut buf) {
+        uart::puts("sdread: read failed\n");
+        return;
+    }
+    const HEX: &[u8; 16] = b"0123456789ABCDEF";
+    uart::puts("block ");
+    uart::put_dec(lba);
+    uart::puts(" [0..16]:");
+    for &b in buf.iter().take(16) {
+        uart::putc(b' ');
+        uart::putc(HEX[(b >> 4) as usize]);
+        uart::putc(HEX[(b & 0xF) as usize]);
+    }
+    uart::puts("  \"");
+    for &b in buf.iter().take(16) {
+        uart::putc(if (0x20..0x7F).contains(&b) { b } else { b'.' });
+    }
+    uart::puts("\"\n");
+}
+
+/// Draw text on the HDMI/DVI text screen: `screen [text...]` (default: a banner).
+#[cfg(feature = "aruvix-soc")]
+fn cmd_screen(args: &[&str]) {
+    crate::video::clear();
+    if args.is_empty() {
+        crate::video::puts_at(0, 0, "ARUVIOS");
+        crate::video::puts_at(2, 0, "HDMI text video");
+    } else {
+        let mut col = 0;
+        for (i, a) in args.iter().enumerate() {
+            if i > 0 {
+                crate::video::putc_at(0, col, b' ');
+                col += 1;
+            }
+            crate::video::puts_at(0, col, a);
+            col += a.len();
+        }
+    }
+    uart::puts("wrote to the HDMI text screen\n");
+}
+
+/// Standalone terminal: read the PS/2 keyboard and echo to the HDMI text screen
+/// (and the serial console). Enter exits back to the shell. This makes the SoC a
+/// self-contained computer — keyboard in, monitor out, no host required.
+#[cfg(feature = "aruvix-soc")]
+fn cmd_term() {
+    crate::video::console_reset();
+    crate::video::cputs("ARUVIOS TERMINAL\n");
+    uart::puts("[term] PS/2 keyboard -> HDMI (Enter=newline, Esc=exit)\n");
+    loop {
+        if let Some(c) = crate::kbd::getc() {
+            if c == 0x1B {
+                break; // Escape
+            }
+            crate::video::cputc(c); // full console: newline, wrap, scroll, cursor
+            uart::putc(c); // mirror to serial
+        }
+    }
+    uart::puts("\n[term] exit\n");
+}
+
+/// Print `n` numbered lines to the scrolling console (default 70) — demonstrates
+/// the hardware scroll: the screen ends up showing the most recent ROWS lines.
+#[cfg(feature = "aruvix-soc")]
+fn cmd_lines(args: &[&str]) {
+    let n = if args.is_empty() {
+        70
+    } else {
+        parse_i32(args[0]).unwrap_or(70) as usize
+    };
+    crate::video::console_reset();
+    for i in 0..n {
+        crate::video::cputc(b'0' + ((i / 10) % 10) as u8);
+        crate::video::cputc(b'0' + (i % 10) as u8);
+        crate::video::cputc(b'\n');
+    }
+    uart::puts("printed numbered lines to the HDMI screen (scrolled)\n");
+}
+
 /// Load and run a program image (compiled by AruviCompiler in -os mode).
 fn cmd_run_prog(image: &[u8], name: &str) {
     uart::puts("[");
@@ -495,4 +655,22 @@ fn parse_hex(text: &str) -> Option<u32> {
     }
 
     Some(val)
+}
+
+// ─── Baked-in DSA program blobs, selected per platform ──────────────────────
+// These are absolute-linked (medlow), so the load address must equal the link
+// address. QEMU links them high (user.ld @ 0x80100000); the SoC's 128 KB RAM
+// can't reach that, so the SoC blobs are linked low (user-soc.ld @ 0x1000) into
+// src/progs/soc/. See proc.rs USER_LOAD_ADDR and build_user_progs_soc.sh.
+#[cfg(not(feature = "aruvix-soc"))]
+mod prog_blobs {
+    pub const NQUEENS: &[u8] = include_bytes!("progs/nqueens.bin");
+    pub const TREE: &[u8] = include_bytes!("progs/tree.bin");
+    pub const SORT: &[u8] = include_bytes!("progs/sort.bin");
+}
+#[cfg(feature = "aruvix-soc")]
+mod prog_blobs {
+    pub const NQUEENS: &[u8] = include_bytes!("progs/soc/nqueens.bin");
+    pub const TREE: &[u8] = include_bytes!("progs/soc/tree.bin");
+    pub const SORT: &[u8] = include_bytes!("progs/soc/sort.bin");
 }

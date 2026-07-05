@@ -10,7 +10,8 @@ description = "AruviOS kernel for RV32IM - targets both QEMU virt and AruviX cus
 [features]
 default = ["qemu-virt"]
 qemu-virt = []      # QEMU virt machine: UART NS16550A at 0x10000000, RAM at 0x80000000
-aruvix-hw = []      # AruviX custom processor: UART at 0xF0000000, RAM at 0x00000000
+aruvix-hw = []      # Legacy custom UART (uart.v) at 0xF0000000
+aruvix-soc = []     # Synthesizable SoC (fpga/aruvix_soc.v): UART 0x10000000, RAM 128KB @0x8000
 
 [dependencies]
 

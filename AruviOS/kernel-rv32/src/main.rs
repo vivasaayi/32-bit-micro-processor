@@ -14,10 +14,18 @@
 mod demos;
 mod fs;
 mod gfx;
+#[cfg(feature = "aruvix-soc")]
+mod kbd;
 mod proc;
+#[cfg(feature = "aruvix-soc")]
+mod sd;
 mod shell;
+#[cfg(feature = "aruvix-soc")]
+mod spi;
 mod task;
 mod uart;
+#[cfg(feature = "aruvix-soc")]
+mod video;
 
 use core::panic::PanicInfo;
 
@@ -40,6 +48,25 @@ pub mod platform {
 pub mod platform {
     pub const UART_BASE: usize = 0xF000_0000;
     pub const PLATFORM_NAME: &str = "AruviX RISC Processor";
+}
+
+/// AruviX synthesizable SoC (fpga/aruvix_soc.v on ECP5). This is the *real*
+/// silicon target: the RV32IM core + block RAM + the memory-mapped peripherals
+/// we built up in RTL. Memory map (see fpga/aruvix_soc.v):
+///   0x10000000  UART  (+0 TX: store byte / load {31'b0,busy};  +4 RX: load {23'b0,valid,byte})
+///   0x10001000  GPIO/LED
+///   0x10002000  machine timer (mtime/mtimecmp)
+/// Program RAM is 128 KB at 0x0, entry 0x8000 (see src/linker-soc.ld).
+#[cfg(feature = "aruvix-soc")]
+pub mod platform {
+    pub const UART_BASE: usize = 0x1000_0000;
+    pub const GPIO_BASE: usize = 0x1000_1000;
+    pub const TIMER_BASE: usize = 0x1000_2000;
+    pub const SPI_BASE: usize = 0x1000_3000;
+    pub const VRAM_BASE: usize = 0x1000_4000;  // text video: byte per cell (row*80+col)
+    pub const KBD_BASE: usize = 0x1000_6000;   // PS/2 keyboard: load -> {valid, scancode}
+    pub const SCROLL_BASE: usize = 0x1000_7000; // text video hardware-scroll row
+    pub const PLATFORM_NAME: &str = "AruviX SoC (ECP5)";
 }
 
 // ─── Kernel Entry ───────────────────────────────────────────────────────────
