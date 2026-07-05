@@ -191,6 +191,30 @@ module cpu_core (
         .write_en(reg_write_en)
     );
     
+    // ---- Interrupt / trap entry (machine mode) ----------------------------
+    // A pending interrupt line is taken at an instruction boundary (FETCH) when
+    // the global machine-interrupt-enable (mstatus.MIE, bit 3) is set. Trap
+    // entry saves the interrupted PC in mepc, records the cause, disables
+    // interrupts (MPIE<=MIE, MIE<=0) and vectors to mtvec. MRET reverses this.
+    localparam integer MIE_BIT  = 3;
+    localparam integer MPIE_BIT = 7;
+    wire any_irq   = |interrupt_req;
+    wire take_trap = mstatus[MIE_BIT] & any_irq;
+    reg  [3:0] icause;
+    always @(*) begin
+        // RISC-V mcause codes: machine timer = 7, machine external = 11.
+        if      (interrupt_req[0]) icause = 4'd7;
+        else if (interrupt_req[1]) icause = 4'd11;
+        else                       icause = 4'd7;
+    end
+    reg trap_taken_reg;
+    wire is_mret  = (opcode == OP_SYSTEM) && (instruction_reg[31:20] == 12'h302);
+    // ECALL (funct3=0, imm12=0x000): a synchronous exception. Vectors to mtvec
+    // like an interrupt but with mcause = 11 and the interrupt bit CLEAR, so the
+    // OS trap handler distinguishes an environment call from an async interrupt.
+    wire is_ecall = (opcode == OP_SYSTEM) && (funct3 == 3'h0)
+                    && (instruction_reg[31:20] == 12'h000);
+
     // Next state logic (combinational)
     always @(*) begin
         case (state)
@@ -222,9 +246,24 @@ module cpu_core (
             mtvec <= 32'h0;
             mscratch <= 32'h0;
             csr_write <= 1'b0;
+            trap_taken_reg <= 1'b0;
         end else if (mem_ready && !halted_reg) begin
+            trap_taken_reg <= 1'b0;
+            if (state == FETCH && take_trap) begin
+                // Trap entry: abort the just-fetched instruction and vector to
+                // the handler. mepc = interrupted PC so MRET can resume it.
+                mepc    <= pc_reg;
+                mcause  <= {1'b1, 27'b0, icause};                  // interrupt bit + cause
+                mstatus <= (mstatus & ~((32'h1<<MIE_BIT)|(32'h1<<MPIE_BIT)))
+                           | (mstatus[MIE_BIT] << MPIE_BIT);        // MPIE<=MIE, MIE<=0
+                pc_reg  <= mtvec;
+                state   <= FETCH;                                   // re-fetch at handler
+                trap_taken_reg <= 1'b1;
+                $display("TRAP: irq=0x%02x cause=%0d mepc=0x%08x -> mtvec=0x%08x",
+                         interrupt_req, icause, pc_reg, mtvec);
+            end else begin
             state <= next_state;
-            
+
             case (state)
                 FETCH: begin
                     if (mem_ready) begin
@@ -255,6 +294,11 @@ module cpu_core (
                                 3'h1: csr_wdata = rs1_data; // CSRRW
                                 3'h2: csr_wdata = csr_rdata | rs1_data; // CSRRS
                                 3'h3: csr_wdata = csr_rdata & ~rs1_data; // CSRRC
+                                // Immediate variants: the rs1 field is a 5-bit
+                                // zero-extended immediate (zimm), not a register.
+                                3'h5: csr_wdata = {27'b0, rs1};              // CSRRWI
+                                3'h6: csr_wdata = csr_rdata | {27'b0, rs1};  // CSRRSI
+                                3'h7: csr_wdata = csr_rdata & ~{27'b0, rs1}; // CSRRCI
                             endcase
                             
                             // Perform Write
@@ -274,8 +318,23 @@ module cpu_core (
                             mcause <= 32'd3; // Breakpoint
                             $display("EXCEPTION: EBREAK at PC=0x%08x", pc_reg);
                         end else if (instruction_reg[31:20] == 12'h302) begin // MRET
-                             pc_reg <= mepc;
+                             pc_reg  <= mepc;
+                             // Restore interrupt enable: MIE <= MPIE, MPIE <= 1.
+                             mstatus <= (mstatus & ~(32'h1<<MIE_BIT))
+                                        | (mstatus[MPIE_BIT] << MIE_BIT)
+                                        | (32'h1 << MPIE_BIT);
                              $display("MRET: Returning to PC=0x%08x", mepc);
+                        end else if (instruction_reg[31:20] == 12'h000) begin // ECALL
+                             // Synchronous trap: save the ecall's own address in
+                             // mepc (the handler advances it by 4 before MRET),
+                             // record cause 11 with the interrupt bit clear, and
+                             // vector to the handler. MIE<=0, MPIE<=MIE.
+                             mepc    <= pc_reg;
+                             mcause  <= 32'd11;   // environment call from M-mode
+                             mstatus <= (mstatus & ~((32'h1<<MIE_BIT)|(32'h1<<MPIE_BIT)))
+                                        | (mstatus[MIE_BIT] << MPIE_BIT);
+                             pc_reg  <= mtvec;
+                             $display("ECALL: trap at PC=0x%08x -> mtvec=0x%08x", pc_reg, mtvec);
                         end
                     end
                     
@@ -307,7 +366,7 @@ module cpu_core (
                 WRITEBACK: begin
                     $display("WRITEBACK_START: PC=0x%08x, IS=0x%08x", pc_reg, instruction_reg);
                     // Register write happens combinatorially
-                    if (!(is_jal || is_jalr || (is_branch && branch_taken))) begin
+                    if (!(is_jal || is_jalr || (is_branch && branch_taken) || is_mret || is_ecall)) begin
                         pc_reg <= pc_reg + 32'h4; // Increment PC only for non-jump instructions
                     end
                 end
@@ -316,6 +375,7 @@ module cpu_core (
                     // Should not reach here
                 end
             endcase
+            end
         end
     end
 
@@ -455,7 +515,7 @@ module cpu_core (
     end
     
     // I/O interface (simplified)
-    assign interrupt_ack = 1'b0;
+    assign interrupt_ack = trap_taken_reg;
     assign io_addr = 8'h00;
     assign io_read = 1'b0;
     assign io_write = 1'b0;
