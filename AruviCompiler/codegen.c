@@ -12,6 +12,10 @@
 
 // AruviOS-hosted target (see codegen.h). Default 0 = bare-metal.
 int g_os_target = 0;
+// Optional heap-base override (0 = use the built-in default for the target).
+// Set via `--heap-base <addr>`; used e.g. by the AruviX SoC build whose 128 KB
+// RAM cannot reach the default OS heap at 0x80180000.
+unsigned int g_heap_base = 0;
 
 // Emit a C string as a quoted assembler operand for `.asciz`, re-escaping the
 // raw bytes the lexer decoded (newline, quote, backslash, non-printables).
@@ -1262,7 +1266,9 @@ static void emit_data_section(CodegenContext *ctx, AstNode *program) {
   // Heap base for the bump allocator. Bare metal: low RAM (0x10000). AruviOS:
   // a user-heap region the OS reserves above the program's load address. It is
   // reset every run because the program image (and this .data) is reloaded.
-  if (g_os_target)
+  if (g_heap_base != 0)
+    fprintf(ctx->output, "heap_ptr: .word 0x%08x\n", g_heap_base);
+  else if (g_os_target)
     fprintf(ctx->output, "heap_ptr: .word 0x80180000\n");
   else
     fprintf(ctx->output, "heap_ptr: .word 0x10000\n");
