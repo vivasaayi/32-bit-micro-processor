@@ -51,19 +51,21 @@ becomes your rev-A JTAG/UART probe.
 - [ ] If yes: design in KiCad (agent can spec the schematic), order from JLCPCB,
       bring up over USB. Target ~2 weeks, ~$60.
 
-## ▶ Xilinx track (parallel to the ECP5 board) — Linux build box is live
+## ⏸ Xilinx / PYNQ-Z2 track — PARKED (waiting on a Windows Vivado machine)
 
-`ssh vivado` runs the full open-source AruviX flow (all sims PASS on Linux).
-Target: **PYNQ-Z1/Z2, xc7z020clg400-1**. Port scaffolding is written +
-synced (`fpga/xilinx/`). One blocker needs YOU:
-- [ ] **Which board — Z1 or Z2?** (same chip, different pins.) I have `pynq_z1.xdc`;
-      Z2 needs its own from the Z2 master XDC. Tell me.
-- [ ] **Download Vivado** (needs your AMD account) — the Linux *self-extracting
-      web installer* `.bin` (~300 MB) from amd.com downloads. Then either
-      `rsync -e ssh <installer>.bin vivado:/root/` or wget the authed URL on the box.
-      Steps in `fpga/xilinx/README.md`.
-- [ ] After it lands, I run the batch install (Zynq-7000 only, ~30–40 GB) + the
-      TCL build → `aruvix_pynq.bit`; you program the PYNQ board.
+Decision (2026-07-05): don't run Vivado on the Linux VPS; build on a dedicated
+**Windows** machine instead. The RTL port is DONE and vendor-agnostic — nothing
+to redo. The Linux box (`ssh vivado`) stays useful for the open-source flow
+(all AruviX sims pass there).
+- [ ] Buy / set up the Windows Vivado machine.
+- [ ] Install Vivado ML Standard (free; supports xc7z020), open `fpga/xilinx/`.
+- [ ] Resolve the ONE open question: the **PL clock source** on PYNQ-Z2 — external
+      oscillator pin vs Zynq PS `FCLK_CLK0` (see `pynq_z2.xdc` note). Agent can
+      finish this once we know.
+- [ ] Build with `build_vivado.tcl` + `pynq_z2.xdc` → `aruvix_pynq.bit`, program board.
+Ready & confirmed: SoC is vendor-neutral RTL; `pynq_z2.xdc` pins (LED/btn/PMOD)
+from the official base.xdc; MMCM clock swap (`clkgen_25.v`) written; top
+elaborates clean.
 
 ## ⏳ Decisions you own (agent will advise, you choose)
 

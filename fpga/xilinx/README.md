@@ -1,5 +1,16 @@
 # AruviX on Xilinx (PYNQ-Z1/Z2, Zynq xc7z020)
 
+> **STATUS: PARKED (2026-07-05).** The RTL port below is complete and
+> vendor-agnostic. Building it is deferred to a **dedicated Windows Vivado
+> machine** (owner's choice — cleaner Vivado + JTAG/driver story than the
+> headless Linux VPS). The Linux box (`ssh vivado`) stays as an open-source
+> build/sim server, NOT for Vivado. When resumed: install Vivado ML Standard on
+> Windows, open this dir, resolve the **PL clock source** open question (see
+> `pynq_z2.xdc` — PS FCLK vs external oscillator), then run `build_vivado.tcl`.
+> Target is **PYNQ-Z2** → use `pynq_z2.xdc` (confirmed pins from the official
+> base.xdc; only the clock line is unresolved).
+
+
 Second FPGA target, alongside the ECP5. Demonstrates that the AruviX SoC is
 vendor-portable: `aruvix_soc.v` and all its peripherals are **generic RTL** (no
 vendor primitives), so only the *clock generation* changes between vendors —
