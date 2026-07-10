@@ -1,0 +1,41 @@
+* USB-C 5 V breakout: hot-plug into a 3 A load.
+
+.param VSRC=5
+.param RCABLE=150m
+.param LCABLE=500n
+.param CIN=1u
+.param ESR_IN=30m
+.param COUT=10u
+.param ESR_OUT=20m
+.param EFUSE_RON=35m
+.param EFUSE_ILIM=3.2
+.param EFUSE_IREV=1u
+.param EFUSE_DELAY=500u
+.param EFUSE_RAMP=4m
+.param ILOAD1=0
+.param ILOAD2=3
+.param TLOAD=2m
+.param TSHORT=1e9
+.param RSHORT=20m
+.param VBACK=0
+.param RBACK=1G
+.param TBACK=1e9
+
+.include ../models/power_path_common.inc
+
+.control
+set noaskquit
+set filetype=ascii
+set wr_singlescale
+set wr_vecnames
+tran 5u 25m
+meas tran vout_20ms FIND v(VOUT_5V) AT=20m
+meas tran vbus_min MIN v(VBUS_RAW) FROM=0 TO=5m
+meas tran i_usb_peak MAX i(V_SENSE_USB) FROM=0 TO=25m
+meas tran i_efuse_peak MAX i(V_SENSE_EFUSE) FROM=0 TO=25m
+meas tran p_efuse_peak MAX v(EFUSE_PWR) FROM=0 TO=25m
+wrdata ../results/hotplug_3a_load.csv time v(VBUS_RAW) v(VOUT_5V) i(V_SENSE_USB) i(V_SENSE_EFUSE) v(EFUSE_PWR)
+quit
+.endc
+
+.end

@@ -139,6 +139,14 @@ metadata and the GCT-specific KiCad footprint geometry.
   continuous-load temperature-rise test and check the eFuse package, USB-C
   connector, terminal block, and VBUS/VOUT copper near the package neck-downs.
 
+## Simulation
+
+A standalone behavioral simulation harness is available in `sim/`. It includes
+SPICE testbenches for use with a standalone ngspice installation and a Python
+runner for this machine, where KiCad bundles the ngspice library but not the
+ngspice CLI executable. The simulations cover 5 V hot-plug, 0.1 A to 3 A load
+step, short-circuit, and reverse-backfeed scenarios.
+
 ## Design review checklist
 
 - [x] Target a 3 A-capable path and add advertised-current detection.

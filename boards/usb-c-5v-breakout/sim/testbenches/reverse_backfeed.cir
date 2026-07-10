@@ -1,0 +1,39 @@
+* USB-C 5 V breakout: reverse backfeed applied to VOUT while USB source is off.
+
+.param VSRC=0
+.param RCABLE=150m
+.param LCABLE=500n
+.param CIN=1u
+.param ESR_IN=30m
+.param COUT=10u
+.param ESR_OUT=20m
+.param EFUSE_RON=35m
+.param EFUSE_ILIM=3.2
+.param EFUSE_IREV=1u
+.param EFUSE_DELAY=500u
+.param EFUSE_RAMP=4m
+.param ILOAD1=0
+.param ILOAD2=0
+.param TLOAD=1e9
+.param TSHORT=1e9
+.param RSHORT=20m
+.param VBACK=5
+.param RBACK=100m
+.param TBACK=2m
+
+.include ../models/power_path_common.inc
+
+.control
+set noaskquit
+set filetype=ascii
+set wr_singlescale
+set wr_vecnames
+tran 5u 15m
+meas tran vbus_backfeed_max MAX v(VBUS_RAW) FROM=2m TO=15m
+meas tran reverse_efuse_current_min MIN i(V_SENSE_EFUSE) FROM=2m TO=15m
+meas tran reverse_usb_current_min MIN i(V_SENSE_USB) FROM=2m TO=15m
+wrdata ../results/reverse_backfeed.csv time v(VBUS_RAW) v(VOUT_5V) i(V_SENSE_USB) i(V_SENSE_EFUSE)
+quit
+.endc
+
+.end

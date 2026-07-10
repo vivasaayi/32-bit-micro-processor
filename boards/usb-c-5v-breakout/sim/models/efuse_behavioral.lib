@@ -1,0 +1,31 @@
+* Simplified behavioral eFuse model for early USB-C 5 V breakout simulation.
+*
+* This is not a vendor-accurate TPS259470A macromodel. It is intentionally
+* conservative and transparent so the board-level effects can be explored before
+* bench testing:
+*   - finite pass resistance in normal operation
+*   - smooth forward current limiting
+*   - reverse-current blocking approximation
+*   - external ramp node for dV/dt startup experiments
+*
+* Pins: IN OUT GND RAMP FLT
+*   IN   protected switch input
+*   OUT  protected switch output
+*   GND  reference
+*   RAMP 0..1 multiplier for controlled startup
+*   FLT  approximate open-drain-like status, currently high in this model
+*
+.subckt EFUSE_BEHAVIORAL IN OUT GND RAMP FLT params: RON=35m ILIM=3.2 IREV=1u
+
+* Forward current behaves like V(IN,OUT)/RON at low drop and smoothly limits
+* toward ILIM. Reverse current is limited to IREV to approximate true reverse
+* blocking. The RAMP node multiplies the pass current during startup. The
+* polarity blend avoids ngspice if() compatibility issues.
+B_PASS IN OUT I = { V(RAMP,GND) * (0.5*(1+tanh(V(IN,OUT)/1m))*ILIM*tanh(V(IN,OUT)/(RON*ILIM)) + 0.5*(1-tanh(V(IN,OUT)/1m))*IREV*tanh(V(IN,OUT)/(RON*IREV))) }
+
+* Keep FLT defined. This placeholder is intentionally simple; use bench tests
+* or a vendor model for real fault timing/status behavior.
+B_FLT FLT GND V = { 5 }
+R_FLT_LEAK FLT GND 1G
+
+.ends EFUSE_BEHAVIORAL
