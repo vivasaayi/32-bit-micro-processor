@@ -11,6 +11,8 @@ needed), design notes, BOM, and generated fabrication files.
 | `usb-c-5v-breakout/` | USB-C sink exposing 5 V and the advertised current level | Schematic/ERC complete; PCB next |
 | `usb-c-pd-trigger/` | USB-C PD sink with rotary voltage selection | Architecture selected |
 | `usb-c-multi-rail-power/` | USB-C PD input with 1.1 V, 1.8 V, 3.3 V, and 5 V outputs | Power targets selected |
+| `aruvix-ecp5/` | Active AruviX computer board using ECP5/ECP5-5G | Active rev-A planning |
+| `aruvix-certuspro-nx/` | Future/commercial AruviX board research using LFCPNX-100-9BBG484C | Parked until paid-tool path is acceptable |
 
 ## Directory convention
 

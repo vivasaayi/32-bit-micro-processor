@@ -1,0 +1,312 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "1aa1a013-45f9-591d-933f-cb6b2b895e41")
+	(paper "A3")
+	(title_block
+		(title "AruviX CertusPro-NX FPGA Device Review")
+		(date "2026-07-10")
+		(rev "0.1-device-capture")
+		(company "AruviX Platform")
+		(comment 1 "Generated from Lattice FPGA-SC-02022")
+		(comment 2 "Open AruviX_CPNX.kicad_sym to inspect all pins")
+		(comment 3 "Subsystem wiring not captured")
+		(comment 4 "NOT FOR FABRICATION")
+	)
+	(lib_symbols)
+	(text "DEVICE REVIEW COVER - NOT FOR FABRICATION"
+		(exclude_from_sim no)
+		(at 20 25 0)
+		(effects
+			(font
+				(size 3.5 3.5)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "806bcaed-28b2-5fda-97bf-cff07a634f23")
+	)
+	(text "LFCPNX-100-9BBG484C"
+		(exclude_from_sim no)
+		(at 20 35 0)
+		(effects
+			(font
+				(size 3.0 3.0)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "9a9a0655-20cd-5fd7-9ad2-dee710c77f39")
+	)
+	(text "The generated symbol contains 11 units and exactly 484 pins. Open the local symbol library in KiCad's Symbol Editor for ball-by-ball review."
+		(exclude_from_sim no)
+		(at 20 45 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid "b16f99db-fa82-55d7-835a-358e2dd15755")
+	)
+	(text "UNIT 1: BANK 0 / CONFIG"
+		(exclude_from_sim no)
+		(at 25 65 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "434d7435-fcd3-5f89-b4c1-a21e3942851e")
+	)
+	(text "25 balls"
+		(exclude_from_sim no)
+		(at 25 72 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left bottom)
+		)
+		(uuid "925c8743-00be-52ec-8870-7b0687bc7330")
+	)
+	(text "UNIT 2: BANK 1 / JTAG"
+		(exclude_from_sim no)
+		(at 25 93 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "d16cea28-ad02-5ce3-80d8-26f94e7ccd70")
+	)
+	(text "42 balls"
+		(exclude_from_sim no)
+		(at 25 100 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left bottom)
+		)
+		(uuid "4e050fb7-81e2-5892-aa51-c874c2f8a833")
+	)
+	(text "UNIT 3: BANK 2"
+		(exclude_from_sim no)
+		(at 25 121 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "09245c3d-9594-50dd-bc27-8095d8325914")
+	)
+	(text "33 balls"
+		(exclude_from_sim no)
+		(at 25 128 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left bottom)
+		)
+		(uuid "cd0d5f53-d9cc-5d1f-b1fd-de6eec1a567a")
+	)
+	(text "UNIT 4: BANK 3 HP"
+		(exclude_from_sim no)
+		(at 25 149 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "515280fb-ea6f-576d-a937-e1d5453c5a06")
+	)
+	(text "51 balls"
+		(exclude_from_sim no)
+		(at 25 156 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left bottom)
+		)
+		(uuid "1af3ddd8-a108-5afa-b34a-97117e1b8a1a")
+	)
+	(text "UNIT 5: BANK 4 HP"
+		(exclude_from_sim no)
+		(at 25 177 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "9e759549-7a91-54b7-a0b0-47647b27fcc9")
+	)
+	(text "51 balls"
+		(exclude_from_sim no)
+		(at 25 184 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left bottom)
+		)
+		(uuid "9314459e-7fbd-56c3-a08b-16b37ba4b49c")
+	)
+	(text "UNIT 6: BANK 5 HP"
+		(exclude_from_sim no)
+		(at 25 205 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "c4ec346a-3e38-5173-9a37-2f1fe3027e14")
+	)
+	(text "38 balls"
+		(exclude_from_sim no)
+		(at 25 212 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left bottom)
+		)
+		(uuid "782f0053-5562-5a0d-b35d-a1a053a22141")
+	)
+	(text "UNIT 7: BANK 6"
+		(exclude_from_sim no)
+		(at 145 65 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "5fbbf71c-fa14-5291-a358-9d56967b0d84")
+	)
+	(text "33 balls"
+		(exclude_from_sim no)
+		(at 145 72 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left bottom)
+		)
+		(uuid "0d5494b8-3c22-5dab-9d14-c6617b3aae94")
+	)
+	(text "UNIT 8: BANK 7"
+		(exclude_from_sim no)
+		(at 145 93 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "d11ed592-8941-547d-aee8-f8f39352490e")
+	)
+	(text "42 balls"
+		(exclude_from_sim no)
+		(at 145 100 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left bottom)
+		)
+		(uuid "b86ed05f-09a0-5ba5-92e4-ca95ef21405e")
+	)
+	(text "UNIT 9: ADC"
+		(exclude_from_sim no)
+		(at 145 121 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "23584af1-1177-5704-97b9-56c49821cf53")
+	)
+	(text "8 balls"
+		(exclude_from_sim no)
+		(at 145 128 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left bottom)
+		)
+		(uuid "854cca50-4650-593e-b184-377317e350d3")
+	)
+	(text "UNIT 10: SERDES"
+		(exclude_from_sim no)
+		(at 145 149 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "51726284-3d79-527b-95da-91a2c94de085")
+	)
+	(text "75 balls"
+		(exclude_from_sim no)
+		(at 145 156 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left bottom)
+		)
+		(uuid "ed346645-d5e5-567d-b508-a384cdabed04")
+	)
+	(text "UNIT 11: POWER / GROUND"
+		(exclude_from_sim no)
+		(at 145 177 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "aa2e7ade-a6c8-5d1a-9f1e-4812b28452b6")
+	)
+	(text "86 balls"
+		(exclude_from_sim no)
+		(at 145 184 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left bottom)
+		)
+		(uuid "ae47b42c-0074-5b0a-9e90-127c8590ff64")
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

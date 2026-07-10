@@ -1,0 +1,94 @@
+Net,HdlPort,Ball,Direction,IOStandard,Subsystem,Status,Notes
+CLK_25MHZ,clk_25mhz,G7,input,LVCMOS33,clock,active,ULC_GPLL0 input
+HDMI_D0_P,gpdi_dp[0],H1,output,LVCMOS33,video,active,PL10A true leg
+HDMI_D0_N,gpdi_dn[0],J1,output,LVCMOS33,video,active,PL10B complement leg
+HDMI_D1_P,gpdi_dp[1],H5,output,LVCMOS33,video,active,PL8A true leg
+HDMI_D1_N,gpdi_dn[1],H4,output,LVCMOS33,video,active,PL8B complement leg
+HDMI_D2_P,gpdi_dp[2],G5,output,LVCMOS33,video,active,PL6A true leg
+HDMI_D2_N,gpdi_dn[2],H6,output,LVCMOS33,video,active,PL6B complement leg
+HDMI_CLK_P,gpdi_dp[3],H8,output,LVCMOS33,video,active,PL4A true leg
+HDMI_CLK_N,gpdi_dn[3],H7,output,LVCMOS33,video,active,PL4B complement leg
+LED0,led[0],P1,output,LVCMOS33,ui,active,Series resistor to LED
+LED1,led[1],P2,output,LVCMOS33,ui,active,Series resistor to LED
+LED2,led[2],P3,output,LVCMOS33,ui,active,Series resistor to LED
+LED3,led[3],P4,output,LVCMOS33,ui,active,Series resistor to LED
+LED4,led[4],P9,output,LVCMOS33,ui,active,Series resistor to LED
+LED5,led[5],P8,output,LVCMOS33,ui,active,Series resistor to LED
+LED6,led[6],R1,output,LVCMOS33,ui,active,Series resistor to LED
+LED7,led[7],R2,output,LVCMOS33,ui,active,Series resistor to LED
+RESET_N,rst_n_btn,R3,input,LVCMOS33,ui,active,External pull-up and switch to ground
+FTDI_RXD,ftdi_rxd,R4,output,LVCMOS33,debug,active,FPGA transmit to FTDI receive
+FTDI_TXD,ftdi_txd,R5,input,LVCMOS33,debug,active,FTDI transmit to FPGA receive
+SD_CLK,sd_clk,R6,output,LVCMOS33,storage,active,microSD SPI clock
+SD_CMD,sd_cmd,R7,output,LVCMOS33,storage,active,microSD SPI MOSI
+SD_D0,sd_d0,T7,input,LVCMOS33,storage,active,microSD SPI MISO
+SD_D3,sd_d3,R8,output,LVCMOS33,storage,active,microSD SPI chip select
+PS2_CLK,ps2_clk,R9,input,LVCMOS33,keyboard,active,External 3.3 V pull-up
+PS2_DAT,ps2_dat,N10,input,LVCMOS33,keyboard,active,External 3.3 V pull-up
+CFG_MCLK,,F15,output,LVCMOS33,configuration,fixed,Master SPI clock
+CFG_MCS_N,,F17,output,LVCMOS33,configuration,fixed,4.7 kohm pull-up
+CFG_MOSI,,E18,output,LVCMOS33,configuration,fixed,Master SPI data out
+CFG_MISO,,C21,input,LVCMOS33,configuration,fixed,Master SPI data in
+CFG_PROGRAM_N,,C20,input,LVCMOS33,configuration,fixed,4.7 kohm pull-up
+CFG_INIT_N,,C19,bidirectional,LVCMOS33,configuration,fixed,4.7 kohm pull-up
+CFG_DONE,,E15,bidirectional,LVCMOS33,configuration,fixed,4.7 kohm pull-up
+JTAG_TCK,,H21,input,LVCMOS33,debug,fixed,2.2 kohm pull-down
+JTAG_TMS,,G19,input,LVCMOS33,debug,fixed,4.7 kohm pull-up
+JTAG_TDI,,H15,input,LVCMOS33,debug,fixed,4.7 kohm pull-up
+JTAG_TDO,,J15,output,LVCMOS33,debug,fixed,4.7 kohm pull-up
+JTAG_EN,,F16,input,LVCMOS33,debug,fixed,1 kohm pull-up enables JTAG mode
+SDRAM_DQ0,,K22,bidirectional,LVCMOS33,memory,reserved,32 MB x16 SDR SDRAM
+SDRAM_DQ1,,L22,bidirectional,LVCMOS33,memory,reserved,32 MB x16 SDR SDRAM
+SDRAM_DQ2,,L20,bidirectional,LVCMOS33,memory,reserved,32 MB x16 SDR SDRAM
+SDRAM_DQ3,,L21,bidirectional,LVCMOS33,memory,reserved,32 MB x16 SDR SDRAM
+SDRAM_DQ4,,L18,bidirectional,LVCMOS33,memory,reserved,32 MB x16 SDR SDRAM
+SDRAM_DQ5,,L19,bidirectional,LVCMOS33,memory,reserved,32 MB x16 SDR SDRAM
+SDRAM_DQ6,,L16,bidirectional,LVCMOS33,memory,reserved,32 MB x16 SDR SDRAM
+SDRAM_DQ7,,L15,bidirectional,LVCMOS33,memory,reserved,32 MB x16 SDR SDRAM
+SDRAM_DQ8,,K20,bidirectional,LVCMOS33,memory,reserved,32 MB x16 SDR SDRAM
+SDRAM_DQ9,,K21,bidirectional,LVCMOS33,memory,reserved,32 MB x16 SDR SDRAM
+SDRAM_DQ10,,K18,bidirectional,LVCMOS33,memory,reserved,32 MB x16 SDR SDRAM
+SDRAM_DQ11,,K19,bidirectional,LVCMOS33,memory,reserved,32 MB x16 SDR SDRAM
+SDRAM_DQ12,,K14,bidirectional,LVCMOS33,memory,reserved,32 MB x16 SDR SDRAM
+SDRAM_DQ13,,K15,bidirectional,LVCMOS33,memory,reserved,32 MB x16 SDR SDRAM
+SDRAM_DQ14,,K12,bidirectional,LVCMOS33,memory,reserved,32 MB x16 SDR SDRAM
+SDRAM_DQ15,,K11,bidirectional,LVCMOS33,memory,reserved,32 MB x16 SDR SDRAM
+SDRAM_DQM0,,J13,output,LVCMOS33,memory,reserved,Low byte mask
+SDRAM_DQM1,,K13,output,LVCMOS33,memory,reserved,High byte mask
+SDRAM_CLK,,J21,output,LVCMOS33,memory,reserved,SDRAM clock
+SDRAM_CKE,,J22,output,LVCMOS33,memory,reserved,SDRAM clock enable
+SDRAM_CS_N,,J20,output,LVCMOS33,memory,reserved,SDRAM chip select
+SDRAM_RAS_N,,J19,output,LVCMOS33,memory,reserved,SDRAM row command
+SDRAM_CAS_N,,J17,output,LVCMOS33,memory,reserved,SDRAM column command
+SDRAM_WE_N,,H17,output,LVCMOS33,memory,reserved,SDRAM write command
+SDRAM_A0,,R22,output,LVCMOS33,memory,reserved,SDRAM address
+SDRAM_A1,,R21,output,LVCMOS33,memory,reserved,SDRAM address
+SDRAM_A2,,P13,output,LVCMOS33,memory,reserved,SDRAM address
+SDRAM_A3,,P14,output,LVCMOS33,memory,reserved,SDRAM address
+SDRAM_A4,,P19,output,LVCMOS33,memory,reserved,SDRAM address
+SDRAM_A5,,P18,output,LVCMOS33,memory,reserved,SDRAM address
+SDRAM_A6,,P20,output,LVCMOS33,memory,reserved,SDRAM address
+SDRAM_A7,,R20,output,LVCMOS33,memory,reserved,SDRAM address
+SDRAM_A8,,P22,output,LVCMOS33,memory,reserved,SDRAM address
+SDRAM_A9,,P21,output,LVCMOS33,memory,reserved,SDRAM address
+SDRAM_A10,,N22,output,LVCMOS33,memory,reserved,SDRAM address
+SDRAM_A11,,N21,output,LVCMOS33,memory,reserved,SDRAM address
+SDRAM_A12,,M16,output,LVCMOS33,memory,reserved,SDRAM address
+SDRAM_BA0,,M15,output,LVCMOS33,memory,reserved,SDRAM bank address
+SDRAM_BA1,,N17,output,LVCMOS33,memory,reserved,SDRAM bank address
+PMOD_A1,,G22,bidirectional,LVCMOS33,expansion,reserved,3.3 V PMOD A
+PMOD_A2,,F22,bidirectional,LVCMOS33,expansion,reserved,3.3 V PMOD A
+PMOD_A3,,F21,bidirectional,LVCMOS33,expansion,reserved,3.3 V PMOD A
+PMOD_A4,,E21,bidirectional,LVCMOS33,expansion,reserved,3.3 V PMOD A
+PMOD_A7,,E22,bidirectional,LVCMOS33,expansion,reserved,3.3 V PMOD A
+PMOD_A8,,D22,bidirectional,LVCMOS33,expansion,reserved,3.3 V PMOD A
+PMOD_A9,,F20,bidirectional,LVCMOS33,expansion,reserved,3.3 V PMOD A
+PMOD_A10,,G21,bidirectional,LVCMOS33,expansion,reserved,3.3 V PMOD A
+PMOD_B1,,N18,bidirectional,LVCMOS33,expansion,reserved,3.3 V PMOD B
+PMOD_B2,,N13,bidirectional,LVCMOS33,expansion,reserved,3.3 V PMOD B
+PMOD_B3,,N14,bidirectional,LVCMOS33,expansion,reserved,3.3 V PMOD B
+PMOD_B4,,N11,bidirectional,LVCMOS33,expansion,reserved,3.3 V PMOD B
+PMOD_B7,,N12,bidirectional,LVCMOS33,expansion,reserved,3.3 V PMOD B
+PMOD_B8,,M14,bidirectional,LVCMOS33,expansion,reserved,3.3 V PMOD B
+PMOD_B9,,M13,bidirectional,LVCMOS33,expansion,reserved,3.3 V PMOD B
+PMOD_B10,,M17,bidirectional,LVCMOS33,expansion,reserved,3.3 V PMOD B
