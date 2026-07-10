@@ -198,3 +198,11 @@ AruviOS/kernel-rv32/target
 AruviEmulator/target
 test-runners/riscv_test_runner/target
 test_report.html
+
+# KiCad local/session files and automatic backups
+.DS_Store
+boards/**/*.kicad_prl
+boards/**/*-backups/
+boards/**/*-cache.lib
+boards/**/.history/
+boards/**/*.lck

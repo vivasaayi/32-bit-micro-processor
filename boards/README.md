@@ -1,0 +1,44 @@
+# AruviX hardware boards
+
+Every PCB module lives in its own directory under `boards/`. A released board
+directory should contain the KiCad project, its local symbols/footprints (when
+needed), design notes, BOM, and generated fabrication files.
+
+## Projects
+
+| Directory | Purpose | Status |
+| --- | --- | --- |
+| `usb-c-5v-breakout/` | USB-C sink exposing 5 V and the advertised current level | Schematic/ERC complete; PCB next |
+| `usb-c-pd-trigger/` | USB-C PD sink with rotary voltage selection | Architecture selected |
+| `usb-c-multi-rail-power/` | USB-C PD input with 1.1 V, 1.8 V, 3.3 V, and 5 V outputs | Power targets selected |
+
+## Directory convention
+
+```text
+<board>/
+├── README.md                 # Requirements, architecture, and open decisions
+├── <board>.kicad_pro         # KiCad project (after schematic capture starts)
+├── <board>.kicad_sch         # Schematic
+├── <board>.kicad_pcb         # PCB layout
+├── bom/                      # Reviewed BOM exports
+├── datasheets/               # Links/index only; do not commit vendor PDFs
+└── fabrication/              # Gerbers, drill files, position files, drawings
+```
+
+Generated fabrication outputs are not considered production-ready until the
+schematic passes ERC, the board passes DRC, and the design-review checklist in
+the project README is complete.
+
+## Assembly and prototyping standard
+
+- Production designs target automated SMT assembly. Prefer standard packages
+  supported by common PCBA services: QFN for controllers/modules and 0603 or
+  larger passives unless electrical performance requires otherwise.
+- Through-hole headers, terminal blocks, and mechanical selector switches may
+  be marked DNP for the SMT assembly and fitted afterward. They remain in the
+  BOM as optional prototyping parts.
+- Every power module provides 2.54 mm breakout headers for logic, measurement,
+  and light-load breadboard experiments.
+- Solderless breadboards and ordinary jumper wires are **not** part of the
+  2-3 A current path. High-current tests use the dedicated terminal blocks or
+  power connectors, short suitable-gauge wires, and an electronic load.
