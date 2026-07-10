@@ -1,0 +1,173 @@
+# AruviX ECP5 board
+
+Target FPGA: Lattice ECP5-5G `LFE5UM5G-85F-8BG554I`.
+
+Status: **active rev-A board target**. The goal is to get a usable AruviX
+computer board fabricated quickly with no paid FPGA tool license, then revisit
+newer commercial FPGA families after the platform is proven.
+
+## Open in KiCad
+
+Open `aruvix-ecp5.kicad_pro` with **KiCad 10.0 or newer**. The project opens to
+the rev-A design cover sheet and loads the local `AruviX_ECP5` symbol and
+footprint libraries through `sym-lib-table` and `fp-lib-table`.
+
+The schematic hierarchy contains eight subsystem sheets: power, FPGA I/O banks,
+configuration/debug, clocks, DCU power, SFP+ interface, FT2232H debug bridge,
+and I/O connectors. All twelve U1
+symbol units are placed exactly once across the appropriate sheets. These are
+device-placement sheets; electrical wiring and support components remain in
+progress.
+
+The accompanying PCB is a provisional 100 x 70 mm, six-layer placement shell.
+It contains the verified CABGA554 footprint as U1, but its outline, placement,
+stackup, and routing are not released for fabrication.
+
+## Decision
+
+Use ECP5 for rev-A because the current AruviX standalone-computer bitstream is
+already proven through the open-source flow:
+
+- Yosys synthesis with `synth_ecp5`.
+- nextpnr-ecp5 place and route.
+- ecppack bitstream generation.
+- openFPGALoader programming.
+
+This keeps the board accessible on macOS/Linux without a paid Radiant
+subscription and keeps the electrical design close to the ULX3S reference.
+
+## Device choice
+
+The rev-A OPN is frozen as `LFE5UM5G-85F-8BG554I`. The open-source flow uses
+`--um5g-85k --package CABGA554 --speed 8`. This package requires a new
+footprint, symbol/pin map, and LPF; it is not a drop-in replacement for the
+ULX3S BG381 device.
+
+Rev A routes DCU0 channel 0 to one SFP+ cage, but the standalone computer must
+not depend on SERDES to boot or operate. DCU0 channel 1 remains unused and DCU1
+is disabled. PCIe, DDR, and paid vendor IP remain outside the rev-A baseline.
+
+## Device-capture milestone
+
+The CABGA554 device baseline is generated deterministically from Lattice's
+ECP5UM5G-85 pinout CSV:
+
+- `AruviX_ECP5.kicad_sym`: 12-unit, 554-ball FPGA symbol.
+- `AruviX_ECP5.pretty/Lattice_caBGA-554_23x23mm_Layout26x24_P0.8mm.kicad_mod`:
+  23 mm package footprint with the exact depopulated ball pattern.
+- `source/ecp5um5g-85-cabga554-pins.csv`: normalized vendor pin source.
+- `pinout/u1-ball-map.csv`: current treatment of every populated ball.
+- `pinout/assignments.csv`: provisional board signal assignments.
+- `pinout/aruvix-ecp5.lpf`: generated Rev-A nextpnr constraints.
+- `tools/generate_device.py`: generator and structural validator.
+- `tools/generate_schematic_skeleton.py`: deterministic hierarchy and U1-unit
+  placement generator.
+- `power-plan.md`: corrected ECP5-5G rail and configuration baseline.
+
+Regenerate and validate with:
+
+```sh
+python3 tools/generate_device.py --check
+python3 tools/generate_schematic_skeleton.py
+make -C ../../fpga board-reva
+```
+
+The footprint uses the official 23 x 23 mm body, 0.8 mm pitch, 26-column by
+24-row depopulated pattern, and 0.4 mm copper lands. Solder-mask expansion will
+be frozen with the selected fabricator. Lattice documents a four-layer escape
+using 4 mil trace/space and 7 mil via drills; rev A targets six layers to
+provide cleaner power distribution and routing margin.
+
+## Rev-A feature baseline
+
+| Block | Baseline |
+| --- | --- |
+| FPGA | `LFE5UM5G-85F-8BG554I`, CABGA554 |
+| Power | Three 3 A `TPS62A03ADRLR` bucks: 3.3 V first, then sequenced 1.2 V core and 2.5 V auxiliary; filtered DCU0 channel-0 rails; configurable unused-DCU straps pending Lattice clarification |
+| SERDES | DCU0 channel 0 to one SFP+ cage; optional at runtime; 5 Gb/s maximum |
+| Boot | 128 Mbit 3.3 V SPI NOR on sysCONFIG |
+| Runtime RAM | Internal EBR first; no external SDRAM required for rev-A bring-up |
+| Debug | FT2232H channel A for JTAG, channel B for UART |
+| Video | DVI-compatible HDMI output using ULX3S/GPDI-style 3.3 V pseudo-differential pairs |
+| Storage | FPGA-only microSD in SPI mode |
+| Keyboard | USB-A connector carrying PS/2 clock/data |
+| UI | Eight LEDs, reset button, user button |
+| Expansion | Two PMOD headers |
+
+## Active references
+
+- Hardware plan: `../../docs/fpga/04-revA-hardware-design.md`
+- ULX3S study guide: `../../docs/hw/01-ulx3s-study-guide.md`
+- ECP5 reference constraints: `../../fpga/board_r1.lpf`
+- Open-source build flow: `../../fpga/Makefile`
+- FPGA power baseline: `power-plan.md`
+- FPGA ball map: `pinout/u1-ball-map.csv`
+- SERDES/SFP+ contract: `serdes-plan.md`
+- Boot and recovery contract: `configuration-plan.md`
+- USB JTAG/UART bridge contract: `debug-bridge-plan.md`
+- System and SERDES clock contract: `clock-plan.md`
+- DVI-compatible HDMI output contract: `video-plan.md`
+- microSD SPI storage contract: `storage-plan.md`
+- PS/2-fallback keyboard contract: `keyboard-plan.md`
+- Local LEDs and buttons contract: `user-interface-plan.md`
+- PMOD expansion contract: `expansion-plan.md`
+
+## Near-term gates
+
+- [x] Exact OPN frozen: `LFE5UM5G-85F-8BG554I`.
+- [x] Generate and structurally verify the FPGA symbol, footprint, and complete
+      CABGA554 ball map.
+- [x] Generate a provisional 26-signal board LPF and pass place, route, timing,
+      and bitstream packing on `um5g-85k/CABGA554/speed-8`.
+- [x] Route DCU0 channel 0 to one SFP+ cage; leave DCU0 channel 1 unused and
+      disable DCU1.
+- [ ] Obtain Lattice clarification on conflicting unused-DCU guidance before
+      schematic fabrication sign-off.
+- [ ] Prove a minimal DCUA 1.25 Gb/s loopback design with the open-source flow.
+- [ ] Review provisional board I/O against connector placement, then freeze the
+      rev-A LPF for schematic capture.
+- [ ] Purchase prototype FPGA inventory before PCB layout release.
+- [x] Capture FT2232H + EEPROM for JTAG/UART, including the 12 MHz clock,
+      local 1.8 V rail, USB-C data interface, CC terminations, and ESD protection.
+- [ ] Freeze whether the debug USB-C VBUS input also powers the board; it is
+      currently isolated from `+5V_PROTECTED` pending the input-current contract.
+- [ ] Decide whether to make the FT2232H practice board first.
+- [x] Create an openable KiCad 10 project, review cover sheet, and provisional
+      six-layer PCB shell with the CABGA554 U1 footprint.
+- [x] Add eight subsystem sheets and place U1 units 1-12 exactly once, with all
+      symbol pin endpoints snapped to the KiCad connection grid.
+- [x] Capture the protected-5-V to 3.3/1.2/2.5 V buck tree with 3.3-V-first
+      sequencing, feedback networks, DNP feed-forward options, and test points.
+- [x] Connect all U1 digital supply and ground balls and capture 57 per-ball
+      100 nF bypass capacitors plus 12 rail/bank bulk capacitors.
+- [ ] Run the Lattice Power Calculator and freeze the protected 5 V input
+      current contract before selecting the USB-C/front-end circuit.
+- [x] Capture separate populated DCU0 channel-0 filters and mutually exclusive
+      DNP power/ground options for every disputed unused-DCU supply group.
+- [x] Capture the Amphenol SFP+ connector/cage, direct high-speed pairs,
+      management defaults, separate VccT/VccR filters, and 125 MHz LVDS DCU0
+      reference oscillator.
+- [x] Capture the 128 Mbit Master-SPI boot flash, `010` mode straps,
+      configuration controls, direct recovery JTAG header, and required pulls.
+- [x] Capture the 25 MHz LVCMOS system oscillator on FPGA ball A2 and the
+      125 MHz LVDS DCU0 reference oscillator with independent filtered rails.
+- [x] Capture the DVI-compatible HDMI Type-A output with eight AC-coupled
+      pseudo-differential conductors, connector-side ESD, and fused +5 V.
+- [x] Capture the microSD socket in FPGA-controlled SPI mode with filtered
+      card power, idle pull-ups, clock damping, and connector-side ESD.
+- [x] Capture the USB-A-shaped PS/2 keyboard port with explicit D-/data and
+      D+/clock mapping, protected 5 V, pull-ups, damping, and ESD.
+- [x] Capture eight active-high status LEDs plus separate active-low runtime
+      reset and reserved user buttons.
+- [x] Capture two standard 12-pin, fixed-3.3-V PMOD host sockets with
+      independently protected power and 16 reserved FPGA I/O balls.
+- [ ] Capture the remaining ULX3S-derived FPGA support sheets.
+- [ ] Freeze rev-A FPGA ball assignments and update `fpga/board_r1.lpf`.
+- [ ] Re-run `make board` with the final rev-A LPF before PCB layout.
+
+## Parked commercial track
+
+The CertusPro-NX/LFCPNX work remains useful as future research, but it is not
+the rev-A board target. It requires Lattice Radiant for real production
+bitstreams and changes the package, rails, primitives, constraints, PCB stackup,
+and risk profile.

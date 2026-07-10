@@ -1,0 +1,510 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "bc8a17bd-301f-5fb2-8cc5-b795d462405b")
+	(paper "A3")
+	(title_block
+		(title "AruviX ECP5-5G Rev-A")
+		(date "2026-07-10")
+		(rev "0.1-project-baseline")
+		(company "AruviX Platform")
+		(comment 1 "LFE5UM5G-85F-8BG554I / CABGA554 / speed grade 8")
+		(comment 2 "Six-layer impedance-controlled PCB; DCU0 channel 0 to SFP+")
+		(comment 3 "ULX3S-derived architecture; local generated FPGA libraries")
+		(comment 4 "NOT FOR FABRICATION - SCHEMATIC CAPTURE IN PROGRESS")
+	)
+	(lib_symbols)
+	(text "ARUVIX ECP5-5G REV-A"
+		(exclude_from_sim no)
+		(at 20 25 0)
+		(effects
+			(font
+				(size 3.5 3.5)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "0af88576-2edf-51b0-8e30-8c7f050a6dde")
+	)
+	(text "LFE5UM5G-85F-8BG554I"
+		(exclude_from_sim no)
+		(at 20 36 0)
+		(effects
+			(font
+				(size 2.6 2.6)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "6da8c01d-643b-59bb-b06a-e5c61d4347b5")
+	)
+	(text "PROJECT BASELINE - NOT FOR FABRICATION"
+		(exclude_from_sim no)
+		(at 20 48 0)
+		(effects
+			(font
+				(size 2.0 2.0)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "c31d1378-7cbf-52d4-9fa4-4fe2871d5051")
+	)
+	(text "FROZEN REV-A DECISIONS"
+		(exclude_from_sim no)
+		(at 20 67 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "89dd1f0a-96d9-5dc6-964c-98b930a6cb24")
+	)
+	(text "- CABGA554, 554 populated balls, 23 x 23 mm, 0.8 mm pitch\n- 1.2 V core, 2.5 V auxiliary, 3.3 V I/O\n- Internal EBR first; 128 Mbit SPI NOR standalone boot\n- FT2232H JTAG/UART, HDMI, microSD, keyboard, PMOD, LEDs\n- DCU0 channel 0 to one SFP+ cage; optional at runtime\n- Initial SERDES target: 1.25 Gb/s 8b10b loopback\n- Six-layer impedance-controlled stack"
+		(exclude_from_sim no)
+		(at 20 100 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left bottom)
+		)
+		(uuid "92ee8576-e6cb-5a39-ae3c-ad0a5080acc9")
+	)
+	(text "SCHEMATIC CAPTURE ORDER"
+		(exclude_from_sim no)
+		(at 150 67 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "e1210a87-70d0-555c-98b5-65235dcdd03d")
+	)
+	(text "1. Power input, rails, sequencing, and decoupling\n2. FPGA banks, power balls, and unused-ball treatment\n3. sysCONFIG flash, mode straps, JTAG, and FT2232H\n4. 25 MHz system clock and DCU0 reference clock\n5. SFP+ connector, direct pairs, filtering, and management\n6. HDMI, microSD, keyboard, UI, and PMOD expansion\n7. Connector review, ERC, netlist-to-LPF audit\n8. Fabrication review and stackup freeze"
+		(exclude_from_sim no)
+		(at 150 103 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left bottom)
+		)
+		(uuid "4e1cbef9-2778-50d1-8fd3-b3c07232a89d")
+	)
+	(text "LOCAL PROJECT ASSETS"
+		(exclude_from_sim no)
+		(at 20 150 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "603a7f6a-bf93-55af-8d7b-3c51f134deac")
+	)
+	(text "AruviX_ECP5.kicad_sym: 12-unit FPGA symbol\nAruviX_ECP5.pretty/: verified 554-pad CABGA554 footprint\npinout/u1-ball-map.csv: treatment of every package ball\npinout/assignments.csv: active, fixed, and routed signal assignments\npower-plan.md: rev-A rail and unused-DCU strategy\nserdes-plan.md: SFP+ electrical and validation contract"
+		(exclude_from_sim no)
+		(at 20 184 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left bottom)
+		)
+		(uuid "6d2606db-a3b6-5871-9935-d9d812c11e8b")
+	)
+	(text "RELEASE GATES"
+		(exclude_from_sim no)
+		(at 150 150 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "d3b594c1-5fba-520d-acfe-9fa45090de55")
+	)
+	(text "- Written clarification of conflicting unused-DCU guidance\n- Minimal DCUA 1.25 Gb/s loopback placed and routed\n- FPGA assignment and connector-placement review\n- ERC and DRC clean after intentional exclusions\n- Fabricator-confirmed six-layer stack and differential geometry\n- Independent schematic and footprint review"
+		(exclude_from_sim no)
+		(at 150 184 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left bottom)
+		)
+		(uuid "e1fb513a-5953-55da-8b2e-661738e8f314")
+	)
+	(text "Open the local AruviX_ECP5 library in Symbol Editor for the complete 12-unit, 554-ball device view."
+		(exclude_from_sim no)
+		(at 20 220 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "95bda688-76e2-5191-a833-a6f3de3d94a2")
+	)
+	(text "DESIGN SHEETS"
+		(exclude_from_sim no)
+		(at 310 50 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "b8c60006-c1f4-5108-9504-bb3e1d8a8f99")
+	)
+	(sheet
+		(at 310 75)
+		(size 45 24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "8ed69546-05a8-516e-80c6-54d4336925b5")
+		(property "Sheetname" "POWER + U1 POWER BALLS"
+			(at 310 74.2884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 310 99.9846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "aruvix-ecp5"
+				(path "/bc8a17bd-301f-5fb2-8cc5-b795d462405b"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 365 75)
+		(size 45 24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "86a59fb9-eef6-5d02-8bc0-711b4c4f7ffb")
+		(property "Sheetname" "FPGA I/O BANKS"
+			(at 365 74.2884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "fpga_banks.kicad_sch"
+			(at 365 99.9846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "aruvix-ecp5"
+				(path "/bc8a17bd-301f-5fb2-8cc5-b795d462405b"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 310 120)
+		(size 45 24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "c0bda348-6dfd-54a9-8d32-c7f08a096078")
+		(property "Sheetname" "CONFIG + DEBUG"
+			(at 310 119.2884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "config_debug.kicad_sch"
+			(at 310 144.9846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "aruvix-ecp5"
+				(path "/bc8a17bd-301f-5fb2-8cc5-b795d462405b"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 365 120)
+		(size 45 24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "00085a8d-54e3-597c-85ea-9bd6c554895e")
+		(property "Sheetname" "CLOCKS"
+			(at 365 119.2884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "clocks.kicad_sch"
+			(at 365 144.9846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "aruvix-ecp5"
+				(path "/bc8a17bd-301f-5fb2-8cc5-b795d462405b"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 310 165)
+		(size 45 24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "99353133-d3af-590f-9b48-0f35765c89b3")
+		(property "Sheetname" "SERDES + SFP+"
+			(at 310 164.2884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "serdes_sfp.kicad_sch"
+			(at 310 189.9846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "aruvix-ecp5"
+				(path "/bc8a17bd-301f-5fb2-8cc5-b795d462405b"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 365 165)
+		(size 45 24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "8f6afc8a-d84b-5d67-ab80-28253688a784")
+		(property "Sheetname" "I/O CONNECTORS"
+			(at 365 164.2884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "io_connectors.kicad_sch"
+			(at 365 189.9846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "aruvix-ecp5"
+				(path "/bc8a17bd-301f-5fb2-8cc5-b795d462405b"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 310 210)
+		(size 100 24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.1524) (type solid))
+		(fill (color 0 0 0 0))
+		(uuid "6a77c364-d830-5f38-9a69-2aa0dde21f25")
+		(property "Sheetname" "SFP+ INTERFACE"
+			(at 310 209.2884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)) (justify left bottom))
+		)
+		(property "Sheetfile" "sfp.kicad_sch"
+			(at 310 234.9846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)) (justify left top))
+		)
+		(instances
+			(project "aruvix-ecp5"
+				(path "/bc8a17bd-301f-5fb2-8cc5-b795d462405b" (page "8"))
+			)
+		)
+	)
+	(sheet
+		(at 310 250)
+		(size 100 24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.1524) (type solid))
+		(fill (color 0 0 0 0))
+		(uuid "0bd70ff2-bd4c-50d4-9de7-86256bd79067")
+		(property "Sheetname" "FT2232H DEBUG BRIDGE"
+			(at 310 249.2884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)) (justify left bottom))
+		)
+		(property "Sheetfile" "debug_bridge.kicad_sch"
+			(at 310 274.9846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)) (justify left top))
+		)
+		(instances
+			(project "aruvix-ecp5"
+				(path "/bc8a17bd-301f-5fb2-8cc5-b795d462405b" (page "9"))
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

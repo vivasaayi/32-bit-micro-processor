@@ -1,5 +1,35 @@
 # Tasks for Rajan — AruviX custom board
 
+> **Target update, 2026-07-10:** the active custom board is back on
+> ECP5/ECP5-5G so rev-A can ship without a paid FPGA tool license. Start with
+> `boards/aruvix-ecp5/README.md`, `docs/fpga/04-revA-hardware-design.md`, and
+> `docs/hw/01-ulx3s-study-guide.md`. The CertusPro-NX/LFCPNX work is parked as
+> future commercial-board research.
+
+## Active ECP5 gates
+
+- [x] Prove the standalone AruviX computer through Yosys, nextpnr-ecp5, and
+      ecppack.
+- [x] Keep ULX3S as the functional/electrical reference for the first board.
+- [x] Exact OPN frozen: `LFE5UM5G-85F-8BG554I` (ECP5-5G, 85K,
+      speed grade 8, industrial temperature, CABGA554).
+- [x] Generate the CABGA554 symbol, footprint, 554-ball review map, provisional
+      board assignments, and LPF; pass nextpnr timing on the exact target.
+- [x] SERDES decision: route DCU0 channel 0 to one SFP+ cage, keep the normal
+      computer independent of it, leave DCU0 channel 1 unused, and disable DCU1.
+- [ ] Obtain Lattice clarification on the unused-DCU document conflict before
+      fabrication sign-off.
+- [ ] Purchase prototype FPGA inventory before PCB layout release.
+- [x] Confirm and capture FT2232H + EEPROM for JTAG/UART.
+- [ ] Confirm USB-C for power/data.
+- [ ] Decide whether to build the FT2232H practice board before rev-A.
+- [x] Capture and review the power, FPGA, configuration, FTDI, video,
+      storage/keyboard, and UI/expansion schematic sheets.
+- [ ] Freeze rev-A FPGA ball assignments and update `fpga/board_r1.lpf`.
+- [ ] Re-run `make board` with the final rev-A LPF before PCB layout.
+
+Active design directory: `boards/aruvix-ecp5/`.
+
 Your running action list: the things **you** do (hands-on, decisions, purchases)
 vs. what the agent/tools have already done. Check items off as you go. Updated
 2026-07-05.

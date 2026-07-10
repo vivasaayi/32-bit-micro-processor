@@ -6,9 +6,11 @@ self-designed FPGA board. Budget ~$3000 (expect to spend ~half).
 
 ## Locked decisions
 
-- **Chip:** Lattice ECP5 `LFE5U-45F`, CABGA381 — keeps the open-source,
-  macOS-native flow (yosys / nextpnr-ecp5 / ecppack / openFPGALoader) and reuses
-  the existing bitstream. Matches `fpga/Makefile` defaults.
+- **Chip:** Lattice ECP5-5G `LFE5UM5G-85F-8BG554I`, CABGA554. This keeps the
+  open-source, macOS-native flow (yosys / nextpnr-ecp5 / ecppack /
+  openFPGALoader), provides the largest ECP5 density, and exposes the 5 Gb/s
+  DCUs. The dedicated `make -C fpga board-reva` target selects this exact
+  device, package, and speed grade.
 - **Approach:** **fork the ULX3S** (open hardware, KiCad sources on
   radiona/ULX3S). Start from a known-good schematic; keep the power / config /
   FT2232H blocks close to the proven design for rev-A.
@@ -266,17 +268,20 @@ are the received byte and the read itself clears `valid`.
 
 ## rev-A hardware spec
 
-- **FPGA:** LFE5U-45F, CABGA381 (85F if you want video headroom).
+- **FPGA:** `LFE5UM5G-85F-8BG554I`, CABGA554.
 - **Clock:** 25 MHz oscillator → matches `CLK_HZ=25_000_000` (zero RTL change);
   on-chip PLL for video later.
-- **Power:** 1.1 V core / 2.5 V aux / 3.3 V I/O — copy the ULX3S regulators for rev-A.
+- **Power:** the active `LFE5UM5G-85F-8BG554I` target requires a 1.2 V core,
+  2.5 V auxiliary, and 3.3 V I/O. Do not copy the ULX3S 1.1 V core setting.
+  See `boards/aruvix-ecp5/power-plan.md` for the active rev-A baseline.
 - **Config:** SPI NOR flash (e.g. IS25LP128) for standalone boot.
 - **Programming/UART:** FT2232H (JTAG + USB-serial) so `openFPGALoader` and the
   UART "just work."
 - **On-board I/O:** 8 LEDs, reset button, DIP switches.
 - **Peripherals:** microSD (SPI), HDMI connector, 2× PMOD (expansion escape
-  hatch), USB-HID / PS/2 header.
-- **Board:** 4-layer minimum (6 safer with BGA).
+  hatch), USB-HID / PS/2 header, and one optional SFP+ cage on DCU0 channel 0.
+- **Board:** 6-layer impedance-controlled PCB. Finalize the stack and 100 Ohm
+  differential geometries with the fabricator before routing TMDS or SERDES.
 
 ## Budget (~$3000)
 
@@ -284,8 +289,8 @@ are the received byte and the read itself clears `valid`.
 |------|------|
 | Real ULX3S 85F (dev + reference) | $155 |
 | Bench tools (multimeter, logic analyzer, scope, hot-air, iron, magnifier) | $400–600 |
-| Rev-A: 4-layer + BGA assembly, ~5 boards + parts | $400–700 |
-| Rev-B spin (plan for one) | $400–700 |
+| Rev-A: 6-layer impedance-controlled BGA assembly, ~5 boards + parts | $700–1200 |
+| Rev-B spin (plan for one) | $700–1200 |
 | Spares, connectors, microSD, cables | $150 |
 | Contingency / rev-C | remainder |
 

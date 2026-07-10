@@ -1,4 +1,7 @@
-# AruviX board_top constraints.
+# AruviX ECP5/ULX3S reference constraints.
+#
+# This is the active rev-A constraint file for the ECP5 board. The current sites
+# are ULX3S assignments until the custom board schematic freezes its own balls.
 #
 # CURRENT SITES ARE THE ULX3S v3.x ASSIGNMENTS — rev-A is a fork, so these serve
 # two purposes: (1) they let nextpnr close timing today (and the bitstream run
