@@ -8,10 +8,10 @@
 .param COUT=10u
 .param ESR_OUT=20m
 .param EFUSE_RON=35m
-.param EFUSE_ILIM=3.2
+.param EFUSE_ILIM=3.42
 .param EFUSE_IREV=1u
 .param EFUSE_DELAY=500u
-.param EFUSE_RAMP=4m
+.param EFUSE_RAMP=1m
 .param ILOAD1=100m
 .param ILOAD2=3
 .param TLOAD=8m

@@ -5,6 +5,7 @@ The script keeps placement and board geometry reproducible while routing is
 reviewed in KiCad. Run it with KiCad's bundled Python 3.9 and pcbnew module.
 """
 
+import argparse
 from pathlib import Path
 
 import pcbnew
@@ -12,8 +13,30 @@ import pcbnew
 
 HERE = Path(__file__).resolve().parent
 KICAD = Path("/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints")
-OUT = HERE / "usb-c-5v-breakout.kicad_pcb"
+DEFAULT_OUT = HERE / "usb-c-5v-breakout.kicad_pcb"
 SHEET_UUID = "6a8a3111-7dd3-46ff-9738-6cf42e5df95b"
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument(
+    "--output",
+    type=Path,
+    default=DEFAULT_OUT,
+    help="PCB path to write (default: the production board in this directory)",
+)
+parser.add_argument(
+    "--force",
+    action="store_true",
+    help="allow replacing the production PCB while a KiCad project lock exists",
+)
+args = parser.parse_args()
+OUT = args.output.expanduser().resolve()
+
+project_lock = HERE / "~usb-c-5v-breakout.kicad_pro.lck"
+if OUT == DEFAULT_OUT.resolve() and project_lock.exists() and not args.force:
+    raise SystemExit(
+        f"Refusing to replace {OUT}: {project_lock.name} exists. "
+        "Close KiCad or confirm the lock is stale, then rerun with --force."
+    )
 
 
 def mm(value: float) -> int:
@@ -91,11 +114,15 @@ def load(lib: str, name: str, ref: str, value: str, x: float, y: float, angle: f
     footprint = pcbnew.FootprintLoad(str(lib_path), name)
     if footprint is None:
         raise RuntimeError(f"Unable to load {lib}:{name}")
+    # FootprintLoad() does not retain the library nickname.  Restore it so
+    # KiCad's schematic-parity DRC can compare the board to the schematic.
+    footprint.SetFPIDAsString(f"{lib}:{name}")
     footprint.SetReference(ref)
     footprint.SetValue(value)
     footprint.SetPosition(point(x, y))
     footprint.SetOrientationDegrees(angle)
-    footprint.Reference().SetVisible(False)
+    if ref != "U2":
+        footprint.Reference().SetVisible(False)
     if ref == "U2":
         for item in footprint.GraphicalItems():
             if item.GetLayer() == pcbnew.F_SilkS:
@@ -120,7 +147,7 @@ add("Package_DFN_QFN", "Texas_X2QFN-12_1.6x1.6mm_P0.4mm", "U1", "TUSB320LAI", 11
 add("AruviX_USB_C_5V", "Texas_RPW0010A_VQFN-HR-10_2x2mm_P0.45mm", "U2", "TPS259470A", 130, 123)
 
 add("Diode_SMD", "D_SOD-123F", "D1", "BAT54H,115", 119, 123)
-add("Diode_SMD", "D_SMA", "D5", "SMAJ5.0CA", 127, 131, 270)
+add("Diode_SMD", "D_SMA", "D5", "SMAJ5.0CA", 118.5, 130, 270)
 add("Capacitor_SMD", "C_0603_1608Metric", "C1", "1uF 10V X7R", 123, 130)
 add("Capacitor_SMD", "C_0603_1608Metric", "C2", "100nF 10V X7R", 105.5, 119.6, 180)
 add("Resistor_SMD", "R_0603_1608Metric", "R1", "900k 1%", 119, 120)
@@ -140,23 +167,23 @@ for ref, value, x, y in [
     ("R7", "100k 1%", 122, 117),
     ("R8", "374k 1%", 125, 120),
     ("R9", "100k 1%", 125, 117),
-    ("R10", "1.10k 1%", 135, 129),
+    ("R10", "976R 1% (3.4A nominal)", 135, 129),
     ("R11", "47k", 138, 117),
     ("R12", "3.3k", 141, 117),
-    ("R13", "0R SHIELD", 102.5, 125),
+    ("R13", "0R SHIELD LINK", 102.5, 125),
 ]:
     add("Resistor_SMD", "R_0603_1608Metric", ref, value, x, y, 90)
 footprints["R12"].SetOrientationDegrees(270)
 footprints["R10"].SetPosition(point(136, 128))
 footprints["R10"].SetOrientationDegrees(0)
 
-add("Capacitor_SMD", "C_0603_1608Metric", "C3", "2.2nF dVdt", 133, 120.8)
-add("Capacitor_SMD", "C_0603_1608Metric", "C4", "2.2nF ITIMER", 133, 126.5)
+add("Capacitor_SMD", "C_0603_1608Metric", "C3", "330pF 50V C0G dVdt", 133, 120.8)
+add("Capacitor_SMD", "C_0603_1608Metric", "C4", "2.2nF 50V C0G ITIMER", 133, 126.5)
 add("Capacitor_SMD", "C_0805_2012Metric", "C5", "10uF 10V X7R", 136, 124, 90)
 add("LED_SMD", "LED_0603_1608Metric", "D4", "FAULT RED", 141, 121, 90)
 
-add("TerminalBlock_Phoenix", "TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal", "J2", "POWER OUT", 149, 116, 90)
-add("Connector_PinHeader_2.54mm", "PinHeader_1x02_P2.54mm_Vertical", "J3", "BREADBOARD OUT", 149, 125, 90)
+add("TerminalBlock_Phoenix", "TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal", "J2", "POWER OUT", 149, 116, 90)
+add("Connector_PinHeader_2.54mm", "PinHeader_1x02_P2.54mm_Vertical", "J3", "BREADBOARD OUT (LIGHT LOAD)", 149, 125, 90)
 add("Connector_PinHeader_2.54mm", "PinHeader_1x04_P2.54mm_Vertical", "J4", "STATUS", 108, 90, 90)
 
 for ref, value, x, y in [
@@ -170,24 +197,80 @@ for ref, value, x, y in [
 
 for ref, x, y in [("H1", 102.5, 87.5), ("H2", 152.5, 87.5), ("H3", 152.5, 132.5)]:
     add("MountingHole", "MountingHole_2.5mm", ref, "M2.5", x, y)
+    footprints[ref].SetAttributes(
+        footprints[ref].GetAttributes()
+        | pcbnew.FP_BOARD_ONLY
+        | pcbnew.FP_EXCLUDE_FROM_BOM
+        | pcbnew.FP_EXCLUDE_FROM_POS_FILES
+    )
 
 
-net_names = [
-    "GND", "VBUS_RAW", "VDD_5V", "VOUT_5V", "CC1", "CC2", "OUT1", "OUT2",
-    "VBUS_DET", "EN_UVLO", "OVLO", "EFUSE_FLT_N", "LED_OUT1_A", "LED_OUT2_A",
-    "LED_FAULT_A", "SHIELD", "ILM", "ITIMER", "DVDT",
-]
+# Match the source schematic fields used by KiCad's parity checker.  The
+# production BOM still qualifies exact orderable MPNs separately.
+datasheets = {
+    "J1": "https://gct.co/files/drawings/usb4105.pdf",
+    "U1": "https://www.ti.com/lit/ds/symlink/tusb320lai.pdf",
+    "U2": "https://www.ti.com/lit/ds/symlink/tps25947.pdf",
+    "TP1": "~",
+    "TP2": "~",
+    "TP3": "~",
+    "TP4": "~",
+    "TP5": "~",
+}
+for ref, datasheet in datasheets.items():
+    if footprints[ref].HasField("Datasheet"):
+        footprints[ref].GetField("Datasheet").SetText(datasheet)
+if footprints["U2"].HasField("Description"):
+    footprints["U2"].GetField("Description").SetText(
+        "TI TPS25947 RPW0010A 10-pin VQFN-HR land pattern"
+    )
+
+
+# Logical route names map to the exact net names exported by the schematic.
+# Keeping the route keys short makes the layout code readable while preserving
+# a zero-warning schematic-to-PCB integration check.
+net_names = {
+    "GND": "/GND",
+    "VBUS_RAW": "/VBUS_RAW",
+    "VDD_5V": "/VDD_5V",
+    "VOUT_5V": "/VOUT_5V",
+    "CC1": "/CC1",
+    "CC2": "/CC2",
+    "OUT1": "/OUT1",
+    "OUT2": "/OUT2",
+    "VBUS_DET": "Net-(U1-VBUS_DET)",
+    "EN_UVLO": "/EN_UVLO",
+    "OVLO": "/OVLO",
+    "EFUSE_FLT_N": "/EFUSE_FLT_N",
+    "LED_OUT1_A": "Net-(D2-A)",
+    "LED_OUT2_A": "Net-(D3-A)",
+    "LED_FAULT_A": "Net-(D4-A)",
+    "SHIELD": "Net-(J1-SHIELD)",
+    "ILM": "Net-(U2-ILM)",
+    "ITIMER": "Net-(U2-ITIMER)",
+    "DVDT": "Net-(U2-dVdt)",
+    "J1_DPA6_NC": "unconnected-(J1-D+-PadA6)",
+    "J1_DPB6_NC": "unconnected-(J1-D+-PadB6)",
+    "J1_DMA7_NC": "unconnected-(J1-D--PadA7)",
+    "J1_DMB7_NC": "unconnected-(J1-D--PadB7)",
+    "J1_SBU1_NC": "unconnected-(J1-SBU1-PadA8)",
+    "J1_SBU2_NC": "unconnected-(J1-SBU2-PadB8)",
+    "U1_ADDR_NC": "unconnected-(U1-ADDR-Pad5)",
+    "U1_ID_NC": "unconnected-(U1-ID-Pad9)",
+    "U1_OUT3_NC": "unconnected-(U1-~{INT}{slash}OUT3-Pad6)",
+    "U2_AUXOFF_NC": "unconnected-(U2-AUXOFF-Pad3)",
+}
 nets = {}
-for name in net_names:
+for key, name in net_names.items():
     net = pcbnew.NETINFO_ITEM(board, name)
     board.Add(net)
-    nets[name] = net
+    nets[key] = net
 
 
 connections = {
-    "J1": {"A1": "GND", "A12": "GND", "B1": "GND", "B12": "GND", "A4": "VBUS_RAW", "A9": "VBUS_RAW", "B4": "VBUS_RAW", "B9": "VBUS_RAW", "A5": "CC1", "B5": "CC2", "SH": "SHIELD"},
-    "U1": {"1": "CC1", "2": "CC2", "3": "GND", "4": "VBUS_DET", "7": "OUT1", "8": "OUT2", "10": "GND", "11": "GND", "12": "VDD_5V"},
-    "U2": {"1": "EN_UVLO", "2": "OVLO", "4": "EFUSE_FLT_N", "5": "VBUS_RAW", "6": "VOUT_5V", "7": "DVDT", "8": "GND", "9": "ILM", "10": "ITIMER"},
+    "J1": {"A1": "GND", "A12": "GND", "B1": "GND", "B12": "GND", "A4": "VBUS_RAW", "A9": "VBUS_RAW", "B4": "VBUS_RAW", "B9": "VBUS_RAW", "A5": "CC1", "B5": "CC2", "A6": "J1_DPA6_NC", "B6": "J1_DPB6_NC", "A7": "J1_DMA7_NC", "B7": "J1_DMB7_NC", "A8": "J1_SBU1_NC", "B8": "J1_SBU2_NC", "SH": "SHIELD"},
+    "U1": {"1": "CC1", "2": "CC2", "3": "GND", "4": "VBUS_DET", "5": "U1_ADDR_NC", "6": "U1_OUT3_NC", "7": "OUT1", "8": "OUT2", "9": "U1_ID_NC", "10": "GND", "11": "GND", "12": "VDD_5V"},
+    "U2": {"1": "EN_UVLO", "2": "OVLO", "3": "U2_AUXOFF_NC", "4": "EFUSE_FLT_N", "5": "VBUS_RAW", "6": "VOUT_5V", "7": "DVDT", "8": "GND", "9": "ILM", "10": "ITIMER"},
     "C1": {"1": "VBUS_RAW", "2": "GND"}, "C2": {"1": "VDD_5V", "2": "GND"},
     "C3": {"1": "DVDT", "2": "GND"}, "C4": {"1": "ITIMER", "2": "GND"},
     "C5": {"1": "VOUT_5V", "2": "GND"},
@@ -299,10 +382,10 @@ track("VBUS_RAW", [(vbus_left[0], 124.5), (115.0, 124.5)], 1.00)
 track("VBUS_RAW", [(vbus_right[0], 124.5), (115.0, 124.5)], 1.00)
 track("VBUS_RAW", [(115.0, 124.5), (126.0, 124.5)], 1.00)
 track("VBUS_RAW", [(126.0, 124.5), (128.0, 124.5)], 0.50)
-track("VBUS_RAW", [(128.0, 124.5), (u2_in[0], 124.5), u2_in], 0.20)
+track("VBUS_RAW", [(128.0, 124.5), (u2_in[0], 124.5), u2_in], 0.25)
 
-track("VOUT_5V", [u2_out, (u2_out[0], 124.8)], 0.20)
-track("VOUT_5V", [(u2_out[0], 124.8), (131.2, 124.8)], 0.20)
+track("VOUT_5V", [u2_out, (u2_out[0], 124.8)], 0.25)
+track("VOUT_5V", [(u2_out[0], 124.8), (131.2, 124.8)], 0.25)
 track("VOUT_5V", [(131.2, 124.8), (132.8, 124.8)], 0.80)
 track("VOUT_5V", [(132.8, 124.8), (133.5, 125.0), c5_out], 0.80)
 track("VOUT_5V", [c5_out, (145.0, c5_out[1]), (145.0, j2_out[1]), j2_out], 1.50)
@@ -312,8 +395,8 @@ track("VOUT_5V", [(145.0, c5_out[1]), (145.0, j3_out[1]), j3_out], 1.00)
 for ref, number in [("C1", "1"), ("D1", "2"), ("R6", "1"), ("R8", "1")]:
     px, py = pad_xy(ref, number)
     connect_pad("VBUS_RAW", ref, number, [(px, 124.5)], 0.40)
-connect_pad("VBUS_RAW", "D5", "1", [(127.0, 124.5)], 0.80)
-track("VBUS_RAW", [(127.0, 124.5), (124.5, 124.5)], 0.80)
+d5_raw = pad_xy("D5", "1")
+connect_pad("VBUS_RAW", "D5", "1", [(d5_raw[0], 124.5)], 0.80)
 r1_raw = pad_xy("R1", "1")
 connect_pad("VBUS_RAW", "R1", "1", [(r1_raw[0], 121.0), (120.4, 121.0), pad_xy("D1", "2")], 0.20)
 tp1 = pad_xy("TP1", "1")
@@ -445,6 +528,13 @@ for ref, number, escape in [
 gvia = via("GND", 124.0, 130.0)
 connect_pad("GND", "C1", "2", [gvia], 0.18)
 
+# Give the connector-side TVS a short, low-inductance return to both ground
+# planes.  The two vias sit just outside the SMA pads to remain assembly-safe.
+d5_gnd = pad_xy("D5", "2")
+for x in (116.8, 120.2):
+    tvs_gvia = via("GND", x, d5_gnd[1], size=0.60, drill=0.30)
+    track("GND", [d5_gnd, tvs_gvia], 0.80)
+
 # Tie all connector shell tabs around the outside of the mechanical holes and
 # terminate the shell through R13.
 shield_left_top = (105.68, 128.22)
@@ -467,6 +557,21 @@ def silk(text_value, x, y, size=1.0, angle=0):
 
 
 silk("ARUVIX USB-C 5V BREAKOUT", 127.5, 102.0, 1.0)
+silk("5V ONLY - NO USB PD", 127.5, 104.0, 0.85)
+silk("OUTPUT LIMIT IS NOT AUTO-SELECTED", 127.5, 106.0, 0.80)
+silk("O1 O2: HH=OFF  HL=DEFAULT  LH=1.5A  LL=3A", 127.5, 97.5, 0.80)
+silk("STATUS  1:VDD  2:O1  3:O2  4:GND", 117.0, 95.5, 0.80)
+silk("O1", 107.0, 101.0, 0.80)
+silk("O2", 109.0, 101.0, 0.80)
+silk("FAULT", 144.0, 121.0, 0.80)
+silk("J2: 1=+5V  2=GND", 132.0, 109.5, 0.80)
+silk("J3 LIGHT LOAD", 143.0, 130.5, 0.80)
+silk("VBUS", 121.0, 93.0, 0.80)
+silk("VOUT", 128.0, 93.0, 0.80)
+silk("CC1", 135.0, 93.0, 0.80)
+silk("CC2", 142.0, 93.0, 0.80)
+silk("GND", 151.5, 96.0, 0.80)
+silk("USB-C INPUT", 126.0, 132.5, 0.80)
 
 
 # Zone filling is intentionally left to KiCad CLI/PCB Editor. The macOS SWIG

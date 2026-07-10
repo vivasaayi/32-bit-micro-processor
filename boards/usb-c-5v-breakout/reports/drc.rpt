@@ -1,8 +1,11 @@
 ** Drc report for usb-c-5v-breakout.kicad_pcb **
-** Created on 2026-07-10T09:59:33 **
+** Created on 2026-07-10T14:27:56 **
 ** Report includes: Errors, Warnings, Exclusions **
 
-** Found 0 DRC violations **
+** Found 1 DRC violations **
+[lib_footprint_mismatch]: Footprint 'Texas_RPW0010A_VQFN-HR-10_2x2mm_P0.45mm' does not match copy in library 'AruviX_USB_C_5V'
+    Local override; warning
+    @(130.0000 mm, 123.0000 mm): Footprint U2
 
 ** Found 0 unconnected pads **
 

@@ -27,7 +27,8 @@ cannot request 9 V, 12 V, 15 V, 20 V, or a PPS voltage.
 - `D1`: Schottky isolation between raw VBUS and the VBUS-powered TUSB320LAI.
 - `C1`: 1 uF VBUS input capacitor. Additional bulk capacitance will be chosen
   against USB Type-C inrush constraints, not added arbitrarily.
-- `J2`: pluggable terminal output exposing `+5V` and `GND` for the power path.
+- `J2`: Phoenix Contact 1715721-compatible 5.08 mm fixed screw terminal
+  exposing `+5V` and `GND` for the power path.
 - `J3`: optional 2.54 mm header exposing `+5V` and `GND` for breadboard use at
   light load only.
 - Optional test points on VBUS, CC1, CC2, and GND.
@@ -60,16 +61,17 @@ enforces the advertised limit. The downstream load must obey `OUT1/OUT2`:
 The connector and copper being rated for 3 A does not grant permission to draw
 3 A from every USB-C source.
 
-The TPS259470A current-limit resistor sets approximately 3.03 A nominal. Its
-specified current-limit tolerance means the guaranteed uninterrupted load is
-lower than the nominal setting; this module reports the Type-C advertisement,
-but the attached load remains responsible for staying within it.
+The TPS259470A current-limit resistor sets approximately 3.4 A nominal. The
+976-ohm, 1% value targets about 3.0 A at the low current-limit tolerance corner,
+so a compliant 3 A load does not nuisance-limit. This protection threshold is
+not a Type-C current entitlement: the attached load must still obey the lower
+of the source advertisement and 3 A.
 
 ## Output interface decision
 
 Both footprints will be provided in parallel:
 
-- 5.0 mm pluggable terminal block for load and thermal testing;
+- 5.08 mm fixed screw terminal block for load and thermal testing;
 - optional 2-pin 2.54 mm header for low-current breadboard experiments.
 
 Do not route 3 A through a solderless breadboard.
@@ -98,13 +100,23 @@ and the plated test-point footprints with SMT equivalents before ordering.
 - Minimum routed rule set used by this revision: 0.10 mm clearance, 0.10 mm
   minimum track, 0.45 mm via diameter, 0.20 mm via drill, and 0.15 mm hole
   clearance / hole-to-hole clearance.
-- KiCad DRC, including zone refill: 0 violations and 0 unconnected pads. The
-  saved report is `reports/drc.rpt`.
+- KiCad ERC: 0 errors and 0 warnings. Strict PCB DRC, including zone refill and
+  schematic parity: 0 electrical/geometric violations, 0 unconnected pads, and
+  0 parity issues. KiCad retains one non-electrical warning because U2 is a
+  local copy of the custom project footprint; the land pattern is independently
+  checked against TI's RPW0010A drawing. Reports are in `reports/`.
 - Fabrication outputs are under `fab/`:
   - `fab/gerbers/` for Gerbers and Gerber job file;
   - `fab/drill/` for Excellon drill, drill map, and drill report;
   - `fab/assembly/` for BOM copy and pick-and-place CSV;
-  - `fab/review/` for top, bottom, and internal-layer SVG review plots.
+  - `fab/review/` for top, bottom, and internal-layer SVG review plots;
+  - `fab/usb-c-5v-breakout.d356` for the IPC-D-356 electrical netlist;
+  - `fab/board-statistics.rpt` for stackup, area, drill, and feature statistics.
+- Plated and non-plated holes are exported as separate drill files.
+- `bom/qualified-bom.csv` records proposed orderable MPNs and SMT-only versus
+  mixed-technology assembly variants.
+- `reports/validation-report.html` is the detailed automated QA and
+  certification-readiness report.
 
 ## USB4105 footprint review
 
@@ -118,10 +130,11 @@ through-hole shell stakes and locating pegs. The same page lists the VBUS pin
 group at 5 A and the GND pin group at 6.25 A, so the connector rating is not
 the limiting item for the 3 A target.
 
-The exact GCT drawing PDF should still be used for final mechanical sign-off
-before production. During this review, the official drawing download was
-blocked by the vendor site, so the check was limited to the GCT product-page
-metadata and the GCT-specific KiCad footprint geometry.
+The official GCT B4 drawing was checked directly. The footprint matches the
+recommended component-side layout, including the 0.30 mm signal pads, 0.60 mm
+power/ground pads, 0.65 mm locating holes, shell-stake geometry, and the
+3.68 mm connector-origin-to-board-edge datum. The selected `-120` variant uses
+1.20 mm shell stakes.
 
 ## Power-path review notes
 
@@ -132,9 +145,11 @@ metadata and the GCT-specific KiCad footprint geometry.
   IN/OUT pads.
 - `J2` is the intended load-test output for high-current use. `J3` is only for
   low-current breadboard experiments.
-- `C3` sets the eFuse dV/dt ramp and `C5` is the initial output capacitance.
-  Final inrush behavior must be verified on hardware with the intended cable,
-  source, and load.
+- `C3` is 330 pF C0G and targets an approximately 1 ms eFuse ramp; `C5` is the
+  initial 10 uF output capacitance. The faster ramp reduces linear-region stress
+  when a load is present at attachment while keeping capacitive inrush modest.
+  Final behavior must be verified on hardware with the intended cable, source,
+  and load.
 - Thermal behavior is layout-reviewed only. Before production, run a 3 A
   continuous-load temperature-rise test and check the eFuse package, USB-C
   connector, terminal block, and VBUS/VOUT copper near the package neck-downs.
@@ -142,10 +157,10 @@ metadata and the GCT-specific KiCad footprint geometry.
 ## Simulation
 
 A standalone behavioral simulation harness is available in `sim/`. It includes
-SPICE testbenches for use with a standalone ngspice installation and a Python
-runner for this machine, where KiCad bundles the ngspice library but not the
-ngspice CLI executable. The simulations cover 5 V hot-plug, 0.1 A to 3 A load
-step, short-circuit, and reverse-backfeed scenarios.
+ngspice testbenches and a Python runner covering 5 V hot-plug, 0.1 A to 3 A
+load step, short-circuit, and reverse-backfeed scenarios. The model is an early
+board-level approximation and does not replace TPS259470A fault-timer, thermal,
+or hardware validation.
 
 ## Design review checklist
 
@@ -158,16 +173,16 @@ step, short-circuit, and reverse-backfeed scenarios.
 - [x] Run KiCad 10 ERC with zero violations.
 - [x] Create the TI RPW0010A eFuse footprint from manufacturer land-pattern
   drawing 4225183/A.
-- [x] Cross-check the selected GCT-specific USB4105 footprint against GCT's
-  product-page metadata and current ratings.
-- [ ] Perform final USB4105 mechanical sign-off against the exact GCT drawing
-  PDF before production.
+- [x] Cross-check the selected GCT-specific USB4105 footprint against the
+  official GCT B4 drawing, product specification, and current ratings.
 - [x] Complete PCB layout and run DRC.
 - [x] Review inrush/capacitance, thermal risks, and the 3 A copper path at
   layout level.
 - [ ] Bench-validate inrush waveform, current-limit behavior, and thermal rise
   at 3 A on prototype hardware.
 - [x] Generate and inspect fabrication outputs.
+- [x] Run strict schematic-to-PCB parity, BOM/PnP parity, analytical corner
+  checks, simulation assertions, and fabrication-manifest checks.
 
 ## Primary references
 

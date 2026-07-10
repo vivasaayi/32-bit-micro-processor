@@ -27,10 +27,10 @@ class Params:
     cout: float = 10e-6
     esr_out: float = 20e-3
     efuse_ron: float = 35e-3
-    efuse_ilim: float = 3.2
+    efuse_ilim: float = 3.42
     efuse_irev: float = 1e-6
     efuse_delay: float = 500e-6
-    efuse_ramp: float = 4e-3
+    efuse_ramp: float = 1e-3
     iload1: float = 0.0
     iload2: float = 3.0
     tload: float = 2e-3
@@ -85,8 +85,20 @@ def efuse_current(vbus: float, vout: float, t: float, p: Params) -> float:
     ramp = ramp_value(t, p)
     vdrop = vbus - vout
     if vdrop >= 0:
-        return ramp * p.efuse_ilim * safe_tanh(vdrop / (p.efuse_ron * p.efuse_ilim))
-    return ramp * p.efuse_irev * safe_tanh(vdrop / (p.efuse_ron * p.efuse_irev))
+        ohmic = vdrop / p.efuse_ron
+        smooth = 10e-3
+        limited = 0.5 * (
+            ohmic + p.efuse_ilim - math.sqrt((ohmic - p.efuse_ilim) ** 2 + smooth**2)
+        )
+        return ramp * max(0.0, limited)
+    reverse_ohmic = -vdrop / p.efuse_ron
+    smooth = p.efuse_irev / 10
+    limited = 0.5 * (
+        reverse_ohmic
+        + p.efuse_irev
+        - math.sqrt((reverse_ohmic - p.efuse_irev) ** 2 + smooth**2)
+    )
+    return -ramp * max(0.0, limited)
 
 
 def load_current(vout: float, t: float, p: Params) -> float:

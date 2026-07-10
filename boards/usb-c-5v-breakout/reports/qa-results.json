@@ -1,0 +1,250 @@
+{
+  "generated_at": "2026-07-10T14:39:56-04:00",
+  "disposition": "AUTOMATED PREFLIGHT PASS",
+  "certification": "NOT CERTIFIED \u2014 prototype release is conditional on bench and laboratory evidence",
+  "counts": {
+    "pass": 24,
+    "warn": 4,
+    "fail": 0
+  },
+  "calculations": {
+    "uvlo_v": [
+      3.6760846534653466,
+      3.78,
+      3.9055702020202023
+    ],
+    "ovlo_v": [
+      5.519807722772277,
+      5.688,
+      5.889424444444445
+    ],
+    "ilim_a": [
+      3.0129037493913327,
+      3.4211065573770494,
+      3.7568306010928962
+    ],
+    "itimer_s": [
+      0.0010750959999999998,
+      0.0018455555555555556,
+      0.0033514250000000008
+    ],
+    "efuse_loss_w": [
+      0.25379999999999997,
+      0.40499999999999997
+    ]
+  },
+  "simulations": {
+    "hotplug_vout": 4.445,
+    "hotplug_usb_peak": 5.34703,
+    "hotplug_efuse_peak": 3.42007,
+    "hotplug_power_peak": 1.1056,
+    "step_vout": 4.445,
+    "step_vout_min": 4.2262,
+    "short_vout": 0.0672271,
+    "short_current": 3.42,
+    "short_power": 16.2591,
+    "backfeed_vbus": 4.63119e-07,
+    "backfeed_current": -1e-06
+  },
+  "checks": [
+    {
+      "group": "CAD",
+      "name": "KiCad ERC",
+      "status": "PASS",
+      "evidence": "0 violation(s), KiCad 10.0.4"
+    },
+    {
+      "group": "CAD",
+      "name": "PCB electrical/geometric DRC",
+      "status": "PASS",
+      "evidence": "0 electrical, clearance, routing, courtyard, or silkscreen finding(s)"
+    },
+    {
+      "group": "CAD",
+      "name": "Schematic-to-PCB parity",
+      "status": "PASS",
+      "evidence": "0 parity issue(s); pre-review baseline was 154"
+    },
+    {
+      "group": "CAD",
+      "name": "Unconnected pads",
+      "status": "PASS",
+      "evidence": "0 unconnected item(s)"
+    },
+    {
+      "group": "CAD",
+      "name": "Custom U2 library synchronization",
+      "status": "WARN",
+      "evidence": "1 local-copy warning retained; land pattern and pin map are independently reviewed"
+    },
+    {
+      "group": "Design contract",
+      "name": "Exact GCT receptacle footprint",
+      "status": "PASS",
+      "evidence": "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
+    },
+    {
+      "group": "Design contract",
+      "name": "Exact 5.08 mm Phoenix footprint",
+      "status": "PASS",
+      "evidence": "TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+    },
+    {
+      "group": "Design contract",
+      "name": "3 A low-corner current-limit resistor",
+      "status": "PASS",
+      "evidence": "976R 1% (3.4A nominal)"
+    },
+    {
+      "group": "Design contract",
+      "name": "Low-stress slew capacitor",
+      "status": "PASS",
+      "evidence": "330pF 50V C0G dVdt"
+    },
+    {
+      "group": "Design contract",
+      "name": "Stable fault timer dielectric",
+      "status": "PASS",
+      "evidence": "2.2nF 50V C0G ITIMER"
+    },
+    {
+      "group": "Electrical corners",
+      "name": "UVLO threshold",
+      "status": "PASS",
+      "evidence": "nominal 3.78 V; corner 3.676 V to 3.906 V"
+    },
+    {
+      "group": "Electrical corners",
+      "name": "OVLO threshold",
+      "status": "PASS",
+      "evidence": "nominal 5.688 V; corner 5.52 V to 5.889 V; above 5.25 V normal maximum and below TVS breakdown"
+    },
+    {
+      "group": "Electrical corners",
+      "name": "eFuse current-limit tolerance",
+      "status": "PASS",
+      "evidence": "estimated 3.013 A min, 3.421 A typ, 3.757 A max"
+    },
+    {
+      "group": "Electrical corners",
+      "name": "Overcurrent timer",
+      "status": "PASS",
+      "evidence": "estimated 1.846 ms typ; 1.075 ms to 3.351 ms component/data-sheet corner"
+    },
+    {
+      "group": "Electrical corners",
+      "name": "eFuse 3 A conduction loss",
+      "status": "PASS",
+      "evidence": "0.2538 W typ, 0.405 W max; conservative no-via junction rise about 30.17 \u00b0C before board/cable losses"
+    },
+    {
+      "group": "Simulation",
+      "name": "3 A hot-plug steady state",
+      "status": "PASS",
+      "evidence": "VOUT 4.445 V; startup eFuse peak 1.106 W; raw 1 uF plug-in pulse 5.347 A"
+    },
+    {
+      "group": "Simulation",
+      "name": "0.1 A to 3 A load step",
+      "status": "PASS",
+      "evidence": "settled 4.445 V; transient minimum 4.226 V"
+    },
+    {
+      "group": "Simulation",
+      "name": "Output short current limiting",
+      "status": "PASS",
+      "evidence": "VOUT 0.06723 V; model current 3.42 A; instantaneous package stress 16.26 W"
+    },
+    {
+      "group": "Simulation",
+      "name": "Reverse backfeed blocking",
+      "status": "PASS",
+      "evidence": "raw VBUS 0.4631 uV; reverse current -1 uA"
+    },
+    {
+      "group": "Simulation",
+      "name": "Model coverage limitation",
+      "status": "WARN",
+      "evidence": "Behavioral model omits TPS259470A foldback, ITIMER shutdown/retry, thermal shutdown, and TUSB320 state-machine behavior; bench validation remains mandatory"
+    },
+    {
+      "group": "Manufacturing",
+      "name": "BOM/PnP reference parity",
+      "status": "PASS",
+      "evidence": "BOM 29 refs; PnP 29 refs; delta []"
+    },
+    {
+      "group": "Manufacturing",
+      "name": "Test points excluded from assembly",
+      "status": "PASS",
+      "evidence": "TP1-TP5 and mounting holes are not purchasable/PnP line items"
+    },
+    {
+      "group": "Manufacturing",
+      "name": "Gerber layer set",
+      "status": "PASS",
+      "evidence": "12/12 required files present"
+    },
+    {
+      "group": "Manufacturing",
+      "name": "No duplicate stale Gerbers",
+      "status": "PASS",
+      "evidence": "stale files: []"
+    },
+    {
+      "group": "Manufacturing",
+      "name": "Separated PTH/NPTH drills",
+      "status": "PASS",
+      "evidence": "50 plated holes and 5 non-plated holes are carried in separate Excellon files"
+    },
+    {
+      "group": "Manufacturing",
+      "name": "Orderable BOM",
+      "status": "WARN",
+      "evidence": "critical IC/connector MPNs verified; 17 passive/header line(s) remain supplier-AVL provisional"
+    },
+    {
+      "group": "Manufacturing",
+      "name": "Assembly process",
+      "status": "WARN",
+      "evidence": "Core_SMT is reflow-ready with J2/J3/J4 DNP; Full_Mixed_Tech requires wave/selective/manual THT soldering"
+    },
+    {
+      "group": "Traceability",
+      "name": "Release artifact hashes",
+      "status": "PASS",
+      "evidence": "SHA-256 manifest covers 24 design/fabrication files"
+    }
+  ],
+  "manifest": {
+    "usb-c-5v-breakout.kicad_sch": "ca88362c5e87977641acfa2de7d0552bdeee3dab75a3ad754033db72a767f14c",
+    "usb-c-5v-breakout.kicad_pcb": "1468caec3b92cd599121ed94b348b6e691976e7162608ebf1340358f011f02cb",
+    "bom/qualified-bom.csv": "ca06833fe0742521475003b1af65c9c778f7ecb5892c98f4e91352cb6fc9da8c",
+    "fab/assembly/usb-c-5v-breakout-bom.csv": "c18cec3389e3e2ce9003a06b6afcdff7e7b9f3332bcbbce89cb25b5d0f1db7a3",
+    "fab/assembly/usb-c-5v-breakout-pos.csv": "ee4d7eb5b4d9ecf9a9cb0e7d460df2855b1d7ea50e91df1a40823af6a3006810",
+    "fab/board-statistics.rpt": "52558c54236f63d83e6a69b6021f6c4322b4bf304a19de22907244c68d7f3300",
+    "fab/usb-c-5v-breakout.d356": "8eff323f8dc82ba2db3c31c73439add5a583bc0d844289fd4e0b0a3f2f6e963f",
+    "fab/gerbers/usb-c-5v-breakout-B_Cu.gbr": "e0a4c7885ab003ad668c942b19fd7fa145a785217df73d5efa1718733a358dc7",
+    "fab/gerbers/usb-c-5v-breakout-B_Mask.gbr": "91346960ca576929a6a8496085fbf7ebd5bc1690ede08a9e625d67df07db28b8",
+    "fab/gerbers/usb-c-5v-breakout-B_Paste.gbr": "747bdcc010a5f3e35dc3860b79bd2395bd4409046028b86e09f043e50a0440b6",
+    "fab/gerbers/usb-c-5v-breakout-B_Silkscreen.gbr": "c4bf6cbf096c11c016e006141d10a439d8f0f284436dc0cf4e58307332bea4bf",
+    "fab/gerbers/usb-c-5v-breakout-Edge_Cuts.gbr": "fbae3b19da316903fc64896d74d24cb22563f618b0bf7c3f1a55836f2ff073d4",
+    "fab/gerbers/usb-c-5v-breakout-F_Cu.gbr": "9a81b480df95ec2d154e744fbfa29307c0893782e4b4ab2128468fb9f8a73b84",
+    "fab/gerbers/usb-c-5v-breakout-F_Mask.gbr": "255961f9afce95d870f284045026112e031a52a14f8b0490717cefb32492076f",
+    "fab/gerbers/usb-c-5v-breakout-F_Paste.gbr": "52e8300da1fac30c7d20abb82b4eeb4973c179e33785b535a1af1122c2c6f2bf",
+    "fab/gerbers/usb-c-5v-breakout-F_Silkscreen.gbr": "7e6859b0d64881798dbed39f73bc736c5f5f2b341ac6707714f02b785b5eaf32",
+    "fab/gerbers/usb-c-5v-breakout-In1_Cu.gbr": "244eb7f2f1ceabad5036a1e05bacd95e913282d7c170e52de21c34ffb556a7fd",
+    "fab/gerbers/usb-c-5v-breakout-In2_Cu.gbr": "6ef1102669bbf824f147ca6ab400195829b9bdb5e8c46ec3d59aa55a8bd22dd3",
+    "fab/gerbers/usb-c-5v-breakout-job.gbrjob": "41f176f583d4627a94ba8e4a2ca21a1aac08962bcec54b2237aa3e2f9d777f57",
+    "fab/drill/usb-c-5v-breakout-NPTH-drl_map.svg": "bb184a73d1da13c8e5fe7d47a6c0fab0796ae724d923533c5b14fe86e8250dd6",
+    "fab/drill/usb-c-5v-breakout-NPTH.drl": "6d246b037574dc0fe74b8656e2ed6d1149aacb5462923e8cccbeee0ff22482cb",
+    "fab/drill/usb-c-5v-breakout-PTH-drl_map.svg": "09c563f9e9c9f8e71f3d60a739d5b8bb04d6ea2c6c9a6f41c7949682dd531459",
+    "fab/drill/usb-c-5v-breakout-PTH.drl": "45a53ebf42aa5ee1922dab96ed4df2e26d0706a2f427485201dab10a0082c080",
+    "fab/drill/usb-c-5v-breakout-drill.rpt": "bf456799d0e39402d875550128a1e47cd6afb5952e4d8427b64a615ad135007a"
+  },
+  "tool_output": {
+    "erc": "Found 0 violations\nSaved ERC Report to /Users/rajanpanneerselvam/work/AruviXPlatform/boards/usb-c-5v-breakout/reports/erc.json\nFound 0 violations\nSaved ERC Report to /Users/rajanpanneerselvam/work/AruviXPlatform/boards/usb-c-5v-breakout/reports/erc.rpt\n",
+    "drc": "",
+    "ngspice": "Running hotplug_3a_load.cir\nRunning load_step_0p1_to_3a.cir\nRunning short_circuit.cir\nRunning reverse_backfeed.cir\nResults written to /Users/rajanpanneerselvam/work/AruviXPlatform/boards/usb-c-5v-breakout/sim/results\n"
+  }
+}

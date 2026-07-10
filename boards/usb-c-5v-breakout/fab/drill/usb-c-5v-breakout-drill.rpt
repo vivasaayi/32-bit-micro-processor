@@ -1,5 +1,5 @@
 Drill report for usb-c-5v-breakout.kicad_pcb
-Created on 2026-07-10T10:00:04
+Created on 2026-07-10T14:20:24
 
 Copper Layer Stackup:
     =============================================================
@@ -9,23 +9,23 @@ Copper Layer Stackup:
     L4 :  B.Cu                      back
 
 
-Drill file 'usb-c-5v-breakout.drl' contains
+Drill file 'usb-c-5v-breakout-PTH.drl' contains
     plated through holes:
     =============================================================
     T1  0.200mm  0.0079"  (29 holes))
-    T2  0.300mm  0.0118"  (2 holes))
+    T2  0.300mm  0.0118"  (4 holes))
     T3  0.600mm  0.0236"  (4 holes)  (with 4 slots)
     T4  1.000mm  0.0394"  (6 holes))
     T5  1.300mm  0.0512"  (2 holes))
     T6  2.000mm  0.0787"  (5 holes))
 
-    Total plated holes count 48
+    Total plated holes count 50
 
 
-Not plated through holes are merged with plated holes
+Drill file 'usb-c-5v-breakout-NPTH.drl' contains
     unplated through holes:
     =============================================================
-    T7  0.650mm  0.0256"  (2 holes))
-    T8  2.500mm  0.0984"  (3 holes))
+    T1  0.650mm  0.0256"  (2 holes))
+    T2  2.500mm  0.0984"  (3 holes))
 
     Total unplated holes count 5
