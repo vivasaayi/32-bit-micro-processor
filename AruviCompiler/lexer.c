@@ -12,6 +12,7 @@
 
 static const char* keywords[] = {
     "int", "char", "float", "double", "void", "bool",
+    "unsigned", "signed", "sizeof",
     "if", "else", "while", "for", "return",
     "break", "continue", "struct", "enum", "typedef",
     "switch", "case", "default", "true", "false"
@@ -19,6 +20,7 @@ static const char* keywords[] = {
 
 static const TokenType keyword_tokens[] = {
     TOK_INT, TOK_CHAR, TOK_FLOAT, TOK_DOUBLE, TOK_VOID, TOK_BOOL,
+    TOK_UNSIGNED, TOK_SIGNED, TOK_SIZEOF,
     TOK_IF, TOK_ELSE, TOK_WHILE, TOK_FOR, TOK_RETURN,
     TOK_BREAK, TOK_CONTINUE, TOK_STRUCT, TOK_ENUM, TOK_TYPEDEF,
     TOK_SWITCH, TOK_CASE, TOK_DEFAULT, TOK_BOOL_LITERAL, TOK_BOOL_LITERAL
@@ -108,7 +110,19 @@ static Token read_number(Lexer* lexer) {
     char buffer[256];
     int i = 0;
     int has_dot = 0;
-    
+
+    // Hexadecimal literal: 0x... / 0X...
+    if (peek(lexer, 0) == '0' && (peek(lexer, 1) == 'x' || peek(lexer, 1) == 'X')) {
+        buffer[i++] = advance(lexer); // '0'
+        buffer[i++] = advance(lexer); // 'x'
+        while (isxdigit(peek(lexer, 0))) {
+            buffer[i++] = advance(lexer);
+            if (i >= (int)sizeof(buffer) - 1) break;
+        }
+        buffer[i] = '\0';
+        return make_token(TOK_INT_LITERAL, buffer, start_line, start_column);
+    }
+
     while (isdigit(peek(lexer, 0)) || peek(lexer, 0) == '.') {
         char ch = peek(lexer, 0);
         if (ch == '.') {
@@ -472,6 +486,9 @@ const char* token_type_name(TokenType type) {
         case TOK_RETURN: return "RETURN";
         case TOK_BREAK: return "BREAK";
         case TOK_CONTINUE: return "CONTINUE";
+        case TOK_UNSIGNED: return "UNSIGNED";
+        case TOK_SIGNED: return "SIGNED";
+        case TOK_SIZEOF: return "SIZEOF";
         case TOK_STRUCT: return "STRUCT";
         case TOK_ENUM: return "ENUM";
         case TOK_TYPEDEF: return "TYPEDEF";

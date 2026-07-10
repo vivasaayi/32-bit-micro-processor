@@ -7,6 +7,86 @@
 #include <stdlib.h>
 #include <string.h>
 
+// --- Struct layout registry -------------------------------------------------
+#define MAX_STRUCTS 64
+static StructLayout *g_structs[MAX_STRUCTS];
+static int g_struct_count;
+
+StructLayout *struct_lookup(const char *name) {
+  if (!name)
+    return NULL;
+  for (int i = 0; i < g_struct_count; i++) {
+    if (g_structs[i]->name && strcmp(g_structs[i]->name, name) == 0)
+      return g_structs[i];
+  }
+  return NULL;
+}
+
+StructLayout *struct_register(const char *name) {
+  StructLayout *existing = struct_lookup(name);
+  if (existing)
+    return existing;
+  if (g_struct_count >= MAX_STRUCTS)
+    return NULL;
+  StructLayout *s = calloc(1, sizeof(StructLayout));
+  s->name = strdup(name ? name : "");
+  g_structs[g_struct_count++] = s;
+  return s;
+}
+
+StructField *struct_find_field(StructLayout *layout, const char *field) {
+  if (!layout || !field)
+    return NULL;
+  for (int i = 0; i < layout->field_count; i++) {
+    if (strcmp(layout->fields[i].name, field) == 0)
+      return &layout->fields[i];
+  }
+  return NULL;
+}
+
+void struct_add_field(StructLayout *layout, const char *name, Type *type) {
+  if (!layout || layout->field_count >= MAX_STRUCT_FIELDS)
+    return;
+  int fsize = type_size(type);
+  if (fsize < 4)
+    fsize = 4;
+  fsize = (fsize + 3) & ~3; // 4-byte align every field
+  StructField *f = &layout->fields[layout->field_count++];
+  f->name = strdup(name);
+  f->type = type;
+  f->offset = layout->size;
+  layout->size += fsize;
+}
+
+void struct_table_reset(void) {
+  for (int i = 0; i < g_struct_count; i++) {
+    free(g_structs[i]->name);
+    for (int j = 0; j < g_structs[i]->field_count; j++)
+      free(g_structs[i]->fields[j].name);
+    free(g_structs[i]);
+  }
+  g_struct_count = 0;
+}
+
+int type_size(Type *type) {
+  if (!type)
+    return 4;
+  switch (type->base_type) {
+  case TYPE_POINTER:
+    return 4;
+  case TYPE_ARRAY:
+    return type->array_size * type_size(type->element_type);
+  case TYPE_STRUCT: {
+    StructLayout *s = struct_lookup(type->name);
+    return s ? s->size : 4;
+  }
+  case TYPE_CHAR:
+    return 1; // char arrays/strings are byte-packed; sizeof(char)==1
+  default:
+    return 4; // int / bool / pointer-width scalars stored as a word
+  }
+}
+
 AstNode *create_ast_node(AstNodeType type) {
   AstNode *node = calloc(1, sizeof(AstNode));
   node->type = type;

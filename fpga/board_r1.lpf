@@ -1,0 +1,79 @@
+# AruviX board_top constraints.
+#
+# CURRENT SITES ARE THE ULX3S v3.x ASSIGNMENTS — rev-A is a fork, so these serve
+# two purposes: (1) they let nextpnr close timing today (and the bitstream run
+# on a ULX3S for reference), and (2) they are the starting point for the rev-A
+# pin plan. When rev-A layout locks its own balls, update sites here ONLY — the
+# port list in board_top.v is the fixed contract. VERIFY every site against the
+# schematic in the Phase-3 ball-by-ball review.
+
+# ---- clock ----
+LOCATE COMP "clk_25mhz" SITE "G2";
+IOBUF  PORT "clk_25mhz" IO_TYPE=LVCMOS33;
+FREQUENCY PORT "clk_25mhz" 25 MHZ;
+
+# The SoC's divided core clock (clk_pix/8 = ~3.125 MHz).
+FREQUENCY NET "soc.core_clk" 3.2 MHZ;
+
+# ---- reset button (PWRn: idles high, pressed = low) ----
+LOCATE COMP "rst_n_btn" SITE "D6";
+IOBUF  PORT "rst_n_btn" IO_TYPE=LVCMOS33 PULLMODE=UP;
+
+# ---- LEDs ----
+LOCATE COMP "led[0]" SITE "B2";
+LOCATE COMP "led[1]" SITE "C2";
+LOCATE COMP "led[2]" SITE "C1";
+LOCATE COMP "led[3]" SITE "D1";
+LOCATE COMP "led[4]" SITE "E1";
+LOCATE COMP "led[5]" SITE "E2";
+LOCATE COMP "led[6]" SITE "D2";
+LOCATE COMP "led[7]" SITE "E3";
+IOBUF PORT "led[0]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[1]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[2]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[3]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[4]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[5]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[6]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[7]" IO_TYPE=LVCMOS33 DRIVE=4;
+
+# ---- FTDI UART (channel B): AruviOS serial console ----
+LOCATE COMP "ftdi_rxd" SITE "M1";
+IOBUF  PORT "ftdi_rxd" IO_TYPE=LVCMOS33;
+LOCATE COMP "ftdi_txd" SITE "L4";
+IOBUF  PORT "ftdi_txd" IO_TYPE=LVCMOS33 PULLMODE=UP;
+
+# ---- microSD (SPI mode) ----
+LOCATE COMP "sd_clk" SITE "H2";
+LOCATE COMP "sd_cmd" SITE "J1";
+LOCATE COMP "sd_d0"  SITE "J3";
+LOCATE COMP "sd_d3"  SITE "K1";
+IOBUF PORT "sd_clk" IO_TYPE=LVCMOS33;
+IOBUF PORT "sd_cmd" IO_TYPE=LVCMOS33;
+IOBUF PORT "sd_d0"  IO_TYPE=LVCMOS33 PULLMODE=UP;
+IOBUF PORT "sd_d3"  IO_TYPE=LVCMOS33;
+
+# ---- PS/2 keyboard (rev-A: USB-A socket wired PS/2-style, 3.3 V pullups) ----
+LOCATE COMP "ps2_clk" SITE "B12";
+LOCATE COMP "ps2_dat" SITE "C12";
+IOBUF PORT "ps2_clk" IO_TYPE=LVCMOS33 PULLMODE=UP;
+IOBUF PORT "ps2_dat" IO_TYPE=LVCMOS33 PULLMODE=UP;
+
+# ---- DVI/HDMI TMDS pairs {3=clock, 2=red, 1=green, 0=blue} ----
+# dp/dn driven as explicit complementary singles (hdmi_out inverts dn).
+LOCATE COMP "gpdi_dp[0]" SITE "A16";
+LOCATE COMP "gpdi_dn[0]" SITE "B16";
+LOCATE COMP "gpdi_dp[1]" SITE "A14";
+LOCATE COMP "gpdi_dn[1]" SITE "C14";
+LOCATE COMP "gpdi_dp[2]" SITE "A12";
+LOCATE COMP "gpdi_dn[2]" SITE "A13";
+LOCATE COMP "gpdi_dp[3]" SITE "A17";
+LOCATE COMP "gpdi_dn[3]" SITE "B18";
+IOBUF PORT "gpdi_dp[0]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "gpdi_dn[0]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "gpdi_dp[1]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "gpdi_dn[1]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "gpdi_dp[2]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "gpdi_dn[2]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "gpdi_dp[3]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "gpdi_dn[3]" IO_TYPE=LVCMOS33 DRIVE=4;

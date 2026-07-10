@@ -29,6 +29,12 @@ typedef struct CodegenContext {
   int stack_offset;             // Current stack offset for local variables
 } CodegenContext;
 
+// When non-zero, emit programs hosted by AruviOS: I/O goes through `ecall`
+// syscalls and the OS provides the stack, instead of bare-metal MMIO + a fixed
+// stack pointer. Set by main.c from the `-os` flag.
+extern int g_os_target;
+extern unsigned int g_heap_base;   // malloc base override (0 = target default)
+
 // Main code generation function
 int generate_code(AstNode *ast, SymbolTable *symbols, FILE *output);
 

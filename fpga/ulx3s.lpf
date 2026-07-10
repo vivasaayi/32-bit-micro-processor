@@ -1,0 +1,70 @@
+# ULX3S (Lattice ECP5) constraints for the AruviX SoC.
+#
+# Pin sites below are the standard ULX3S assignments (25 MHz oscillator, the 8
+# on-board LEDs, and the FTDI UART). They are stable across ULX3S revisions, but
+# ALWAYS double-check against your board's schematic / the official
+# ulx3s_vXX.lpf for your exact revision before trusting a bitstream.
+
+# 25 MHz system clock
+LOCATE COMP "clk" SITE "G2";
+IOBUF  PORT "clk" IO_TYPE=LVCMOS33;
+FREQUENCY PORT "clk" 25 MHZ;
+
+# Divided core clock (clk/8 = ~3.125 MHz). The core's single-cycle RV32M divide
+# limits it to ~5 MHz; constrain the derived clock so nextpnr times it correctly.
+FREQUENCY NET "core_clk" 3.2 MHZ;
+
+# 8 user LEDs
+LOCATE COMP "led[0]" SITE "B2";
+LOCATE COMP "led[1]" SITE "C2";
+LOCATE COMP "led[2]" SITE "C1";
+LOCATE COMP "led[3]" SITE "D1";
+LOCATE COMP "led[4]" SITE "E1";
+LOCATE COMP "led[5]" SITE "E2";
+LOCATE COMP "led[6]" SITE "D2";
+LOCATE COMP "led[7]" SITE "E3";
+IOBUF PORT "led[0]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[1]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[2]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[3]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[4]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[5]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[6]" IO_TYPE=LVCMOS33 DRIVE=4;
+IOBUF PORT "led[7]" IO_TYPE=LVCMOS33 DRIVE=4;
+
+# FTDI UART: the FPGA transmits on the FTDI's RXD line (appears as a USB serial
+# port on the host). uart_tx_pin -> ftdi_rxd.
+LOCATE COMP "uart_tx_pin" SITE "M1";
+IOBUF  PORT "uart_tx_pin" IO_TYPE=LVCMOS33;
+
+# The FPGA receives on the FTDI's TXD line (host -> FPGA). uart_rx_pin <- ftdi_txd.
+# Idles high; PULLMODE=UP keeps it defined if the FTDI is disconnected.
+LOCATE COMP "uart_rx_pin" SITE "L4";
+IOBUF  PORT "uart_rx_pin" IO_TYPE=LVCMOS33 PULLMODE=UP;
+
+# Reset button: the power button (PWRn) idles high, pressed = low (active-low).
+LOCATE COMP "rst_n_btn" SITE "D6";
+IOBUF  PORT "rst_n_btn" IO_TYPE=LVCMOS33 PULLMODE=UP;
+
+# SPI master -> the on-board microSD socket (SD in SPI mode) or an SPI NOR flash.
+# Mapping the SD 4-bit bus to SPI: CLK=sd_clk, MOSI=sd_cmd, MISO=sd_dat0,
+# CS=sd_dat3. VERIFY these sites against your ULX3S revision's schematic before
+# trusting a bitstream — the SD pin sites vary more than the LEDs/UART above.
+LOCATE COMP "spi_sclk" SITE "H2";
+LOCATE COMP "spi_mosi" SITE "J1";
+LOCATE COMP "spi_miso" SITE "J3";
+LOCATE COMP "spi_cs_n" SITE "K1";
+IOBUF  PORT "spi_sclk" IO_TYPE=LVCMOS33;
+IOBUF  PORT "spi_mosi" IO_TYPE=LVCMOS33;
+IOBUF  PORT "spi_miso" IO_TYPE=LVCMOS33 PULLMODE=UP;
+IOBUF  PORT "spi_cs_n" IO_TYPE=LVCMOS33;
+
+# PS/2 keyboard (clock + data). The ULX3S has no dedicated PS/2 socket; the usual
+# route is a PS/2 keyboard via the USB-A (`usb_fpga`) pins with a passive adapter,
+# or a PMOD. VERIFY the sites against your board's schematic — placeholders here.
+LOCATE COMP "ps2_clk_pin" SITE "B12";
+LOCATE COMP "ps2_dat_pin" SITE "C12";
+IOBUF  PORT "ps2_clk_pin" IO_TYPE=LVCMOS33 PULLMODE=UP;
+IOBUF  PORT "ps2_dat_pin" IO_TYPE=LVCMOS33 PULLMODE=UP;
+
+# `halted` is a debug/sim output; not routed to a pin on hardware.

@@ -33,7 +33,8 @@ module cpu_core (
     
     // Memory interface - 32-bit address and data
     output wire [31:0] addr_bus,
-    inout wire [31:0] data_bus,
+    input  wire [31:0] data_in,   // read data from memory/peripherals
+    output wire [31:0] data_out,  // write data to memory/peripherals (stores)
     output wire mem_read,
     output wire mem_write,
     input wire mem_ready,
@@ -124,6 +125,9 @@ module cpu_core (
     wire [4:0] rd, rs1, rs2; 
     wire [2:0] funct3;
     wire [6:0] funct7;
+    wire [6:0] funct7_raw; // MUST be declared: otherwise an implicit 1-bit net
+                           // truncates instruction[31:25] to bit 25, breaking
+                           // SUB/SRA (funct7=0x20) which then decode as ADD/SRL.
     wire [11:0] imm12_i, imm12_s, imm12_b;
     wire [31:0] imm31_20_u;
     wire [19:0] imm20_j;
@@ -187,6 +191,30 @@ module cpu_core (
         .write_en(reg_write_en)
     );
     
+    // ---- Interrupt / trap entry (machine mode) ----------------------------
+    // A pending interrupt line is taken at an instruction boundary (FETCH) when
+    // the global machine-interrupt-enable (mstatus.MIE, bit 3) is set. Trap
+    // entry saves the interrupted PC in mepc, records the cause, disables
+    // interrupts (MPIE<=MIE, MIE<=0) and vectors to mtvec. MRET reverses this.
+    localparam integer MIE_BIT  = 3;
+    localparam integer MPIE_BIT = 7;
+    wire any_irq   = |interrupt_req;
+    wire take_trap = mstatus[MIE_BIT] & any_irq;
+    reg  [3:0] icause;
+    always @(*) begin
+        // RISC-V mcause codes: machine timer = 7, machine external = 11.
+        if      (interrupt_req[0]) icause = 4'd7;
+        else if (interrupt_req[1]) icause = 4'd11;
+        else                       icause = 4'd7;
+    end
+    reg trap_taken_reg;
+    wire is_mret  = (opcode == OP_SYSTEM) && (instruction_reg[31:20] == 12'h302);
+    // ECALL (funct3=0, imm12=0x000): a synchronous exception. Vectors to mtvec
+    // like an interrupt but with mcause = 11 and the interrupt bit CLEAR, so the
+    // OS trap handler distinguishes an environment call from an async interrupt.
+    wire is_ecall = (opcode == OP_SYSTEM) && (funct3 == 3'h0)
+                    && (instruction_reg[31:20] == 12'h000);
+
     // Next state logic (combinational)
     always @(*) begin
         case (state)
@@ -218,15 +246,30 @@ module cpu_core (
             mtvec <= 32'h0;
             mscratch <= 32'h0;
             csr_write <= 1'b0;
+            trap_taken_reg <= 1'b0;
         end else if (mem_ready && !halted_reg) begin
+            trap_taken_reg <= 1'b0;
+            if (state == FETCH && take_trap) begin
+                // Trap entry: abort the just-fetched instruction and vector to
+                // the handler. mepc = interrupted PC so MRET can resume it.
+                mepc    <= pc_reg;
+                mcause  <= {1'b1, 27'b0, icause};                  // interrupt bit + cause
+                mstatus <= (mstatus & ~((32'h1<<MIE_BIT)|(32'h1<<MPIE_BIT)))
+                           | (mstatus[MIE_BIT] << MPIE_BIT);        // MPIE<=MIE, MIE<=0
+                pc_reg  <= mtvec;
+                state   <= FETCH;                                   // re-fetch at handler
+                trap_taken_reg <= 1'b1;
+                $display("TRAP: irq=0x%02x cause=%0d mepc=0x%08x -> mtvec=0x%08x",
+                         interrupt_req, icause, pc_reg, mtvec);
+            end else begin
             state <= next_state;
-            
+
             case (state)
                 FETCH: begin
                     if (mem_ready) begin
-                        instruction_reg <= data_bus;
-                        $display("==== INSTR_START ==== PC=0x%08x IS=0x%08x ====", pc_reg, data_bus);
-                        $display("FETCH_DONE: PC=0x%x, fetched instruction=0x%x", pc_reg, data_bus);
+                        instruction_reg <= data_in;
+                        $display("==== INSTR_START ==== PC=0x%08x IS=0x%08x ====", pc_reg, data_in);
+                        $display("FETCH_DONE: PC=0x%x, fetched instruction=0x%x", pc_reg, data_in);
                     end
                 end
                 
@@ -251,6 +294,11 @@ module cpu_core (
                                 3'h1: csr_wdata = rs1_data; // CSRRW
                                 3'h2: csr_wdata = csr_rdata | rs1_data; // CSRRS
                                 3'h3: csr_wdata = csr_rdata & ~rs1_data; // CSRRC
+                                // Immediate variants: the rs1 field is a 5-bit
+                                // zero-extended immediate (zimm), not a register.
+                                3'h5: csr_wdata = {27'b0, rs1};              // CSRRWI
+                                3'h6: csr_wdata = csr_rdata | {27'b0, rs1};  // CSRRSI
+                                3'h7: csr_wdata = csr_rdata & ~{27'b0, rs1}; // CSRRCI
                             endcase
                             
                             // Perform Write
@@ -268,29 +316,48 @@ module cpu_core (
                             halted_reg <= 1'b1;
                             mepc <= pc_reg;
                             mcause <= 32'd3; // Breakpoint
-                            $display("EXCEPTION: EBREAK at PC=0x%08x", pc_reg - 4);
+                            $display("EXCEPTION: EBREAK at PC=0x%08x", pc_reg);
                         end else if (instruction_reg[31:20] == 12'h302) begin // MRET
-                             pc_reg <= mepc;
+                             pc_reg  <= mepc;
+                             // Restore interrupt enable: MIE <= MPIE, MPIE <= 1.
+                             mstatus <= (mstatus & ~(32'h1<<MIE_BIT))
+                                        | (mstatus[MPIE_BIT] << MIE_BIT)
+                                        | (32'h1 << MPIE_BIT);
                              $display("MRET: Returning to PC=0x%08x", mepc);
+                        end else if (instruction_reg[31:20] == 12'h000) begin // ECALL
+                             // Synchronous trap: save the ecall's own address in
+                             // mepc (the handler advances it by 4 before MRET),
+                             // record cause 11 with the interrupt bit clear, and
+                             // vector to the handler. MIE<=0, MPIE<=MIE.
+                             mepc    <= pc_reg;
+                             mcause  <= 32'd11;   // environment call from M-mode
+                             mstatus <= (mstatus & ~((32'h1<<MIE_BIT)|(32'h1<<MPIE_BIT)))
+                                        | (mstatus[MIE_BIT] << MPIE_BIT);
+                             pc_reg  <= mtvec;
+                             $display("ECALL: trap at PC=0x%08x -> mtvec=0x%08x", pc_reg, mtvec);
                         end
                     end
                     
-                    // Handle Jumps/Branches
+                    // Handle Jumps/Branches.
+                    // NOTE: pc_reg holds the CURRENT instruction's address during
+                    // EXECUTE (the +4 increment is deferred to WRITEBACK), so jump
+                    // and branch targets are pc_reg + immediate (no -4 correction),
+                    // and the link/return address is pc_reg + 4.
                     if (is_jal || is_jalr) begin
-                        alu_result_reg <= pc_reg; // Save return address (already PC+4)
-                        pc_reg <= (is_jalr) ? (alu_out_wire & ~32'h1) : (pc_reg - 4 + immediate);
-                        $display("DEBUG CPU: Jump taken to PC=0x%x, RA set to 0x%x", 
-                                (is_jalr) ? (alu_out_wire & ~32'h1) : (pc_reg - 4 + immediate), pc_reg);
+                        alu_result_reg <= pc_reg + 32'h4; // Return address = PC + 4
+                        pc_reg <= (is_jalr) ? (alu_out_wire & ~32'h1) : (pc_reg + immediate);
+                        $display("DEBUG CPU: Jump taken to PC=0x%x, RA set to 0x%x",
+                                (is_jalr) ? (alu_out_wire & ~32'h1) : (pc_reg + immediate), pc_reg + 32'h4);
                     end else if (is_branch && branch_taken) begin
-                        pc_reg <= (pc_reg - 4 + immediate);
+                        pc_reg <= (pc_reg + immediate);
                     end
                 end
                 
                 MEMORY: begin
                     $display("MEMORY_START: PC=0x%08x, IS=0x%08x, addr=0x%08x", pc_reg, instruction_reg, alu_result_reg);
                     if (is_load) begin
-                        memory_data_reg <= data_bus;
-                        $display("MEMORY_LOAD: Read 0x%08x from address 0x%08x", data_bus, alu_result_reg);
+                        memory_data_reg <= data_in;
+                        $display("MEMORY_LOAD: Read 0x%08x from address 0x%08x", data_in, alu_result_reg);
                     end else if (is_store) begin
                         $display("MEMORY_STORE: Writing 0x%08x to address 0x%08x", reg_data_b, alu_result_reg);
                     end
@@ -299,7 +366,7 @@ module cpu_core (
                 WRITEBACK: begin
                     $display("WRITEBACK_START: PC=0x%08x, IS=0x%08x", pc_reg, instruction_reg);
                     // Register write happens combinatorially
-                    if (!(is_jal || is_jalr || (is_branch && branch_taken))) begin
+                    if (!(is_jal || is_jalr || (is_branch && branch_taken) || is_mret || is_ecall)) begin
                         pc_reg <= pc_reg + 32'h4; // Increment PC only for non-jump instructions
                     end
                 end
@@ -308,6 +375,7 @@ module cpu_core (
                     // Should not reach here
                 end
             endcase
+            end
         end
     end
 
@@ -350,14 +418,15 @@ module cpu_core (
     wire branch_taken =
         (funct3 == F3_BEQ)  ? (reg_data_a == reg_data_b) :
         (funct3 == F3_BNE)  ? (reg_data_a != reg_data_b) :
-        (funct3 == F3_BLT)  ? (reg_data_a < reg_data_b) :  // Simplified - should be signed
-        (funct3 == F3_BGE)  ? (reg_data_a >= reg_data_b) : // Simplified - should be signed
+        (funct3 == F3_BLT)  ? ($signed(reg_data_a) <  $signed(reg_data_b)) :  // signed less-than
+        (funct3 == F3_BGE)  ? ($signed(reg_data_a) >= $signed(reg_data_b)) :  // signed greater-or-equal
         (funct3 == F3_BLTU) ? (reg_data_a < reg_data_b) :
         (funct3 == F3_BGEU) ? (reg_data_a >= reg_data_b) :
         1'b0;
 
     // ALU connections
-    assign operand_a = (opcode == OP_AUIPC) ? (pc_reg - 4) : reg_data_a;
+    // AUIPC: rd = PC + (imm<<12). pc_reg is the current instruction's PC during EXECUTE.
+    assign operand_a = (opcode == OP_AUIPC) ? pc_reg : reg_data_a;
     // For branches, we compare rs1 and rs2. rs2 is on reg_data_b.
     assign operand_b = (opcode == OP_REG || opcode == OP_BRANCH) ? reg_data_b : immediate;
     
@@ -421,7 +490,7 @@ module cpu_core (
     assign addr_bus = (state == FETCH) ? pc_reg : 
                      (state == MEMORY) ? alu_result : pc_reg;
     
-    assign data_bus = (state == MEMORY && is_store && mem_write) ? reg_data_b : 32'hZZZZZZZZ;
+    assign data_out = reg_data_b; // memory latches this only when mem_write
     
     assign mem_read = (state == FETCH) ? 1'b1 : 
                      (state == MEMORY && is_load) ? 1'b1 : 1'b0;
@@ -446,7 +515,7 @@ module cpu_core (
     end
     
     // I/O interface (simplified)
-    assign interrupt_ack = 1'b0;
+    assign interrupt_ack = trap_taken_reg;
     assign io_addr = 8'h00;
     assign io_read = 1'b0;
     assign io_write = 1'b0;

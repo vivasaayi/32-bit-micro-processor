@@ -9,6 +9,86 @@
 #include <stdlib.h>
 #include <string.h>
 
+/*
+ * Front-end symbol tables kept during a single parse.
+ *
+ * These let the recursive-descent parser recognise typedef names as types and
+ * fold enum constants into integer literals, so the type checker and code
+ * generator never need to know about typedef/enum at all. A translation unit is
+ * compiled per process invocation, so file-static storage (reset in parse()) is
+ * sufficient and avoids threading extra state through every grammar rule.
+ */
+#define MAX_TYPEDEFS 256
+static char *g_typedef_names[MAX_TYPEDEFS];
+static Type *g_typedef_types[MAX_TYPEDEFS];
+static int g_typedef_count;
+
+#define MAX_ENUM_CONSTS 512
+static char *g_enum_names[MAX_ENUM_CONSTS];
+static int g_enum_values[MAX_ENUM_CONSTS];
+static int g_enum_count;
+
+// Deep-copy a Type so each declaration owns its own tree (free_ast frees types).
+static Type *clone_type(Type *t) {
+  if (!t)
+    return NULL;
+  if (t->base_type == TYPE_POINTER)
+    return create_pointer_type(clone_type(t->element_type));
+  if (t->base_type == TYPE_ARRAY)
+    return create_array_type(clone_type(t->element_type), t->array_size);
+  if (t->base_type == TYPE_STRUCT) // preserve the tag so the layout is findable
+    return create_struct_type(t->name ? t->name : "");
+  if (t->base_type == TYPE_ENUM)
+    return create_enum_type(t->name ? t->name : "");
+  return create_type(t->base_type);
+}
+
+static Type *lookup_typedef(const char *name) {
+  for (int i = 0; i < g_typedef_count; i++) {
+    if (strcmp(g_typedef_names[i], name) == 0)
+      return g_typedef_types[i];
+  }
+  return NULL;
+}
+
+static void register_typedef(const char *name, Type *type) {
+  if (g_typedef_count >= MAX_TYPEDEFS)
+    return;
+  g_typedef_names[g_typedef_count] = strdup(name);
+  g_typedef_types[g_typedef_count] = type; // owned by the table
+  g_typedef_count++;
+}
+
+static int lookup_enum_const(const char *name, int *out_value) {
+  for (int i = 0; i < g_enum_count; i++) {
+    if (strcmp(g_enum_names[i], name) == 0) {
+      *out_value = g_enum_values[i];
+      return 1;
+    }
+  }
+  return 0;
+}
+
+static void register_enum_const(const char *name, int value) {
+  if (g_enum_count >= MAX_ENUM_CONSTS)
+    return;
+  g_enum_names[g_enum_count] = strdup(name);
+  g_enum_values[g_enum_count] = value;
+  g_enum_count++;
+}
+
+static void reset_frontend_tables(void) {
+  for (int i = 0; i < g_typedef_count; i++) {
+    free(g_typedef_names[i]);
+    free_type(g_typedef_types[i]);
+  }
+  for (int i = 0; i < g_enum_count; i++)
+    free(g_enum_names[i]);
+  g_typedef_count = 0;
+  g_enum_count = 0;
+  struct_table_reset();
+}
+
 // Error reporting
 void parser_error(Parser *parser, const char *message) {
   Token *token = peek(parser);
@@ -51,11 +131,13 @@ int is_at_end(Parser *parser) { return peek(parser)->type == TOK_EOF; }
 // Forward declarations for recursive functions
 AstNode *parse_ternary(Parser *parser);
 AstNode *parse_logical_or(Parser *parser);
+static Type *parse_struct_type(Parser *parser);
 
 // Main parse function
 AstNode *parse(TokenList *tokens) {
   Parser parser = {.tokens = tokens, .current = 0, .had_error = 0};
 
+  reset_frontend_tables();
   AstNode *program = parse_program(&parser);
 
   if (parser.had_error) {
@@ -99,49 +181,35 @@ AstNode *parse_program(Parser *parser) {
   return program;
 }
 
+// True if the current token begins a (non-struct/enum) type: a primitive
+// keyword, an unsigned/signed specifier, or a registered typedef name. Used to
+// tell a variable/function declaration apart from an expression statement.
+static int is_type_start(Parser *parser) {
+  switch (peek(parser)->type) {
+  case TOK_INT:
+  case TOK_CHAR:
+  case TOK_FLOAT:
+  case TOK_DOUBLE:
+  case TOK_VOID:
+  case TOK_BOOL:
+  case TOK_UNSIGNED:
+  case TOK_SIGNED:
+  case TOK_STRUCT:
+    return 1;
+  case TOK_IDENTIFIER:
+    return lookup_typedef(peek(parser)->value) != NULL;
+  default:
+    return 0;
+  }
+}
+
+static AstNode *finish_function_declaration(Parser *parser, Type *return_type,
+                                            const char *name);
+static AstNode *finish_variable_declaration(Parser *parser, Type *type,
+                                            const char *name);
+
 // Parse declaration
 AstNode *parse_declaration(Parser *parser) {
-  // Check for type keywords to distinguish declarations from expressions
-  if (check(parser, TOK_INT) || check(parser, TOK_CHAR) ||
-      check(parser, TOK_FLOAT) || check(parser, TOK_DOUBLE) ||
-      check(parser, TOK_VOID)) {
-
-    // Try to parse as function or variable declaration
-    int saved_pos = parser->current;
-    Type *type = parse_type(parser);
-    if (!type) {
-      parser->current = saved_pos;
-      parser_error(parser, "Expected type specifier");
-      return NULL;
-    }
-
-    if (!check(parser, TOK_IDENTIFIER)) {
-      parser_error(parser, "Expected identifier");
-      free_type(type);
-      return NULL;
-    }
-
-    char *name = strdup(peek(parser)->value);
-    advance(parser);
-
-    if (check(parser, TOK_LPAREN)) {
-      // Function declaration
-      parser->current = saved_pos;
-      free(name);
-      free_type(type);
-      return parse_function_declaration(parser);
-    } else {
-      // Variable declaration
-      parser->current = saved_pos;
-      free(name);
-      free_type(type);
-      return parse_variable_declaration(parser);
-    }
-  }
-
-  if (check(parser, TOK_STRUCT)) {
-    return parse_struct_declaration(parser);
-  }
   if (check(parser, TOK_ENUM)) {
     return parse_enum_declaration(parser);
   }
@@ -149,30 +217,54 @@ AstNode *parse_declaration(Parser *parser) {
     return parse_typedef_declaration(parser);
   }
 
+  // Type-introduced declarations (primitives, unsigned/signed, typedef names,
+  // and struct types/definitions). The type is parsed EXACTLY ONCE — a struct
+  // body would otherwise be registered twice and its fields doubled.
+  if (is_type_start(parser)) {
+    Type *type = parse_type(parser);
+    if (!type) {
+      parser_error(parser, "Expected type specifier");
+      return NULL;
+    }
+
+    // `struct Tag { ... };` — a pure definition with no declarator.
+    if (check(parser, TOK_SEMICOLON)) {
+      advance(parser);
+      const char *tag =
+          (type->base_type == TYPE_STRUCT && type->name) ? type->name : "";
+      AstNode *d = create_struct_decl(tag, NULL);
+      free_type(type);
+      return d;
+    }
+
+    if (!check(parser, TOK_IDENTIFIER)) {
+      parser_error(parser, "Expected identifier");
+      free_type(type);
+      return NULL;
+    }
+    char *name = strdup(peek(parser)->value);
+    advance(parser);
+
+    AstNode *decl;
+    if (check(parser, TOK_LPAREN)) {
+      decl = finish_function_declaration(parser, type, name); // owns type
+    } else {
+      decl = finish_variable_declaration(parser, type, name); // owns type
+    }
+    free(name);
+    return decl;
+  }
+
   // If not a declaration, try to parse as statement (for top-level expressions)
   return parse_statement(parser);
 }
 
-// Parse function declaration
-AstNode *parse_function_declaration(Parser *parser) {
-  Type *return_type = parse_type(parser);
-  if (!return_type) {
-    parser_error(parser, "Expected return type");
-    return NULL;
-  }
-
-  if (!check(parser, TOK_IDENTIFIER)) {
-    parser_error(parser, "Expected function name");
-    free_type(return_type);
-    return NULL;
-  }
-
-  char *name = strdup(peek(parser)->value);
-  advance(parser);
-
+// Finish a function declaration: the return type and name are already parsed
+// and the current token is '('. Consumes `return_type`; `name` is borrowed.
+static AstNode *finish_function_declaration(Parser *parser, Type *return_type,
+                                            const char *name) {
   if (!match(parser, TOK_LPAREN)) {
     parser_error(parser, "Expected '(' after function name");
-    free(name);
     free_type(return_type);
     return NULL;
   }
@@ -181,7 +273,6 @@ AstNode *parse_function_declaration(Parser *parser) {
 
   if (!match(parser, TOK_RPAREN)) {
     parser_error(parser, "Expected ')' after parameters");
-    free(name);
     free_type(return_type);
     if (params)
       free_ast(params);
@@ -192,7 +283,6 @@ AstNode *parse_function_declaration(Parser *parser) {
   if (check(parser, TOK_LBRACE)) {
     body = parse_compound_statement(parser);
     if (!body) {
-      free(name);
       free_type(return_type);
       if (params)
         free_ast(params);
@@ -200,7 +290,6 @@ AstNode *parse_function_declaration(Parser *parser) {
     }
   } else if (!match(parser, TOK_SEMICOLON)) {
     parser_error(parser, "Expected '{' or ';' after function declaration");
-    free(name);
     free_type(return_type);
     if (params)
       free_ast(params);
@@ -208,8 +297,120 @@ AstNode *parse_function_declaration(Parser *parser) {
   }
 
   AstNode *func = create_function_decl(name, return_type, params, body);
+  return func;
+}
+
+// Parse a complete function declaration starting at the return type.
+AstNode *parse_function_declaration(Parser *parser) {
+  Type *return_type = parse_type(parser);
+  if (!return_type) {
+    parser_error(parser, "Expected return type");
+    return NULL;
+  }
+  if (!check(parser, TOK_IDENTIFIER)) {
+    parser_error(parser, "Expected function name");
+    free_type(return_type);
+    return NULL;
+  }
+  char *name = strdup(peek(parser)->value);
+  advance(parser);
+  AstNode *func = finish_function_declaration(parser, return_type, name);
   free(name);
   return func;
+}
+
+// Parse a single declarator body: optional `[size]` then optional `= init`.
+// Consumes `type` (folds an array type into it) but NOT the trailing ','/';'.
+static AstNode *parse_one_declarator(Parser *parser, Type *type,
+                                     const char *name) {
+  if (match(parser, TOK_LBRACKET)) {
+    int array_size = 0;
+    if (check(parser, TOK_INT_LITERAL)) {
+      array_size = atoi(peek(parser)->value);
+      advance(parser);
+    } else if (!check(parser, TOK_RBRACKET)) {
+      parser_error(parser, "Expected array size or ']'");
+      free_type(type);
+      return NULL;
+    }
+    if (!match(parser, TOK_RBRACKET)) {
+      parser_error(parser, "Expected ']' after array size");
+      free_type(type);
+      return NULL;
+    }
+    type = create_array_type(type, array_size);
+  }
+
+  AstNode *initializer = NULL;
+  if (match(parser, TOK_ASSIGN)) {
+    if (check(parser, TOK_LBRACE) && type->base_type == TYPE_ARRAY)
+      initializer = parse_array_initializer(parser);
+    else
+      initializer = parse_expression(parser);
+    if (!initializer) {
+      free_type(type);
+      return NULL;
+    }
+  }
+  return create_variable_decl(name, type, initializer);
+}
+
+// Finish a variable declaration once the base type and first name are known.
+// Supports several comma-separated declarators sharing the base type
+// (int a, b, *p, c[4];) by returning an AST_DECL_GROUP; a lone declarator is
+// returned directly. `type` is the shared base template (consumed here);
+// `name` is borrowed.
+static AstNode *finish_variable_declaration(Parser *parser, Type *type,
+                                            const char *name) {
+  AstNode *first = parse_one_declarator(parser, clone_type(type), name);
+  if (!first) {
+    free_type(type);
+    return NULL;
+  }
+
+  if (!check(parser, TOK_COMMA)) {
+    free_type(type); // template no longer needed
+    if (!match(parser, TOK_SEMICOLON)) {
+      parser_error(parser, "Expected ';' after variable declaration");
+      free_ast(first);
+      return NULL;
+    }
+    return first;
+  }
+
+  // Multiple declarators: wrap them in a declaration group.
+  AstNode *group = create_ast_node(AST_DECL_GROUP);
+  add_child(group, first);
+  while (match(parser, TOK_COMMA)) {
+    Type *t = clone_type(type);
+    while (match(parser, TOK_MULTIPLY))
+      t = create_pointer_type(t);
+    if (!check(parser, TOK_IDENTIFIER)) {
+      parser_error(parser, "Expected declarator name");
+      free_type(t);
+      free_type(type);
+      free_ast(group);
+      return NULL;
+    }
+    char *nm = strdup(peek(parser)->value);
+    advance(parser);
+    AstNode *d = parse_one_declarator(parser, t, nm);
+    free(nm);
+    if (!d) {
+      free_type(type);
+      free_ast(group);
+      return NULL;
+    }
+    add_child(group, d);
+  }
+  free_type(type);
+
+  if (!match(parser, TOK_SEMICOLON)) {
+    parser_error(parser, "Expected ';' after variable declaration");
+    free_ast(group);
+    return NULL;
+  }
+  return group;
 }
 
 // Parse variable declaration
@@ -229,138 +430,167 @@ AstNode *parse_variable_declaration(Parser *parser) {
   char *name = strdup(peek(parser)->value);
   advance(parser);
 
-  // Check for array declaration: int arr[size] or int arr[]
-  if (match(parser, TOK_LBRACKET)) {
-    int array_size = 0;
-
-    if (check(parser, TOK_INT_LITERAL)) {
-      array_size = atoi(peek(parser)->value);
-      advance(parser);
-    } else if (!check(parser, TOK_RBRACKET)) {
-      parser_error(parser, "Expected array size or ']'");
-      free(name);
-      free_type(type);
-      return NULL;
-    }
-
-    if (!match(parser, TOK_RBRACKET)) {
-      parser_error(parser, "Expected ']' after array size");
-      free(name);
-      free_type(type);
-      return NULL;
-    }
-
-    // Create array type (size will be determined later if 0 and there's an
-    // initializer)
-    Type *array_type = create_array_type(type, array_size);
-    type = array_type;
-  }
-
-  AstNode *initializer = NULL;
-  if (match(parser, TOK_ASSIGN)) {
-    // Check for array initializer: {1, 2, 3}
-    if (check(parser, TOK_LBRACE) && type->base_type == TYPE_ARRAY) {
-      initializer = parse_array_initializer(parser);
-    } else {
-      initializer = parse_expression(parser);
-    }
-    if (!initializer) {
-      free(name);
-      free_type(type);
-      return NULL;
-    }
-  }
-
-  if (!match(parser, TOK_SEMICOLON)) {
-    parser_error(parser, "Expected ';' after variable declaration");
-    free(name);
-    free_type(type);
-    if (initializer)
-      free_ast(initializer);
-    return NULL;
-  }
-
-  AstNode *var_decl = create_variable_decl(name, type, initializer);
+  AstNode *decl = finish_variable_declaration(parser, type, name);
   free(name);
-  return var_decl;
+  return decl;
 }
 
-// Parse struct declaration (placeholder)
-AstNode *parse_struct_declaration(Parser *parser) {
+// Parse a struct type reference or definition and return its Type:
+//   struct Tag              -> reference to a (possibly forward) struct
+//   struct Tag { fields }   -> definition; registers the field layout
+//   struct { fields }       -> anonymous definition (given a synthetic tag)
+// Only the type is produced here; any declarator (name, '*', ';') is handled by
+// the caller, so this works uniformly for globals, locals, params, and typedefs.
+static int g_anon_struct_seq = 0;
+static Type *parse_struct_type(Parser *parser) {
   advance(parser); // consume 'struct'
 
-  if (!check(parser, TOK_IDENTIFIER)) {
-    parser_error(parser, "Expected struct name");
-    return NULL;
-  }
-
-  char *name = strdup(peek(parser)->value);
-  advance(parser);
-
-  if (!match(parser, TOK_LBRACE)) {
-    parser_error(parser, "Expected '{' after struct name");
-    free(name);
-    return NULL;
-  }
-
-  // Skip struct body for now
-  int brace_count = 1;
-  while (brace_count > 0 && !is_at_end(parser)) {
-    if (peek(parser)->type == TOK_LBRACE)
-      brace_count++;
-    if (peek(parser)->type == TOK_RBRACE)
-      brace_count--;
+  char tag[64];
+  if (check(parser, TOK_IDENTIFIER)) {
+    snprintf(tag, sizeof(tag), "%s", peek(parser)->value);
     advance(parser);
+  } else {
+    snprintf(tag, sizeof(tag), "__anon_struct_%d", g_anon_struct_seq++);
   }
 
+  if (check(parser, TOK_LBRACE)) {
+    advance(parser); // consume '{'
+    StructLayout *layout = struct_register(tag);
+    while (!check(parser, TOK_RBRACE) && !is_at_end(parser)) {
+      Type *ftype = parse_type(parser); // handles primitives, ptr, struct, typedef
+      if (!ftype) {
+        parser_error(parser, "Expected field type in struct");
+        return NULL;
+      }
+      // One or more comma-separated declarators: int a, b, *p;
+      do {
+        Type *this_type = ftype;
+        while (match(parser, TOK_MULTIPLY))
+          this_type = create_pointer_type(this_type);
+        if (!check(parser, TOK_IDENTIFIER)) {
+          parser_error(parser, "Expected field name in struct");
+          return NULL;
+        }
+        char *fname = strdup(peek(parser)->value);
+        advance(parser);
+        // Optional fixed-size array field: int buf[8];
+        if (match(parser, TOK_LBRACKET)) {
+          int n = 0;
+          if (check(parser, TOK_INT_LITERAL)) {
+            n = (int)strtol(peek(parser)->value, NULL, 0);
+            advance(parser);
+          }
+          if (!match(parser, TOK_RBRACKET)) {
+            parser_error(parser, "Expected ']' in struct array field");
+            free(fname);
+            return NULL;
+          }
+          this_type = create_array_type(this_type, n);
+        }
+        struct_add_field(layout, fname, this_type);
+        free(fname);
+      } while (match(parser, TOK_COMMA));
+
+      if (!match(parser, TOK_SEMICOLON)) {
+        parser_error(parser, "Expected ';' after struct field");
+        return NULL;
+      }
+    }
+    if (!match(parser, TOK_RBRACE)) {
+      parser_error(parser, "Expected '}' after struct body");
+      return NULL;
+    }
+  }
+
+  return create_struct_type(tag);
+}
+
+// Top-level `struct Tag { ... };` definition (no declarator). Declarators that
+// happen to use a struct type are routed through parse_declaration instead.
+AstNode *parse_struct_declaration(Parser *parser) {
+  Type *st = parse_struct_type(parser);
+  if (!st)
+    return NULL;
+  char *tag = st->name ? strdup(st->name) : strdup("");
+  free_type(st);
   if (!match(parser, TOK_SEMICOLON)) {
     parser_error(parser, "Expected ';' after struct declaration");
-    free(name);
+    free(tag);
     return NULL;
   }
-
-  // Create placeholder struct declaration
-  AstNode *struct_decl = create_struct_decl(name, NULL);
-  free(name);
+  AstNode *struct_decl = create_struct_decl(tag, NULL);
+  free(tag);
   return struct_decl;
 }
 
-// Parse enum declaration (placeholder)
+// Parse enum declaration: enum [Name] { A, B = 5, C, ... };
+// Each enumerator is registered as a compile-time integer constant; parse_primary
+// then folds uses of the name into an int literal, so no other pass sees enums.
 AstNode *parse_enum_declaration(Parser *parser) {
   advance(parser); // consume 'enum'
 
-  if (!check(parser, TOK_IDENTIFIER)) {
-    parser_error(parser, "Expected enum name");
-    return NULL;
+  char *name = NULL;
+  if (check(parser, TOK_IDENTIFIER)) {
+    name = strdup(peek(parser)->value);
+    advance(parser);
   }
 
-  char *name = strdup(peek(parser)->value);
-  advance(parser);
-
   if (!match(parser, TOK_LBRACE)) {
-    parser_error(parser, "Expected '{' after enum name");
+    parser_error(parser, "Expected '{' after enum");
     free(name);
     return NULL;
   }
 
-  // Skip enum body for now
-  int brace_count = 1;
-  while (brace_count > 0 && !is_at_end(parser)) {
-    if (peek(parser)->type == TOK_LBRACE)
-      brace_count++;
-    if (peek(parser)->type == TOK_RBRACE)
-      brace_count--;
+  int next_value = 0;
+  while (!check(parser, TOK_RBRACE) && !is_at_end(parser)) {
+    if (!check(parser, TOK_IDENTIFIER)) {
+      parser_error(parser, "Expected enumerator name");
+      free(name);
+      return NULL;
+    }
+    char *enumerator = strdup(peek(parser)->value);
     advance(parser);
+
+    // Optional explicit value: = <[-]int-literal | enum-constant>
+    if (match(parser, TOK_ASSIGN)) {
+      int sign = 1;
+      if (match(parser, TOK_MINUS))
+        sign = -1;
+      if (match(parser, TOK_INT_LITERAL)) {
+        next_value = sign * (int)strtol(previous(parser)->value, NULL, 0);
+      } else if (check(parser, TOK_IDENTIFIER) &&
+                 lookup_enum_const(peek(parser)->value, &next_value)) {
+        next_value *= sign;
+        advance(parser);
+      } else {
+        parser_error(parser,
+                     "Enum value must be an integer or a prior enumerator");
+        free(enumerator);
+        free(name);
+        return NULL;
+      }
+    }
+
+    register_enum_const(enumerator, next_value);
+    free(enumerator);
+    next_value++;
+
+    if (!match(parser, TOK_COMMA))
+      break; // last enumerator (trailing comma already consumed if present)
   }
 
+  if (!match(parser, TOK_RBRACE)) {
+    parser_error(parser, "Expected '}' after enumerators");
+    free(name);
+    return NULL;
+  }
   if (!match(parser, TOK_SEMICOLON)) {
     parser_error(parser, "Expected ';' after enum declaration");
     free(name);
     return NULL;
   }
 
-  // Create placeholder enum declaration
-  AstNode *enum_decl = create_enum_decl(name, NULL);
+  AstNode *enum_decl = create_enum_decl(name ? name : "", NULL);
   free(name);
   return enum_decl;
 }
@@ -391,6 +621,10 @@ AstNode *parse_typedef_declaration(Parser *parser) {
     return NULL;
   }
 
+  // Remember the name so later declarations recognise it as a type. The table
+  // owns a private copy; the AST node keeps its own via create_typedef_decl.
+  register_typedef(name, clone_type(type));
+
   AstNode *typedef_decl = create_typedef_decl(name, type);
   free(name);
   return typedef_decl;
@@ -399,9 +633,7 @@ AstNode *parse_typedef_declaration(Parser *parser) {
 // Parse statement
 AstNode *parse_statement(Parser *parser) {
   // Check for declarations first (for local variables)
-  if (check(parser, TOK_INT) || check(parser, TOK_CHAR) ||
-      check(parser, TOK_FLOAT) || check(parser, TOK_DOUBLE) ||
-      check(parser, TOK_VOID) || check(parser, TOK_BOOL)) {
+  if (is_type_start(parser)) {
     return parse_variable_declaration(parser);
   }
 
@@ -557,11 +789,41 @@ AstNode *parse_for_statement(Parser *parser) {
     return NULL;
   }
 
-  // For now, just skip the for statement parts and parse the body
-  while (!check(parser, TOK_RPAREN) && !is_at_end(parser)) {
-    advance(parser);
+  // init clause: a declaration or an expression statement (both consume ';'),
+  // or empty. Always produce a non-NULL node so the children layout is a fixed
+  // [init, cond, incr, body] that codegen can index unambiguously.
+  AstNode *init;
+  if (check(parser, TOK_SEMICOLON)) {
+    advance(parser); // consume ';'
+    init = create_expression_stmt(create_int_literal(0)); // no-op
+  } else if (check(parser, TOK_INT) || check(parser, TOK_CHAR) ||
+             check(parser, TOK_FLOAT) || check(parser, TOK_DOUBLE) ||
+             check(parser, TOK_VOID) || check(parser, TOK_BOOL)) {
+    init = parse_variable_declaration(parser); // consumes ';'
+  } else {
+    init = parse_expression_statement(parser); // consumes ';'
+  }
+  if (!init) return NULL;
+
+  // condition clause: an expression (empty -> always true), terminated by ';'.
+  AstNode *cond;
+  if (check(parser, TOK_SEMICOLON)) {
+    cond = create_int_literal(1);
+  } else {
+    cond = parse_expression(parser);
+  }
+  if (!match(parser, TOK_SEMICOLON)) {
+    parser_error(parser, "Expected ';' after for condition");
+    return NULL;
   }
 
+  // increment clause: an expression (empty -> no-op), terminated by ')'.
+  AstNode *incr;
+  if (check(parser, TOK_RPAREN)) {
+    incr = create_int_literal(0);
+  } else {
+    incr = parse_expression(parser);
+  }
   if (!match(parser, TOK_RPAREN)) {
     parser_error(parser, "Expected ')' after for clauses");
     return NULL;
@@ -571,9 +833,7 @@ AstNode *parse_for_statement(Parser *parser) {
   if (!body)
     return NULL;
 
-  // Create placeholder for statement - in real implementation would parse init,
-  // condition, increment
-  return create_for_stmt(NULL, NULL, NULL, body);
+  return create_for_stmt(init, cond, incr, body);
 }
 
 // Parse switch statement
@@ -992,6 +1252,31 @@ AstNode *parse_factor(Parser *parser) {
 
 // Parse unary
 AstNode *parse_unary(Parser *parser) {
+  // sizeof(type) / sizeof(typedef-name) / sizeof(struct Tag) -> constant bytes.
+  // Folded to an int literal here so the rest of the pipeline sees a constant.
+  if (match(parser, TOK_SIZEOF)) {
+    int had_paren = match(parser, TOK_LPAREN);
+    if (is_type_start(parser)) {
+      Type *t = parse_type(parser);
+      int sz = type_size(t);
+      free_type(t);
+      if (had_paren && !match(parser, TOK_RPAREN)) {
+        parser_error(parser, "Expected ')' after sizeof type");
+        return NULL;
+      }
+      return create_int_literal(sz);
+    }
+    // sizeof <expr>: not statically typed here; assume a machine word.
+    AstNode *e = had_paren ? parse_expression(parser) : parse_unary(parser);
+    if (e)
+      free_ast(e);
+    if (had_paren && !match(parser, TOK_RPAREN)) {
+      parser_error(parser, "Expected ')' after sizeof expression");
+      return NULL;
+    }
+    return create_int_literal(4);
+  }
+
   if (match(parser, TOK_NOT) || match(parser, TOK_BITNOT) ||
       match(parser, TOK_MINUS) || match(parser, TOK_PLUS) ||
       match(parser, TOK_INCREMENT) || match(parser, TOK_DECREMENT) ||
@@ -1041,7 +1326,8 @@ AstNode *parse_postfix(Parser *parser) {
 // Parse primary
 AstNode *parse_primary(Parser *parser) {
   if (match(parser, TOK_INT_LITERAL)) {
-    int value = atoi(previous(parser)->value);
+    // strtol with base 0 auto-detects decimal (42) and hex (0x2A).
+    int value = (int)strtol(previous(parser)->value, NULL, 0);
     return create_int_literal(value);
   }
 
@@ -1051,7 +1337,9 @@ AstNode *parse_primary(Parser *parser) {
   }
 
   if (match(parser, TOK_CHAR_LITERAL)) {
-    char value = previous(parser)->value[1]; // Skip quotes
+    // The lexer already strips the quotes and decodes escapes, storing the
+    // decoded character at value[0] (value[1] is the NUL terminator).
+    char value = previous(parser)->value[0];
     return create_char_literal(value);
   }
 
@@ -1069,10 +1357,16 @@ AstNode *parse_primary(Parser *parser) {
   }
 
   if (match(parser, TOK_IDENTIFIER)) {
-    char *name = strdup(previous(parser)->value);
-    AstNode *node = create_identifier(name);
-    free(name);
-    return node;
+    const char *name = previous(parser)->value;
+    // NULL is a null pointer constant == 0.
+    if (strcmp(name, "NULL") == 0)
+      return create_int_literal(0);
+    // Enum constants are compile-time integers: fold them to a literal here so
+    // the rest of the pipeline treats them as ordinary ints.
+    int enum_value;
+    if (lookup_enum_const(name, &enum_value))
+      return create_int_literal(enum_value);
+    return create_identifier(name);
   }
 
   if (match(parser, TOK_LPAREN)) {
@@ -1148,7 +1442,30 @@ AstNode *parse_member_access(Parser *parser, AstNode *object) {
 // Parse type
 Type *parse_type(Parser *parser) {
   Type *base = NULL;
-  if (match(parser, TOK_INT)) {
+
+  // struct types (reference or inline definition)
+  if (check(parser, TOK_STRUCT)) {
+    base = parse_struct_type(parser);
+    if (!base)
+      return NULL;
+    while (match(parser, TOK_MULTIPLY))
+      base = create_pointer_type(base);
+    return base;
+  }
+
+  // Optional signedness specifier. The core is 32-bit two's-complement; we map
+  // unsigned/signed onto the existing int/char kinds (a documented
+  // simplification) so the front end accepts `unsigned int`, `signed char`, and
+  // bare `unsigned`/`signed`.
+  if (match(parser, TOK_UNSIGNED) || match(parser, TOK_SIGNED)) {
+    if (match(parser, TOK_CHAR))
+      base = create_type(TYPE_CHAR);
+    else if (match(parser, TOK_INT))
+      base = create_type(TYPE_INT);
+    else
+      base = create_type(TYPE_INT); // bare `unsigned` / `signed` == int
+    // Fall through to pointer handling below.
+  } else if (match(parser, TOK_INT)) {
     base = create_type(TYPE_INT);
   } else if (match(parser, TOK_FLOAT)) {
     base = create_type(TYPE_FLOAT);
@@ -1161,9 +1478,14 @@ Type *parse_type(Parser *parser) {
   } else if (match(parser, TOK_BOOL)) {
     base = create_type(TYPE_BOOL);
   } else if (match(parser, TOK_IDENTIFIER)) {
-    // Support typedefs and custom types (e.g., uint8_t)
     char *name = strdup(previous(parser)->value);
-    base = create_custom_type(name);
+    // A typedef name resolves to a fresh copy of its underlying type, so the
+    // type checker and code generator only ever see primitive/pointer types.
+    Type *td = lookup_typedef(name);
+    if (td)
+      base = clone_type(td);
+    else
+      base = create_custom_type(name); // unknown custom type (e.g., uint8_t)
     free(name);
   }
   if (!base)
@@ -1181,6 +1503,14 @@ AstNode *parse_parameter_list(Parser *parser) {
 
   if (check(parser, TOK_RPAREN)) {
     return params; // Empty parameter list
+  }
+  // `f(void)` is an explicitly empty parameter list — consume the lone `void`
+  // and stop (a bare `void` parameter has no name, which would otherwise create
+  // a nameless parameter that later passes crash on).
+  if (check(parser, TOK_VOID) &&
+      parser->tokens->tokens[parser->current + 1].type == TOK_RPAREN) {
+    advance(parser); // consume 'void'
+    return params;
   }
   do {
     Type *type = parse_type(parser);

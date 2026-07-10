@@ -92,6 +92,9 @@ typedef struct {
   uint8_t funct7;
   int rd, rs1, rs2, imm;
   inst_type_t type;
+  bool pcrel; // True for the AUIPC+ADDI pair emitted by `la` (PC-relative,
+              // position-independent). The ADDI's low part is relative to the
+              // AUIPC's address (address - 4).
 } assembled_inst_t;
 
 typedef struct {
@@ -416,6 +419,23 @@ static int parse_immediate(const char *str) {
   if (*str == '#')
     str++; // Skip optional '#'
 
+  // Character literal, e.g. 'P', '\n', '\0', '\\', '\''
+  if (str[0] == '\'') {
+    if (str[1] == '\\') {
+      switch (str[2]) {
+      case 'n':  return '\n';
+      case 't':  return '\t';
+      case 'r':  return '\r';
+      case '0':  return '\0';
+      case '\\': return '\\';
+      case '\'': return '\'';
+      case '"':  return '"';
+      default:   return str[2]; // unknown escape -> literal char
+      }
+    }
+    return (unsigned char)str[1];
+  }
+
   char *endptr;
   int value;
 
@@ -631,75 +651,70 @@ static void handle_data_directive(const char *line, int line_num) {
 
     current_address += 4; // Each word is 4 bytes
   }
-  // Handle .string directive - convert string to bytes
-  else if (strncasecmp(line, ".string", 7) == 0) {
-    char *string_content = (char *)line + 7;
-    string_content = trim_whitespace(string_content);
+  // Handle .string / .asciz / .ascii — decode the (escaped) string to raw bytes
+  // and pack them into little-endian data words. .asciz and .string append a NUL
+  // terminator; .ascii does not. This mirrors GNU as, so string literals emitted
+  // by AruviCompiler (which uses .asciz with \n, \", \\, and \NNN octal escapes)
+  // assemble identically on both toolchains.
+  else if (strncasecmp(line, ".asciz", 6) == 0 ||
+           strncasecmp(line, ".string", 7) == 0 ||
+           strncasecmp(line, ".ascii", 6) == 0) {
+    bool nul_term = (strncasecmp(line, ".ascii", 6) != 0);
 
-    // Remove quotes if present
-    if (string_content[0] == '"') {
-      string_content++;
-      char *end_quote = strrchr(string_content, '"');
-      if (end_quote)
-        *end_quote = '\0';
-    }
-
-    // Convert string to data words (4 bytes per word)
-    int len = strlen(string_content);
-    for (int i = 0; i < len; i += 4) {
-      if (num_data_words >= MAX_DATA_WORDS) {
-        error("Too many data words", line_num);
-      }
-
-      uint32_t word = 0;
-      for (int j = 0; j < 4 && (i + j) < len; j++) {
-        char c = string_content[i + j];
-        // Handle escape sequences
-        if (c == '\\' && (i + j + 1) < len) {
-          switch (string_content[i + j + 1]) {
-          case 'n':
-            c = '\n';
-            j++;
+    unsigned char bytes[MAX_LINE_LENGTH];
+    int blen = 0;
+    char *start = strchr((char *)line, '"');
+    if (start) {
+      start++;
+      char *end = strrchr(start, '"');
+      for (char *c = start; *c && c != end; c++) {
+        if (*c == '\\') {
+          c++;
+          if (!*c)
             break;
-          case 't':
-            c = '\t';
-            j++;
-            break;
-          case 'r':
-            c = '\r';
-            j++;
-            break;
-          case '\\':
-            c = '\\';
-            j++;
-            break;
-          case '"':
-            c = '"';
-            j++;
-            break;
+          switch (*c) {
+          case 'n': bytes[blen++] = '\n'; break;
+          case 't': bytes[blen++] = '\t'; break;
+          case 'r': bytes[blen++] = '\r'; break;
+          case 'b': bytes[blen++] = '\b'; break;
+          case 'f': bytes[blen++] = '\f'; break;
+          case '\\': bytes[blen++] = '\\'; break;
+          case '"': bytes[blen++] = '"'; break;
+          case '\'': bytes[blen++] = '\''; break;
+          default:
+            if (*c >= '0' && *c <= '7') { // octal escape, up to 3 digits
+              int val = 0, k = 0;
+              while (k < 3 && *c >= '0' && *c <= '7') {
+                val = val * 8 + (*c - '0');
+                c++;
+                k++;
+              }
+              c--; // the for-loop will advance past the last digit
+              bytes[blen++] = (unsigned char)val;
+            } else {
+              bytes[blen++] = (unsigned char)*c;
+            }
           }
+        } else {
+          bytes[blen++] = (unsigned char)*c;
         }
-        word |= ((uint32_t)(c & 0xFF)) << (j * 8);
+        if (blen >= (int)sizeof(bytes) - 1)
+          break;
       }
+    }
+    if (nul_term)
+      bytes[blen++] = 0;
 
+    for (int i = 0; i < blen; i += 4) {
+      if (num_data_words >= MAX_DATA_WORDS)
+        error("Too many data words", line_num);
+      uint32_t word = 0;
+      for (int j = 0; j < 4 && (i + j) < blen; j++)
+        word |= ((uint32_t)bytes[i + j]) << (j * 8);
       data_words[num_data_words].address = current_address;
       data_words[num_data_words].value = word;
       data_words[num_data_words].label[0] = '\0';
       num_data_words++;
-
-      current_address += 4;
-    }
-
-    // Add null terminator if needed
-    if (len % 4 != 0 || len == 0) {
-      // The null terminator is already included in the last word
-    } else {
-      // Need an extra word for null terminator
-      data_words[num_data_words].address = current_address;
-      data_words[num_data_words].value = 0; // Null terminator
-      data_words[num_data_words].label[0] = '\0';
-      num_data_words++;
-
       current_address += 4;
     }
   }
@@ -884,6 +899,7 @@ static void assemble_instruction(const char *line, int line_num) {
           strcasecmp(work_inst.name, "not") == 0) {
         work_inst.opcode = OP_IMM; // XORI is OP_IMM with funct3=4
         work_inst.funct3 = 4;      // XORI
+        work_inst.type = RV_TYPE_I; // must set, else it stays RV_PSEUDO -> emits 0
         immediate = -1;
       } else if (strcasecmp(work_inst.name, "LI") == 0 ||
                  strcasecmp(work_inst.name, "li") == 0) {
@@ -976,9 +992,23 @@ static void assemble_instruction(const char *line, int line_num) {
 
     // We just emit placeholders.
 
-    // Inst 1: LUI rd, upper
-    int hi = (val + 0x800) >> 12;
-    encoded = encode_raw(OP_LUI, RV_TYPE_U, 0, 0, rd, 0, 0, hi);
+    // `la` (Load Address) must be POSITION-INDEPENDENT so the program runs at
+    // any load address (0x8000 on the Aruvi core, 0x80000000 on QEMU). It emits
+    // AUIPC rd, %pcrel_hi + ADDI rd, rd, %pcrel_lo, where the offsets are
+    // relative to the AUIPC's own address.
+    // `li` (Load Immediate) loads an absolute constant and stays LUI+ADDI.
+    bool is_la = (strcasecmp(work_inst.name, "LA") == 0 ||
+                  strcasecmp(work_inst.name, "la") == 0);
+    uint32_t auipc_addr = current_address; // address of inst 1
+    int32_t rel = is_la ? (val - (int32_t)auipc_addr) : val;
+    int hi = (rel + 0x800) >> 12;
+    int lo = rel & 0xFFF;
+
+    // Inst 1: AUIPC rd, %pcrel_hi   (or LUI rd, hi for `li`)
+    if (is_la)
+      encoded = encode_raw(OP_AUIPC, RV_TYPE_U, 0, 0, rd, 0, 0, hi);
+    else
+      encoded = encode_raw(OP_LUI, RV_TYPE_U, 0, 0, rd, 0, 0, hi);
 
     // Store Inst 1
     if (num_assembled >= MAX_INSTRUCTIONS)
@@ -989,19 +1019,19 @@ static void assemble_instruction(const char *line, int line_num) {
     assembled[num_assembled].source_line[MAX_LINE_LENGTH - 1] = '\0';
     assembled[num_assembled].needs_resolution =
         needs_resolution; // Resolve later
+    assembled[num_assembled].pcrel = is_la;
     if (needs_resolution) {
       // Mark special type for LA/LI resolution
-      assembled[num_assembled].type = RV_TYPE_U; // LUI part
+      assembled[num_assembled].type = RV_TYPE_U; // LUI/AUIPC part
       strncpy(assembled[num_assembled].forward_label, forward_label,
               MAX_LABEL_LENGTH);
       assembled[num_assembled].rd = rd;
-      assembled[num_assembled].opcode = OP_LUI; // Mark looking for LUI
+      assembled[num_assembled].opcode = is_la ? OP_AUIPC : OP_LUI;
     }
     num_assembled++;
     current_address += 4;
 
     // Inst 2: ADDI rd, rd, lower
-    int lo = val & 0xFFF;
     encoded = encode_raw(OP_IMM, RV_TYPE_I, 0, 0, rd, rd, 0, lo);
 
     if (num_assembled >= MAX_INSTRUCTIONS)
@@ -1012,6 +1042,7 @@ static void assemble_instruction(const char *line, int line_num) {
             MAX_LINE_LENGTH - 1);
     assembled[num_assembled].source_line[MAX_LINE_LENGTH - 1] = '\0';
     assembled[num_assembled].needs_resolution = needs_resolution;
+    assembled[num_assembled].pcrel = is_la;
     if (needs_resolution) {
       assembled[num_assembled].type = RV_TYPE_I; // ADDI part
       strncpy(assembled[num_assembled].forward_label, forward_label,
@@ -1031,7 +1062,7 @@ static void assemble_instruction(const char *line, int line_num) {
     // ADD rd, rs1, rs2
     if (inst->type == RV_PSEUDO) {
       rd = parse_register(tokens[1]);
-      rs1 = parse_register(tokens[2]);
+      rs1 = parse_register(tokens[2]); // source register (tokens[2])
       if (strcasecmp(inst->name, "SNEZ") == 0 || strcasecmp(inst->name, "snez") == 0) {
         // SNEZ rd, rs → sltu rd, x0, rs
         encoded = encode_raw(OP_REG, RV_TYPE_R, 3, 0, rd, 0, rs1, 0);
@@ -1041,16 +1072,12 @@ static void assemble_instruction(const char *line, int line_num) {
       } else if (strcasecmp(inst->name, "SGTZ") == 0 || strcasecmp(inst->name, "sgtz") == 0) {
         // SGTZ rd, rs → slt rd, x0, rs
         encoded = encode_raw(OP_REG, RV_TYPE_R, 2, 0, rd, 0, rs1, 0);
+      } else if (strcasecmp(inst->name, "NEG") == 0 || strcasecmp(inst->name, "neg") == 0) {
+        // NEG rd, rs → sub rd, x0, rs (source goes in rs2, rs1 = x0).
+        // Must be handled HERE: NEG is RV_PSEUDO, so it enters this branch and
+        // would otherwise leave `encoded` = 0 (emitting a zero word).
+        encoded = encode_raw(OP_REG, RV_TYPE_R, 0, 0x20, rd, 0, rs1, 0);
       }
-    } else if (strcasecmp(work_inst.name, "NEG") == 0 ||
-        strcasecmp(work_inst.name, "neg") == 0) {
-      if (num_tokens < 3)
-        error("Missing operands for NEG", line_num);
-      rd = parse_register(tokens[1]);
-      rs2 = parse_register(tokens[2]);
-      rs1 = 0; // x0
-      // SUB rd, x0, rs2
-      encoded = encode_raw(OP_REG, RV_TYPE_R, 0, 0x20, rd, rs1, rs2, 0);
     } else {
       if (num_tokens < 4)
         error("Missing register operands", line_num);
@@ -1065,11 +1092,20 @@ static void assemble_instruction(const char *line, int line_num) {
 
   case RV_TYPE_I:
     // ADDI rd, rs1, imm  OR  LW rd, offset(rs1)
-    if (inst->type == RV_PSEUDO) {
-      // SEQZ rd, rs → sltiu rd, rs, 1
+    // Note: OP_JALR pseudos (RET) take no operands and are handled below, so
+    // exclude them from this 2-register pseudo branch (SEQZ etc.).
+    if (inst->type == RV_PSEUDO && work_inst.opcode != OP_JALR) {
+      // Two-register I-type pseudos share this branch but need DIFFERENT
+      // immediates (keyed on funct3):
+      //   SEQZ rd, rs -> sltiu rd, rs, 1   (funct3=3, imm=1)
+      //   NOT  rd, rs -> xori  rd, rs, -1  (funct3=4, imm=-1)
+      //   MV   rd, rs -> addi  rd, rs, 0   (funct3=0, imm=0)
+      // Hardcoding imm=1 here made `mv` assemble as `addi rd, rs, 1` (off by one).
       rd = parse_register(tokens[1]);
       rs1 = parse_register(tokens[2]);
-      immediate = 1;
+      if (work_inst.funct3 == 3)      immediate = 1;   // SEQZ
+      else if (work_inst.funct3 == 4) immediate = -1;  // NOT
+      else                            immediate = 0;   // MV / MOVE / MOV
       encoded = encode_instruction(&work_inst, rd, rs1, 0, immediate);
     } else if (work_inst.opcode == OP_LOAD) { // Load instructions
       // Support LW rd, offset(rs1) OR LW rd, [rs1+offset] (legacy)
@@ -1408,67 +1444,82 @@ static void assemble_instruction(const char *line, int line_num) {
   current_address += 4;
 }
 
+// Process a single statement (a label, a directive, and/or an instruction).
+// Statements come from a source line that has already had comments stripped and
+// been split on ';' (GNU/LLVM treat ';' as a statement separator).
+static void process_statement(char *stmt, int line_num) {
+  char *trimmed = trim_whitespace(stmt);
+  if (strlen(trimmed) == 0)
+    return;
+
+  // Skip lines that are just quotes or string continuation (from multi-line
+  // string literals)
+  if (strlen(trimmed) == 1 &&
+      (trimmed[0] == '"' || trimmed[0] == '\'' || trimmed[0] == '`')) {
+    return;
+  }
+
+  // Handle .org directive
+  if (strncasecmp(trimmed, ".org", 4) == 0) {
+    char *addr_str = trimmed + 4;
+    addr_str = trim_whitespace(addr_str);
+    current_address = parse_immediate(addr_str);
+    return;
+  }
+
+  // Handle labels
+  char *colon = strchr(trimmed, ':');
+  if (colon) {
+    *colon = '\0';
+    char *label_name = trim_whitespace(trimmed);
+
+    // Determine if this is a data label
+    bool is_data = false;
+    char *after_colon = trim_whitespace(colon + 1);
+    if (strlen(after_colon) > 0 && after_colon[0] == '.') {
+      is_data = true;
+    }
+
+    add_label(label_name, current_address, is_data);
+
+    // Check if there's an instruction after the label
+    if (strlen(after_colon) > 0) {
+      assemble_instruction(after_colon, line_num);
+    }
+  } else {
+    // Regular instruction
+    assemble_instruction(trimmed, line_num);
+  }
+}
+
 static void first_pass(FILE *input) {
   char line[MAX_LINE_LENGTH];
   int line_num = 0;
 
   while (fgets(line, sizeof(line), input)) {
     line_num++;
-    // printf("Line %d: %s", line_num, line);
 
-    // Remove comments (;, //, and # style)
-    char *comment = strstr(line, ";");
-    if (comment)
-      *comment = '\0';
-    comment = strstr(line, "//");
+    // Remove comments (# and // style). NOTE: ';' is NOT a comment — GNU/LLVM
+    // RISC-V assemblers use ';' to separate statements on one line, so we split
+    // on it below (after stripping comments, so a ';' inside a '#' comment is
+    // already gone).
+    char *comment = strstr(line, "//");
     if (comment)
       *comment = '\0';
     comment = strstr(line, "#");
     if (comment)
       *comment = '\0';
 
-    char *trimmed = trim_whitespace(line);
-    if (strlen(trimmed) == 0)
-      continue;
-
-    // Skip lines that are just quotes or string continuation (from multi-line
-    // string literals)
-    if (strlen(trimmed) == 1 &&
-        (trimmed[0] == '"' || trimmed[0] == '\'' || trimmed[0] == '`')) {
-      continue;
-    }
-
-    // Handle .org directive
-    if (strncasecmp(trimmed, ".org", 4) == 0) {
-      char *addr_str = trimmed + 4;
-      addr_str = trim_whitespace(addr_str);
-      current_address = parse_immediate(addr_str);
-      continue;
-    }
-
-    // Handle labels
-    char *colon = strchr(trimmed, ':');
-    if (colon) {
-      *colon = '\0';
-      char *label_name = trim_whitespace(trimmed);
-
-      // Determine if this is a data label
-      bool is_data = false;
-      char *after_colon = trim_whitespace(colon + 1);
-      if (strlen(after_colon) > 0 && after_colon[0] == '.') {
-        is_data = true;
-      }
-
-      add_label(label_name, current_address, is_data);
-
-      // Check if there's an instruction after the label
-      if (strlen(after_colon) > 0) {
-        assemble_instruction(after_colon, line_num);
-      }
-    } else {
-      // Regular instruction
-      assemble_instruction(trimmed, line_num);
-    }
+    // Split the line into ';'-separated statements and process each.
+    char *saveptr = line;
+    char *semi;
+    do {
+      semi = strchr(saveptr, ';');
+      if (semi)
+        *semi = '\0';
+      process_statement(saveptr, line_num);
+      saveptr = semi ? semi + 1 : NULL;
+    } while (saveptr);
   }
 }
 
@@ -1486,8 +1537,17 @@ static void second_pass(void) {
         if (assembled[i].type == RV_TYPE_B || assembled[i].type == RV_TYPE_J) {
           // PC-relative offset
           immediate = (int32_t)label_addr - (int32_t)assembled[i].address;
+        } else if (assembled[i].pcrel && assembled[i].type == RV_TYPE_U) {
+          // `la` AUIPC %pcrel_hi: offset from this AUIPC to the label
+          int32_t rel = (int32_t)label_addr - (int32_t)assembled[i].address;
+          immediate = (rel + 0x800) >> 12;
+        } else if (assembled[i].pcrel && assembled[i].type == RV_TYPE_I) {
+          // `la` ADDI %pcrel_lo: low 12 bits relative to the AUIPC (previous
+          // instruction, at address - 4), NOT this ADDI's address.
+          int32_t rel = (int32_t)label_addr - ((int32_t)assembled[i].address - 4);
+          immediate = rel & 0xFFF;
         } else if (assembled[i].type == RV_TYPE_U) {
-          // LUI/AUIPC absolute high
+          // LUI absolute high (for `li` with a symbol)
           immediate = (int32_t)(label_addr + 0x800) >> 12;
         } else if (assembled[i].type == RV_TYPE_I &&
                    assembled[i].opcode == OP_IMM) {
@@ -1513,30 +1573,86 @@ static void second_pass(void) {
   }
 }
 
-static void write_hex_output(FILE *output) {
-  // Write assembled instructions
+// Build the output image in ADDRESS ORDER. Instructions and data words are
+// interleaved by the address the assembler assigned them (a `.word` in the
+// middle of the code advances current_address, so later instructions' PC-relative
+// offsets assume the data sits inline). If we emitted all instructions first and
+// data last (the old behaviour), every instruction after an in-line `.word` would
+// land 4 bytes too early in the loaded image, corrupting jump/branch targets.
+//
+// Returns a malloc'd array of words spanning [min_addr, max_addr], gaps filled
+// with 0, and sets *out_count and *out_base. Caller frees. Returns NULL if empty.
+typedef struct { uint32_t addr; uint32_t val; } image_word_t;
+
+static int cmp_image_word(const void *a, const void *b) {
+  uint32_t aa = ((const image_word_t *)a)->addr;
+  uint32_t bb = ((const image_word_t *)b)->addr;
+  return (aa > bb) - (aa < bb);
+}
+
+static uint32_t *build_image(int *out_count, uint32_t *out_base) {
+  int total = num_assembled + num_data_words;
+  if (total == 0) { *out_count = 0; return NULL; }
+
+  image_word_t *items = malloc((size_t)total * sizeof(image_word_t));
+  int n = 0;
   for (int i = 0; i < num_assembled; i++) {
-    fprintf(output, "%08X\n", assembled[i].instruction);
+    items[n].addr = assembled[i].address;
+    items[n].val = assembled[i].instruction;
+    n++;
+  }
+  for (int i = 0; i < num_data_words; i++) {
+    items[n].addr = data_words[i].address;
+    items[n].val = data_words[i].value;
+    n++;
+  }
+  qsort(items, n, sizeof(image_word_t), cmp_image_word);
+
+  uint32_t base = items[0].addr;
+  uint32_t last = items[n - 1].addr;
+  int count = (int)((last - base) / 4) + 1;
+  // Guard against a pathological gap (e.g. a far .org) producing a huge image.
+  if (count < 0 || count > 4 * 1024 * 1024) {
+    fprintf(stderr,
+            "Warning: large address span (0x%X..0x%X); emitting words in order "
+            "without gap fill\n",
+            base, last);
+    uint32_t *seq = malloc((size_t)n * sizeof(uint32_t));
+    for (int i = 0; i < n; i++) seq[i] = items[i].val;
+    free(items);
+    *out_count = n;
+    *out_base = base;
+    return seq;
   }
 
-  // Write data words
-  for (int i = 0; i < num_data_words; i++) {
-    fprintf(output, "%08X\n", data_words[i].value);
+  uint32_t *img = calloc((size_t)count, sizeof(uint32_t));
+  for (int i = 0; i < n; i++) {
+    img[(items[i].addr - base) / 4] = items[i].val;
   }
+  free(items);
+  *out_count = count;
+  *out_base = base;
+  return img;
+}
+
+static void write_hex_output(FILE *output) {
+  int count;
+  uint32_t base;
+  uint32_t *img = build_image(&count, &base);
+  for (int i = 0; i < count; i++) {
+    fprintf(output, "%08X\n", img[i]);
+  }
+  free(img);
 }
 
 static void write_binary_output(FILE *output) {
-  // Write assembled instructions in little-endian (RISC-V native)
-  for (int i = 0; i < num_assembled; i++) {
-    uint32_t val = assembled[i].instruction;
-    fwrite(&val, 4, 1, output);
+  int count;
+  uint32_t base;
+  uint32_t *img = build_image(&count, &base);
+  for (int i = 0; i < count; i++) {
+    fwrite(&img[i], 4, 1, output); // little-endian (RISC-V native)
   }
-
-  // Write data words
-  for (int i = 0; i < num_data_words; i++) {
-    uint32_t val = data_words[i].value;
-    fwrite(&val, 4, 1, output);
-  }
+  free(img);
 }
 
 static void print_listing(void) {

@@ -52,7 +52,8 @@ module microprocessor_system (
 
     // Internal buses
     wire [31:0] cpu_addr_bus;
-    wire [31:0] cpu_data_bus;
+    wire [31:0] cpu_rdata;   // read data to CPU
+    wire [31:0] cpu_wdata;   // write data from CPU (stores)
     wire cpu_mem_read, cpu_mem_write;
     wire cpu_mem_ready;
     
@@ -70,58 +71,63 @@ module microprocessor_system (
     wire mem_ready;
     wire mem_enable;
     
-    // Internal memory (for testing) - 1MB mapped to lower addresses
-    reg [31:0] internal_memory [0:262143]; // 1MB / 4 bytes = 256K words
-    reg [31:0] mem_data_out_reg;
-    reg mem_ready_reg;
-    
-    // Status memory location for test results
-    reg [31:0] status_register;
-    
-    // Memory address decoding
-    wire accessing_internal_mem = (cpu_addr_bus < 32'h00100000); // First 1MB
-    wire accessing_external_mem = (cpu_addr_bus >= 32'h00100000);
-    wire accessing_status_reg = (cpu_addr_bus == 32'h00002000); // Status at 0x2000
+    // Internal memory: synchronous block RAM (infers FPGA EBR).
+    // MEM_AWORDS words of 32 bits. 15 -> 32K words = 128 KB (fits ECP5-45F/85F).
+    // The read is registered (1-cycle latency); the CPU adds a one-cycle wait
+    // state per read (see cpu_mem_ready below).
+    localparam integer MEM_AWORDS = 15;
+    localparam integer MEM_BYTES  = (1 << (MEM_AWORDS + 2)); // 128 KB
+    wire [31:0] ram_rdata;
+    reg         internal_read_d; // read data valid one cycle after request
 
-    // Store Logic for Byte/Halfword
+    // Status memory location for test results (legacy pass/fail convention)
+    reg [31:0] status_register;
+
+    // Memory address decoding
+    wire accessing_internal_mem = (cpu_addr_bus < MEM_BYTES);
+    wire accessing_external_mem = (cpu_addr_bus >= MEM_BYTES);
+    wire accessing_status_reg   = (cpu_addr_bus == 32'h00002000); // Status at 0x2000
+    wire internal_read          = cpu_mem_read && accessing_internal_mem;
+    wire internal_write         = cpu_mem_write && accessing_internal_mem && !accessing_status_reg;
+
+    // Store Logic for Byte/Halfword: replicate the store data across lanes and
+    // produce a per-byte write enable (BRAM-friendly; no read-modify-write).
     wire [1:0] byte_offset = cpu_addr_bus[1:0];
-    reg [31:0] write_mask;
+    reg [3:0]  mem_be;
     reg [31:0] shifted_data;
 
     always @(*) begin
-        shifted_data = cpu_data_bus;
-        write_mask = 32'hFFFFFFFF;
+        shifted_data = cpu_wdata;
+        mem_be = 4'b1111;
 
         case (mem_op_width)
             3'b000: begin // SB
-                shifted_data = {4{cpu_data_bus[7:0]}};
+                shifted_data = {4{cpu_wdata[7:0]}};
                 case (byte_offset)
-                    2'b00: write_mask = 32'h000000FF;
-                    2'b01: write_mask = 32'h0000FF00;
-                    2'b10: write_mask = 32'h00FF0000;
-                    2'b11: write_mask = 32'hFF000000;
+                    2'b00: mem_be = 4'b0001;
+                    2'b01: mem_be = 4'b0010;
+                    2'b10: mem_be = 4'b0100;
+                    2'b11: mem_be = 4'b1000;
                 endcase
             end
             3'b001: begin // SH
-                shifted_data = {2{cpu_data_bus[15:0]}};
-                case (byte_offset[1])
-                    1'b0: write_mask = 32'h0000FFFF;
-                    1'b1: write_mask = 32'hFFFF0000;
-                endcase
+                shifted_data = {2{cpu_wdata[15:0]}};
+                mem_be = byte_offset[1] ? 4'b1100 : 4'b0011;
             end
             default: begin // SW
-                shifted_data = cpu_data_bus;
-                write_mask = 32'hFFFFFFFF;
+                shifted_data = cpu_wdata;
+                mem_be = 4'b1111;
             end
         endcase
     end
-    
+
     // Instantiate CPU core
     cpu_core cpu_inst (
         .clk(clk),
         .rst_n(rst_n),
         .addr_bus(cpu_addr_bus),
-        .data_bus(cpu_data_bus),
+        .data_in(cpu_rdata),
+        .data_out(cpu_wdata),
         .mem_read(cpu_mem_read),
         .mem_write(cpu_mem_write),
         .mem_ready(cpu_mem_ready),
@@ -137,90 +143,68 @@ module microprocessor_system (
         .mem_op_width(mem_op_width)
     );
     
-    // Internal memory controller
+    // Block-RAM instance (word-addressed). Byte/halfword writes use the mask.
+    ram #(.AWORDS(MEM_AWORDS)) mem_inst (
+        .clk   (clk),
+        .addr  (cpu_addr_bus[MEM_AWORDS+1:2]),
+        .we    (internal_write),
+        .be    (mem_be),
+        .wdata (shifted_data),
+        .rdata (ram_rdata)
+    );
+
+    // Wait-state + status register.
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            mem_ready_reg <= 1'b0;
-            mem_data_out_reg <= 32'h00000000;
+            internal_read_d <= 1'b0;
             status_register <= 32'h00000000;
         end else begin
-            mem_ready_reg <= 1'b1; // Always ready for internal memory
-            
-            if (accessing_status_reg) begin
-                if (cpu_mem_write) begin
-                    status_register <= cpu_data_bus;
-                    $display("DEBUG: Status register write: 0x%08x", cpu_data_bus);
-                end
-            end else if (accessing_internal_mem) begin
-                if (cpu_mem_write) begin
-                    internal_memory[cpu_addr_bus[19:2]] <= (internal_memory[cpu_addr_bus[19:2]] & ~write_mask) | (shifted_data & write_mask);
-                    $display("DEBUG: Memory write at addr=0x%08x, word_addr=%d, data=0x%08x, mask=0x%08x", 
-                            cpu_addr_bus, cpu_addr_bus[19:2], shifted_data & write_mask, write_mask);
-                end
-                // Debug output for reads (data is provided combinationally)
-                if (cpu_mem_read && !cpu_mem_write) begin
-                    if (cpu_addr_bus < 32'h00001000) begin
-                        $display("DEBUG: Memory data read at addr=0x%08x, word_addr=%d, data=0x%08x", 
-                                cpu_addr_bus, cpu_addr_bus[19:2], internal_memory[cpu_addr_bus[19:2]]);
-                    end else begin
-                        $display("DEBUG: Memory instruction fetch at addr=0x%08x, word_addr=%d, data=0x%08x", 
-                                cpu_addr_bus, cpu_addr_bus[19:2], internal_memory[cpu_addr_bus[19:2]]);
-                    end
-                end
-            end else if (accessing_external_mem) begin
-                // Pass through to external memory
-                mem_ready_reg <= ext_mem_ready;
+            // Read data is valid the cycle after the read is requested.
+            internal_read_d <= internal_read;
+            if (accessing_status_reg && cpu_mem_write) begin
+                status_register <= cpu_wdata;
+`ifndef SYNTHESIS
+                $display("DEBUG: Status register write: 0x%08x", cpu_wdata);
+`endif
             end
         end
     end
+
+    // Read data mux -> CPU. Single-driver (no tri-state): the write path is a
+    // separate bus (cpu_wdata), so this is fully synthesizable.
+    assign cpu_rdata = accessing_status_reg   ? status_register :
+                       accessing_internal_mem ? ram_rdata :
+                       accessing_external_mem ? ext_data : 32'h00000000;
     
-    // Memory data bus handling - provide data combinationally for reads
-    assign cpu_data_bus = (cpu_mem_read && accessing_internal_mem) ? internal_memory[cpu_addr_bus[19:2]] :
-                         (cpu_mem_read && accessing_status_reg) ? status_register :
-                         (cpu_mem_read && accessing_external_mem) ? ext_data : 32'hZZZZZZZZ;
-    
-    // External memory interface
+    // External memory interface (unused on FPGA; drives the sim UART monitor).
     assign ext_addr = cpu_addr_bus;
-    assign ext_data = (cpu_mem_write && accessing_external_mem) ? cpu_data_bus : 32'hZZZZZZZZ;
+    assign ext_data = (cpu_mem_write && accessing_external_mem) ? cpu_wdata : 32'hZZZZZZZZ;
     assign ext_mem_read = cpu_mem_read && accessing_external_mem;
     assign ext_mem_write = cpu_mem_write && accessing_external_mem;
     assign ext_mem_enable = accessing_external_mem;
-    
-    // Memory ready signal
-    assign cpu_mem_ready = accessing_internal_mem ? mem_ready_reg : ext_mem_ready;
-    
+
+    // Memory ready: external uses ext_mem_ready; internal reads take one wait
+    // cycle (registered BRAM); internal writes and non-memory cycles are ready.
+    assign cpu_mem_ready = accessing_external_mem ? ext_mem_ready :
+                           internal_read          ? internal_read_d : 1'b1;
+
     // Interrupt handling (simplified)
     assign cpu_interrupt_req = external_interrupts;
-    
+
     // Status outputs
     assign system_halted = cpu_halted;
     assign pc_out = cpu_addr_bus; // Simplified - should be actual PC
-    
+
     // Debug outputs
     assign debug_pc = cpu_addr_bus;
-    assign debug_instruction = internal_memory[cpu_addr_bus[19:2]];
-    assign debug_reg_data = cpu_data_bus;
+    assign debug_instruction = ram_rdata;
+    assign debug_reg_data = cpu_rdata;
     assign debug_reg_addr = 5'b00001; // R1 for result
     assign debug_result = status_register; // Output status register value
     assign debug_halted = cpu_halted;
-    
-    // Initialize internal memory with program
-    integer i;
-    initial begin
-        // Initialize memory to zero
-        for (i = 0; i < 262144; i = i + 1) begin
-            internal_memory[i] = 32'h00000000;
-        end
-        
-        // Default test program loaded at 0x8000 (word address 0x2000)
-        // LOADI R1, #42 (Load immediate 42 into R1)
-        // LOADI R2, #10 (Load immediate 10 into R2) 
-        // ADD R3, R1, R2 (Add R1 and R2, store in R3)
-        // HALT
-        internal_memory[32768] = 32'h2001002A; // LOADI R1, #42 at 0x8000
-        internal_memory[32769] = 32'h2002000A; // LOADI R2, #10 at 0x8004
-        internal_memory[32770] = 32'h00031102; // ADD R3, R1, R2 at 0x8008
-        internal_memory[32771] = 32'hF0000000; // HALT at 0x800C
-    end
+
+    // Program contents come from the block RAM: on real hardware via ram's
+    // INIT_FILE (baked into the bitstream); in simulation the testbench loads a
+    // per-test hex image with $readmemh into mem_inst.mem.
 
 endmodule

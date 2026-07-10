@@ -52,6 +52,14 @@ int main(int argc, char** argv) {
         if (strcmp(argv[i], "-o") == 0 && i + 1 < argc) {
             output_file = argv[i + 1];
             i++; // Skip next argument
+        } else if (strcmp(argv[i], "-os") == 0) {
+            // Emit an AruviOS-hosted program: I/O via ecall syscalls, OS-provided stack.
+            g_os_target = 1;
+        } else if (strcmp(argv[i], "--heap-base") == 0 && i + 1 < argc) {
+            // Override the malloc bump-allocator base (hex or decimal). Needed for
+            // the AruviX SoC, whose 128 KB RAM can't reach the default 0x80180000.
+            g_heap_base = (unsigned int)strtoul(argv[i + 1], NULL, 0);
+            i++;
         }
     }
     

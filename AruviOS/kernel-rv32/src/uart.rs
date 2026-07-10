@@ -125,6 +125,54 @@ mod hw {
     }
 }
 
+// ─── AruviX synthesizable SoC UART (fpga/aruvix_soc.v) ────────────────────────
+//
+// This matches the *real* RTL we built, not the older uart.v above:
+//   +0 (TX):  store a byte -> serial out;  load -> {31'b0, busy}
+//   +4 (RX):  load -> {23'b0, valid(bit8), byte[7:0]};  the load itself clears
+//             valid (the SoC uses the read strobe as rd_ack), so a single read
+//             atomically fetches the byte and consumes it.
+// There is nothing to configure — no baud/ctrl registers — so init() is a no-op.
+
+#[cfg(feature = "aruvix-soc")]
+mod hw {
+    use super::platform;
+
+    const TX: usize = 0x0;
+    const RX: usize = 0x4;
+
+    const TX_BUSY: u32 = 1 << 0;
+    const RX_VALID: u32 = 1 << 8;
+
+    #[inline]
+    fn reg(off: usize) -> *mut u32 {
+        (platform::UART_BASE + off) as *mut u32
+    }
+
+    pub fn init() {}
+
+    pub fn putc(c: u8) {
+        unsafe {
+            let tx = reg(TX);
+            // Spin until the transmitter is idle (busy bit clear)
+            while tx.read_volatile() & TX_BUSY != 0 {}
+            tx.write_volatile(c as u32);
+        }
+    }
+
+    pub fn getc() -> Option<u8> {
+        unsafe {
+            // A single read returns {valid, byte} and consumes the byte.
+            let w = reg(RX).read_volatile();
+            if w & RX_VALID != 0 {
+                Some((w & 0xff) as u8)
+            } else {
+                None
+            }
+        }
+    }
+}
+
 // ─── Public API ─────────────────────────────────────────────────────────────
 
 /// Initialize the UART hardware.
