@@ -74,6 +74,12 @@ Both footprints will be provided in parallel:
 
 Do not route 3 A through a solderless breadboard.
 
+Assembly note: this revision uses through-hole footprints for the output
+terminal block, pin headers, plated test points, and mounting holes. It is
+suitable for a mixed-technology build or hand-installed output hardware. If the
+fabrication target is pure SMT automated assembly, replace `J2`, `J3`, `J4`,
+and the plated test-point footprints with SMT equivalents before ordering.
+
 ## Layout constraints
 
 - Keep `U1` close to the receptacle and route CC1/CC2 directly without stubs.
@@ -83,6 +89,55 @@ Do not route 3 A through a solderless breadboard.
 - Put the TVS at the connector side of the protected power path.
 - Preserve the USB4105 board-edge and mechanical keepout requirements from
   the manufacturer drawing.
+
+## PCB layout and fabrication status
+
+- PCB file: `usb-c-5v-breakout.kicad_pcb`.
+- Reproducible layout generator: `generate_pcb.py`.
+- Stackup: 4 copper layers (`F.Cu`, `In1.Cu`, `In2.Cu`, `B.Cu`).
+- Minimum routed rule set used by this revision: 0.10 mm clearance, 0.10 mm
+  minimum track, 0.45 mm via diameter, 0.20 mm via drill, and 0.15 mm hole
+  clearance / hole-to-hole clearance.
+- KiCad DRC, including zone refill: 0 violations and 0 unconnected pads. The
+  saved report is `reports/drc.rpt`.
+- Fabrication outputs are under `fab/`:
+  - `fab/gerbers/` for Gerbers and Gerber job file;
+  - `fab/drill/` for Excellon drill, drill map, and drill report;
+  - `fab/assembly/` for BOM copy and pick-and-place CSV;
+  - `fab/review/` for top, bottom, and internal-layer SVG review plots.
+
+## USB4105 footprint review
+
+The selected footprint is KiCad's GCT-specific
+`Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal`, used
+with `USB4105-GF-A-120`.
+
+GCT's product page identifies the USB4105 as a 16-contact USB Type-C
+receptacle/socket, USB 2.0, horizontal, surface-mount, top-mount connector with
+through-hole shell stakes and locating pegs. The same page lists the VBUS pin
+group at 5 A and the GND pin group at 6.25 A, so the connector rating is not
+the limiting item for the 3 A target.
+
+The exact GCT drawing PDF should still be used for final mechanical sign-off
+before production. During this review, the official drawing download was
+blocked by the vendor site, so the check was limited to the GCT product-page
+metadata and the GCT-specific KiCad footprint geometry.
+
+## Power-path review notes
+
+- The protected high-current path uses the USB-C VBUS pins, the TPS259470A
+  eFuse, and the terminal-block output `J2`.
+- The route uses wide copper where the connector and eFuse geometry allows,
+  with short unavoidable neck-downs at the USB-C contacts and the TPS259470A
+  IN/OUT pads.
+- `J2` is the intended load-test output for high-current use. `J3` is only for
+  low-current breadboard experiments.
+- `C3` sets the eFuse dV/dt ramp and `C5` is the initial output capacitance.
+  Final inrush behavior must be verified on hardware with the intended cable,
+  source, and load.
+- Thermal behavior is layout-reviewed only. Before production, run a 3 A
+  continuous-load temperature-rise test and check the eFuse package, USB-C
+  connector, terminal block, and VBUS/VOUT copper near the package neck-downs.
 
 ## Design review checklist
 
@@ -95,14 +150,20 @@ Do not route 3 A through a solderless breadboard.
 - [x] Run KiCad 10 ERC with zero violations.
 - [x] Create the TI RPW0010A eFuse footprint from manufacturer land-pattern
   drawing 4225183/A.
-- [ ] Review connector footprint against the GCT drawing.
-- [ ] Complete PCB layout and run DRC.
-- [ ] Review inrush/capacitance and thermal behavior.
-- [ ] Generate and inspect fabrication outputs.
+- [x] Cross-check the selected GCT-specific USB4105 footprint against GCT's
+  product-page metadata and current ratings.
+- [ ] Perform final USB4105 mechanical sign-off against the exact GCT drawing
+  PDF before production.
+- [x] Complete PCB layout and run DRC.
+- [x] Review inrush/capacitance, thermal risks, and the 3 A copper path at
+  layout level.
+- [ ] Bench-validate inrush waveform, current-limit behavior, and thermal rise
+  at 3 A on prototype hardware.
+- [x] Generate and inspect fabrication outputs.
 
 ## Primary references
 
-- GCT USB4105 product page and USB4105 series product specification.
+- GCT USB4105 product page: <https://gct.co/connector/usb4105>.
 - TI TUSB320LAI datasheet.
 - TI TPS25947 family datasheet.
 - USB Type-C specification for sink `Rd`, attach behavior, and current limits.
