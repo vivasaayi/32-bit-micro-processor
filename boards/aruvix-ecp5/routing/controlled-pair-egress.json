@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "strategy": "paired-through-via",
-  "via_keepouts_mm": [[144.4, 123.8]],
+  "via_keepouts_mm": [[142.0, 105.4], [142.0, 106.2], [144.4, 123.8]],
   "pairs": [
     {
       "name": "HDMI_D0",
@@ -21,7 +21,7 @@
     {
       "name": "HDMI_CLK",
       "balls": ["F1", "F2"],
-      "sites_mm": [[139.6, 109.4], [140.4, 109.4]]
+      "sites_mm": [[139.6, 110.2], [140.4, 110.2]]
     },
     {
       "name": "SFP_TX",

@@ -74,6 +74,7 @@ def dogbone_sites(
     center_y = pcbnew.ToMM(u1.GetPosition().y)
     options: dict[str, list[tuple[float, float]]] = {}
     direct_top: list[str] = []
+    locked_sites = controlled_pair_keepouts()
     for pad in u1.Pads():
         ball = pad.GetNumber()
         row = ball_rows.get(ball)
@@ -106,7 +107,7 @@ def dogbone_sites(
 
     def assign(ball: str, seen: set[tuple[float, float]]) -> bool:
         for site in options[ball]:
-            if site in seen:
+            if site in seen or site in locked_sites:
                 continue
             seen.add(site)
             prior = site_to_ball.get(site)

@@ -10,7 +10,7 @@ approved for fabrication**.
 - Back-side footprints: 206
 - Reserved assigned-signal dogbone sites: 56
 - Reserved controlled-pair dogbone sites: 10
-- Reserved controlled-pair corridor keepouts: 1
+- Reserved controlled-pair corridor keepouts: 3
 - Reserved power/ground dogbone sites: 229
 - Unplaced footprints: 0
 - Unlocked footprints: 0

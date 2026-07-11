@@ -142,7 +142,10 @@ provide cleaner power distribution and routing margin.
   `layout/working-layout-report.md`; provisional plane geometry and coverage
   are recorded in `layout/provisional-plane-regions.json` and
   `layout/plane-region-coverage.csv`, with pair-exit evidence in
-  `layout/controlled-pair-corridor-audit.csv`
+  `layout/controlled-pair-corridor-audit.csv`; local escape geometry is sourced
+  from `routing/controlled-pair-local-routes.json` and reported in
+  `layout/controlled-pair-local-routes.csv`, with compensation requirements in
+  `layout/controlled-pair-local-lengths.csv`
 - FPGA ball map: `pinout/u1-ball-map.csv`
 - SERDES/SFP+ contract: `serdes-plan.md`
 - Boot and recovery contract: `configuration-plan.md`
