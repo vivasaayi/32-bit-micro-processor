@@ -102,6 +102,7 @@ provide cleaner power distribution and routing margin.
 - ECP5 reference constraints: `../../fpga/board_r1.lpf`
 - Open-source build flow: `../../fpga/Makefile`
 - FPGA power baseline: `power-plan.md`
+- PCB layout readiness: `pcb-layout-plan.md`
 - FPGA ball map: `pinout/u1-ball-map.csv`
 - SERDES/SFP+ contract: `serdes-plan.md`
 - Boot and recovery contract: `configuration-plan.md`
@@ -147,6 +148,10 @@ provide cleaner power distribution and routing margin.
 - [ ] Decide whether to make the FT2232H practice board first.
 - [x] Create an openable KiCad 10 project, review cover sheet, and provisional
       six-layer PCB shell with the CABGA554 U1 footprint.
+- [x] Capture the Rev-A PCB layout-readiness baseline: six-layer target,
+      placement order, CABGA554 escape assumptions, and release gates.
+- [ ] Obtain fabricator stackup/impedance geometry and enter final netclasses
+      before real component placement.
 - [x] Add nine subsystem sheets and place U1 units 1-12 exactly once, with all
       symbol pin endpoints snapped to the KiCad connection grid.
 - [x] Capture the protected-5-V to 3.3/1.2/2.5 V buck tree with 3.3-V-first

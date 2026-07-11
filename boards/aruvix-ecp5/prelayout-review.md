@@ -47,7 +47,7 @@ route, timing, and bitstream packing passed with these reported margins:
 | USB-C debug and board power | FT2232H data path plus TPS25751AD SafeMode sink, EEPROM, CC/VBUS protection, protected PPHV handoff, and first 5 V / 3 A-only full-flash image captured | Program/read back U10, resolve TI-export identity/PR-swap metadata, and complete TI checklist review |
 | SERDES/SFP+ | DCU0 channel-0 interface and selectable unused-DCU options captured | Lattice written unused-DCU ruling, loopback bitstream, connector/cage footprint audit |
 | HDMI/microSD/PS2/UI/PMOD | Electrical capture and ball assignments complete | Connector mechanical audit, board-edge placement, prototype bring-up |
-| PCB | U1-only six-layer placement shell has no DRC violations | Full component placement, stackup, impedance rules, routing, BOM, fabrication outputs |
+| PCB | U1-only six-layer placement shell has no DRC violations; layout-readiness plan captured | Fabricator stackup, final impedance rules, full component placement, routing, BOM, fabrication outputs |
 
 ## Fabrication blockers
 

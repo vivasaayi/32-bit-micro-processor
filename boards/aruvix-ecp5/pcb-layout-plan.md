@@ -1,0 +1,97 @@
+# PCB layout plan
+
+Status: **layout-readiness baseline; not fabrication release**.
+
+The current PCB is a 100 x 70 mm placement shell with only U1 placed. Rev A
+should not move to full placement until the fabricator stackup, BGA escape
+rules, connector mechanicals, and power-current assumptions are reviewed
+together.
+
+## Stackup target
+
+Use a six-layer controlled-impedance board unless the selected fabricator
+proposes a clearly better equivalent stack. The working target is:
+
+| Layer | Use | Notes |
+| --- | --- | --- |
+| L1 F.Cu | Components and short signal breakout | USB2, clocks, local passives, short fanout |
+| L2 In1.Cu | Solid ground reference | Primary return plane for L1 and L3 |
+| L3 In2.Cu | Signal | BGA escape and slower board-level routing |
+| L4 In3.Cu | Power | 5 V protected, 3.3 V, 1.2 V, 2.5 V, filtered DCU islands |
+| L5 In4.Cu | Solid ground reference | Return plane for L4/L6 and stitching shield regions |
+| L6 B.Cu | Signal and secondary passives | BGA escape, low-speed routing, optional bottom decoupling |
+
+Do not finalize trace widths from generic calculators. Ask the fabricator for
+the real dielectric thickness, copper weight, soldermask model, minimum laser
+or mechanical drill, annular ring, BGA pad-stack limits, and controlled
+impedance coupon options. Set KiCad netclass geometry only after that response.
+
+Initial impedance goals:
+
+- USB 2.0 D+/D-: 90 ohm differential.
+- HDMI pseudo-differential and SFP+/DCU pairs: 100 ohm differential.
+- 25 MHz and 125 MHz clocks: continuous reference plane, no test stubs.
+- Power routing: size by current and temperature rise, not default KiCad width.
+
+## Placement order
+
+1. Lock the board-edge connector strategy: USB-C J3, HDMI J4, microSD J5,
+   PS/2 J6, SFP+ J7/cage, and PMODs.
+2. Place U1 so the SFP+/DCU, HDMI, FT2232H, SPI flash, and PMOD banks escape
+   without crossing avoidable power regions.
+3. Place the USB-C power/data cluster: J3, TPS25751AD, VBUS clamp, CC
+   capacitors, PPHV capacitors, U10 EEPROM, J9 programming header, FT2232H USB
+   ESD, and FT2232H.
+4. Place the buck regulators as a compact power island fed only from
+   `+5V_PROTECTED`. Keep switch loops off the SFP+, HDMI, clocks, and DCU
+   reference region.
+5. Place FPGA decoupling by rail and quadrant before routing signals. The
+   dense 1.2 V and ground balls drive the escape strategy.
+6. Place the boot flash and recovery JTAG header near their assigned U1 balls.
+7. Place clocks last only if there is still a short, direct route to the
+   assigned pins; otherwise move U1 or the relevant connector block.
+
+## CABGA554 escape
+
+The U1 footprint uses 0.4 mm lands on a 0.8 mm pitch depopulated CABGA554
+pattern. Treat the current footprint as structurally generated but still
+requiring independent land-pattern review before fabrication.
+
+Working assumptions until the fabricator responds:
+
+- Prefer dogbone fanout for inner balls unless via-in-pad is explicitly chosen
+  with filled/capped process control and assembly sign-off.
+- Keep every ground ball tied to L2/L5 with short, direct vias.
+- Avoid routing high-current power through narrow BGA escape necks; enter the
+  FPGA power regions from planes with local via arrays.
+- Do not consume all escape channels with reserved PMOD and UI nets before
+  SFP+, clocks, configuration, and power are proven routable.
+- Preserve the DNP unused-DCU strap options until Lattice gives written
+  guidance.
+
+## Region constraints
+
+- USB-C/FTDI/PD: one compact board-edge region. Raw `USB_VBUS_RAW` must stay
+  physically distinct from post-contract `+5V_PROTECTED`.
+- SFP+: board edge, shortest DCU0 channel-0 path, no probing pads, no
+  unnecessary layer changes, clear of regulator switch nodes.
+- HDMI: board edge, four controlled differential routes, ESD at connector,
+  AC-coupling close to the intended side after placement review.
+- microSD and PS/2: board edge with insertion/plug clearance proven from the
+  manufacturer drawings.
+- PMODs: edge-accessible, 3.3 V only, with power protection close to headers.
+- Clocks: place oscillators close to U1 balls A2 and the DCU0 REFCLK pins with
+  uninterrupted return paths.
+
+## Release gates
+
+- Fabricator stackup and impedance table accepted and entered into KiCad.
+- CABGA554 footprint and pad stack reviewed against Lattice and assembly
+  process limits.
+- Connector/cage drawings checked against board edge, courtyard, insertion
+  direction, and keep-outs.
+- Lattice Power Calculator result reviewed against the 15 W USB-C budget.
+- USB-C PD image programmed/read back on U10 and insufficient-source behavior
+  verified.
+- Full ERC/DRC, grouped BOM, assembly notes, and independent schematic/layout
+  review complete.
