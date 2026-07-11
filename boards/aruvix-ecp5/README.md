@@ -70,6 +70,9 @@ Regenerate and validate with:
 python3 tools/generate_device.py --check
 python3 tools/generate_schematic_skeleton.py
 python3 tools/audit_prelayout.py
+python3 tools/generate_placement_manifest.py --check
+KICAD_PYTHON=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3.9
+"$KICAD_PYTHON" tools/generate_placement_board.py
 make -C ../../fpga board-reva
 ```
 
@@ -107,6 +110,10 @@ provide cleaner power distribution and routing margin.
 - Open-source build flow: `../../fpga/Makefile`
 - FPGA power baseline: `power-plan.md`
 - PCB layout readiness: `pcb-layout-plan.md`
+- Fabricator stackup request: `fabrication/stackup-request.md`
+- Placement manifest: `placement/placement-manifest.csv`
+- Populated placement staging board:
+  `placement/aruvix-ecp5-placement-staging.kicad_pcb`
 - FPGA ball map: `pinout/u1-ball-map.csv`
 - SERDES/SFP+ contract: `serdes-plan.md`
 - Boot and recovery contract: `configuration-plan.md`

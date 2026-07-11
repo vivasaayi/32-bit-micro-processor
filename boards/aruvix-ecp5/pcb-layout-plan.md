@@ -7,6 +7,18 @@ should not move to full placement until the fabricator stackup, BGA escape
 rules, connector mechanicals, and power-current assumptions are reviewed
 together.
 
+`placement/placement-manifest.csv` is generated from the root KiCad XML
+netlist and is the pre-placement inventory for every schematic component. Run
+`python3 tools/generate_placement_manifest.py` after schematic changes; its
+footprint audit must pass before updating the PCB from the schematic.
+
+`placement/aruvix-ecp5-placement-staging.kicad_pcb` is a generated review
+board containing the full schematic footprint and net inventory. U1 stays at
+the provisional datum; all other parts are tiled outside the outline. Use it
+to review footprint loading, ratsnest connectivity, and placement grouping.
+Do not route it or replace the production PCB until the stackup and connector
+mechanicals are accepted.
+
 ## Stackup target
 
 Use a six-layer controlled-impedance board unless the selected fabricator
@@ -86,6 +98,7 @@ Working assumptions until the fabricator responds:
 ## Release gates
 
 - Fabricator stackup and impedance table accepted and entered into KiCad.
+- Generated placement manifest is current and every footprint resolves.
 - CABGA554 footprint and pad stack reviewed against Lattice and assembly
   process limits.
 - Connector/cage drawings checked against board edge, courtyard, insertion
