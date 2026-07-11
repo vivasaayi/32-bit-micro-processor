@@ -40,6 +40,11 @@ through-via candidate for every required ground, core, bank, and used-DCU0
 supply ball. It proves local plane-entry capacity only; actual plane zones and
 PDN validation remain outstanding.
 
+`layout/aruvix-ecp5-reva-working.kicad_pcb` is the single canonical working
+PCB for review. It combines placement, assigned-signal fanout, required
+power/ground plane entry, and paired-via HDMI/SFP-TX egress. Trial boards remain
+as reproducible evidence; new routing work advances the canonical working PCB.
+
 ## Stackup target
 
 Use a six-layer controlled-impedance board unless the selected fabricator

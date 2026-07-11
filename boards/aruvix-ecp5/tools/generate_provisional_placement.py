@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pcbnew
 
-from generate_placement_board import point
+from generate_placement_board import load_provisional_netclass_assignments, point
 from generate_placement_manifest import ROOT
 
 
@@ -22,6 +22,7 @@ OUTPUT = ROOT / "placement" / "aruvix-ecp5-provisional-placement.kicad_pcb"
 REPORT = ROOT / "placement" / "provisional-placement-report.md"
 BASE_PROJECT = ROOT / "aruvix-ecp5.kicad_pro"
 BALL_MAP = ROOT / "pinout" / "u1-ball-map.csv"
+CONTROLLED_PAIR_EGRESS = ROOT / "routing" / "controlled-pair-egress.json"
 EDGE_REFERENCES = {"J1", "J3", "J4", "J5", "J6", "J7", "J8"}
 BOARD_BOUNDS = (100.0, 80.0, 200.0, 150.0)
 DOGBONE_TREATMENTS = {"ACTIVE", "FIXED", "RESERVED", "ROUTED"}
@@ -66,10 +67,7 @@ def dogbone_sites(
 ) -> tuple[dict[str, tuple[float, float]], list[str]]:
     with BALL_MAP.open(newline="", encoding="ascii") as source:
         ball_rows = {row["Ball"]: row for row in csv.DictReader(source)}
-    project = json.loads(BASE_PROJECT.read_text(encoding="utf-8"))
-    class_assignments = project.get("net_settings", {}).get(
-        "netclass_assignments", {}
-    )
+    class_assignments = load_provisional_netclass_assignments()
 
     u1 = footprints["U1"]
     center_x = pcbnew.ToMM(u1.GetPosition().x)
@@ -136,8 +134,17 @@ def power_dogbone_sites(
     with BALL_MAP.open(newline="", encoding="ascii") as source:
         ball_rows = {row["Ball"]: row for row in csv.DictReader(source)}
     signal_sites, _ = dogbone_sites(footprints)
+    controlled_sites = controlled_pair_sites()
+    controlled_keepouts = controlled_pair_keepouts()
     site_to_ball = {site: f"SIGNAL:{ball}" for ball, site in signal_sites.items()}
+    site_to_ball.update(
+        {site: f"CONTROLLED:{ball}" for ball, site in controlled_sites.items()}
+    )
+    site_to_ball.update(
+        {site: f"KEEP_OUT:{index}" for index, site in enumerate(controlled_keepouts)}
+    )
     locked_sites = set(site_to_ball)
+    reserved_prefixes = ("SIGNAL:", "CONTROLLED:", "KEEP_OUT:")
 
     u1 = footprints["U1"]
     center_x = pcbnew.ToMM(u1.GetPosition().x)
@@ -172,7 +179,8 @@ def power_dogbone_sites(
             seen.add(site)
             prior = site_to_ball.get(site)
             if prior is None or (
-                not prior.startswith("SIGNAL:") and assign(prior, seen)
+                not prior.startswith(reserved_prefixes)
+                and assign(prior, seen)
             ):
                 site_to_ball[site] = ball
                 return True
@@ -186,8 +194,38 @@ def power_dogbone_sites(
     return {
         ball: site
         for site, ball in site_to_ball.items()
-        if not ball.startswith("SIGNAL:")
+        if not ball.startswith(reserved_prefixes)
     }
+
+
+def controlled_pair_sites() -> dict[str, tuple[float, float]]:
+    source = json.loads(CONTROLLED_PAIR_EGRESS.read_text(encoding="ascii"))
+    if source.get("schema") != 1:
+        raise ValueError("unsupported controlled-pair egress schema")
+    sites: dict[str, tuple[float, float]] = {}
+    for pair in source.get("pairs", []):
+        balls = pair.get("balls", [])
+        pair_sites = pair.get("sites_mm", [])
+        if len(balls) != 2 or len(pair_sites) != 2:
+            raise ValueError(f"controlled pair {pair.get('name')} must have two balls and sites")
+        for ball, site in zip(balls, pair_sites):
+            if ball in sites:
+                raise ValueError(f"controlled-pair ball is repeated: {ball}")
+            sites[ball] = (float(site[0]), float(site[1]))
+    if len(set(sites.values())) != len(sites):
+        raise ValueError("controlled-pair egress has duplicate via sites")
+    return sites
+
+
+def controlled_pair_keepouts() -> set[tuple[float, float]]:
+    source = json.loads(CONTROLLED_PAIR_EGRESS.read_text(encoding="ascii"))
+    keepouts = {
+        (float(site[0]), float(site[1]))
+        for site in source.get("via_keepouts_mm", [])
+    }
+    if keepouts.intersection(controlled_pair_sites().values()):
+        raise ValueError("controlled-pair keepout overlaps a pair via site")
+    return keepouts
 
 
 def body_box(footprint: pcbnew.FOOTPRINT) -> tuple[float, float, float, float]:
@@ -382,6 +420,8 @@ def place_blocks(
             )
 
     assigned_dogbones, _ = dogbone_sites(footprints)
+    assigned_controlled_dogbones = controlled_pair_sites()
+    controlled_keepouts = controlled_pair_keepouts()
     assigned_power_dogbones = power_dogbone_sites(footprints)
     dogbone_radius = DOGBONE_VIA_DIAMETER / 2 + DOGBONE_CLEARANCE
     dogbone_obstacles = [
@@ -395,7 +435,13 @@ def place_blocks(
             ),
         )
         for ball, (x_position, y_position) in (
-            assigned_dogbones | assigned_power_dogbones
+            assigned_dogbones
+            | assigned_controlled_dogbones
+            | {
+                f"CONTROLLED_KEEP_OUT_{index}": site
+                for index, site in enumerate(controlled_keepouts)
+            }
+            | assigned_power_dogbones
         ).items()
     ]
 
@@ -478,6 +524,9 @@ def place_blocks(
 
 def write_project(output: Path) -> None:
     project = json.loads(BASE_PROJECT.read_text(encoding="utf-8"))
+    project.setdefault("net_settings", {})[
+        "netclass_assignments"
+    ] = load_provisional_netclass_assignments()
     project_path = output.with_suffix(".kicad_pro")
     project["meta"]["filename"] = project_path.name
     project_path.write_text(
@@ -496,6 +545,8 @@ def write_report(
     )
     back_count = len(footprints) - front_count
     assigned_dogbones, _ = dogbone_sites(footprints)
+    assigned_controlled_dogbones = controlled_pair_sites()
+    controlled_keepouts = controlled_pair_keepouts()
     assigned_power_dogbones = power_dogbone_sites(footprints)
     lines = [
         "# Provisional placement report",
@@ -509,6 +560,8 @@ def write_report(
         f"- Front-side footprints: {front_count}",
         f"- Back-side footprints: {back_count}",
         f"- Reserved assigned-signal dogbone sites: {len(assigned_dogbones)}",
+        f"- Reserved controlled-pair dogbone sites: {len(assigned_controlled_dogbones)}",
+        f"- Reserved controlled-pair corridor keepouts: {len(controlled_keepouts)}",
         f"- Reserved power/ground dogbone sites: {len(assigned_power_dogbones)}",
         "- Unplaced footprints: 0",
         "- Unlocked footprints: 0",

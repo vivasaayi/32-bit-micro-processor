@@ -11,7 +11,11 @@ from pathlib import Path
 
 import pcbnew
 
-from generate_placement_board import point, set_uuid
+from generate_placement_board import (
+    load_provisional_netclass_assignments,
+    point,
+    set_uuid,
+)
 from generate_placement_manifest import ROOT
 from generate_provisional_placement import (
     BALL_MAP,
@@ -34,7 +38,11 @@ U1_LAND_DIAMETER = 0.4
 
 
 def project_data() -> dict:
-    return json.loads(BASE_PROJECT.read_text(encoding="utf-8"))
+    project = json.loads(BASE_PROJECT.read_text(encoding="utf-8"))
+    project.setdefault("net_settings", {})[
+        "netclass_assignments"
+    ] = load_provisional_netclass_assignments()
+    return project
 
 
 def assigned_classes(project: dict, net_name: str) -> list[str]:

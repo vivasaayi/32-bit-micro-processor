@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "strategy": "paired-through-via",
+  "via_keepouts_mm": [[144.4, 123.8]],
+  "pairs": [
+    {
+      "name": "HDMI_D0",
+      "balls": ["C1", "C2"],
+      "sites_mm": [[139.6, 107.0], [140.4, 107.0]]
+    },
+    {
+      "name": "HDMI_D2",
+      "balls": ["E1", "D2"],
+      "sites_mm": [[139.6, 108.6], [140.4, 108.6]]
+    },
+    {
+      "name": "HDMI_D1",
+      "balls": ["D3", "D4"],
+      "sites_mm": [[141.2, 107.8], [142.0, 107.8]]
+    },
+    {
+      "name": "HDMI_CLK",
+      "balls": ["F1", "F2"],
+      "sites_mm": [[139.6, 109.4], [140.4, 109.4]]
+    },
+    {
+      "name": "SFP_TX",
+      "balls": ["AD7", "AD8"],
+      "sites_mm": [[144.4, 123.0], [145.2, 123.0]]
+    }
+  ]
+}

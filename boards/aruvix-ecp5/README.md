@@ -76,6 +76,7 @@ KICAD_PYTHON=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/
 "$KICAD_PYTHON" tools/generate_provisional_placement.py
 "$KICAD_PYTHON" tools/generate_bga_escape_trial.py
 "$KICAD_PYTHON" tools/generate_power_escape_trial.py
+"$KICAD_PYTHON" tools/generate_working_layout.py
 make -C ../../fpga board-reva
 ```
 
@@ -117,6 +118,8 @@ provide cleaner power distribution and routing margin.
 - Fabricator selection: `fabrication/fabricator-selection.md`
 - RFQ cover note: `fabrication/rfq-cover-note.md`
 - Provisional layout assumptions: `fabrication/provisional-layout-profile.md`
+- Generator-owned provisional per-net rules:
+  `fabrication/provisional-netclass-assignments.json`
 - Placement manifest: `placement/placement-manifest.csv`
 - Populated placement staging board:
   `placement/aruvix-ecp5-placement-staging.kicad_pcb`
@@ -134,6 +137,12 @@ provide cleaner power distribution and routing margin.
   `routing/aruvix-ecp5-power-escape-trial.kicad_pcb`,
   `routing/power-escape-trial.csv`, and
   `routing/power-escape-trial-report.md`
+- Canonical generated working PCB:
+  `layout/aruvix-ecp5-reva-working.kicad_pcb` with status in
+  `layout/working-layout-report.md`; provisional plane geometry and coverage
+  are recorded in `layout/provisional-plane-regions.json` and
+  `layout/plane-region-coverage.csv`, with pair-exit evidence in
+  `layout/controlled-pair-corridor-audit.csv`
 - FPGA ball map: `pinout/u1-ball-map.csv`
 - SERDES/SFP+ contract: `serdes-plan.md`
 - Boot and recovery contract: `configuration-plan.md`

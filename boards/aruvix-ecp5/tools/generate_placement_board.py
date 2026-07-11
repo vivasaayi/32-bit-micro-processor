@@ -24,6 +24,7 @@ from generate_placement_manifest import (
 
 BASE_BOARD = ROOT / "aruvix-ecp5.kicad_pcb"
 BASE_PROJECT = ROOT / "aruvix-ecp5.kicad_pro"
+NETCLASS_ASSIGNMENTS = ROOT / "fabrication" / "provisional-netclass-assignments.json"
 OUTPUT = ROOT / "placement" / "aruvix-ecp5-placement-staging.kicad_pcb"
 PROJECT_ROOT_UUID = "bc8a17bd-301f-5fb2-8cc5-b795d462405b"
 
@@ -153,6 +154,7 @@ def validate_saved_board(
 def write_staging_project(output: Path, xml_root: ET.Element) -> None:
     project = json.loads(BASE_PROJECT.read_text(encoding="utf-8"))
     net_settings = project.get("net_settings", {})
+    net_settings["netclass_assignments"] = load_provisional_netclass_assignments()
     classes = {
         net_class.get("name", "") for net_class in net_settings.get("classes", [])
     }
@@ -184,6 +186,16 @@ def write_staging_project(output: Path, xml_root: ET.Element) -> None:
         json.dumps(project, indent=2, ensure_ascii=True) + "\n",
         encoding="ascii",
     )
+
+
+def load_provisional_netclass_assignments() -> dict[str, list[str]]:
+    source = json.loads(NETCLASS_ASSIGNMENTS.read_text(encoding="ascii"))
+    if source.get("schema") != 1:
+        raise ValueError("unsupported provisional netclass-assignment schema")
+    assignments = source.get("assignments")
+    if not isinstance(assignments, dict):
+        raise ValueError("provisional netclass assignments must be an object")
+    return assignments
 
 
 def populate_board(netlist: Path, output: Path) -> tuple[int, int, int]:
