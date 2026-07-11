@@ -1,0 +1,48 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * usb-c pd trigger rev 0.1 behavioral sanity model
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vset5                                    1e-07
+vset9                                      0.3
+vset12                                   0.604
+vset15                                     1.1
+vset20                                    1.91
+highline                                    21
+ov                                      1.1413
+sense                                     3.15
+selected                                     5
+enabled                                      1
+contract                                     5
+ramp                                         0
+vramp#branch                                 0
+ven#branch                                   0
+vsel#branch                             -5e-06
+vhigh#branch                      -0.000106868
+
+
+No. of Data Rows : 7568
+vset_5              =  1.00000e-07
+vset_9              =  3.00000e-01
+vset_12             =  6.04000e-01
+vset_15             =  1.10000e+00
+vset_20             =  1.91000e+00
+ov_at_21v           =  1.14130e+00
+sense_at_21v        =  3.15000e+00
+contract_5          =  5.00000e+00
+gap_5_to_9_max      =  0.00000e+00 at=  4.98900e-03
+contract_9          =  9.00000e+00
+gap_9_to_20_max     =  0.00000e+00 at=  9.98938e-03
+contract_20         =  2.00000e+01
+ramp_current_min    =  -6.06061e-02 at=  3.99741e-03
+ngspice-46 done

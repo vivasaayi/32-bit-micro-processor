@@ -1,0 +1,10 @@
+__pycache__/
+qa/__pycache__/
+
+# This module intentionally versions its small, reviewable release evidence
+# even though the repository-wide ignore file excludes these extensions.
+!manufacturing/board-statistics.rpt
+!manufacturing/drills/drill-report.txt
+!manufacturing/usb-c-pd-trigger-rev0.1-prototype-fab.zip
+!qa/ngspice.log
+!qa/evidence/tool-runs.log
