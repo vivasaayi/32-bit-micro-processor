@@ -141,8 +141,9 @@ provide cleaner power distribution and routing margin.
       `+5V_PROTECTED`; remove the provisional J3 CC pull-downs.
 - [x] Add J9 for first-programming access to the PD EEPROM and check in the
       reproducible 5 V / 3 A profile, GUI checklist, and image verifier.
-- [ ] Generate and verify the 5 V / 3 A-only TPS25751A PD image, program/read
-      back U10, and complete the TI schematic-checklist review.
+- [x] Generate and audit the first 5 V / 3 A-only TPS25751A full-flash image.
+- [ ] Program/read back U10, resolve TI-export identity and PR-swap metadata
+      for release, and complete the TI schematic-checklist review.
 - [ ] Decide whether to make the FT2232H practice board first.
 - [x] Create an openable KiCad 10 project, review cover sheet, and provisional
       six-layer PCB shell with the CABGA554 U1 footprint.

@@ -1,6 +1,6 @@
 # USB-C power-input contract
 
-Status: **schematic and first-programming baseline captured; TI-generated PD image and checklist review pending**.
+Status: **schematic baseline and first TI-generated PD image captured; EEPROM readback and checklist review pending**.
 
 ## Decision
 
@@ -72,19 +72,25 @@ keeps the protected sink path off while the EEPROM is empty or invalid.
 
 1. Use `usb-pd/profile.json` as the requirements source while entering the
    configuration in TI's USB-C PD Application Customization Tool.
-2. Save the TI settings JSON and export **Generate full flash binary**. A low
-   region or patch-only image is not sufficient for an initially blank U10.
-3. Run `usb-pd/verify_eeprom_image.py` on the full-flash binary, program U10
-   through J9, read it back, and rerun the verifier with `--readback`.
-4. Commit the TI-generated settings JSON, full-flash binary, and verifier
-   checksum output to `usb-pd/`.
-5. Recheck the captured controller pinout, EEPROM, LDO/VBUS/PPHV capacitance,
+2. Save the TI settings/VIF outputs and export **Full Flash**. A low-region or
+   patch-only image is not sufficient for an initially blank U10.
+3. Run `usb-pd/audit_ti_export.py` and `usb-pd/verify_eeprom_image.py` on the
+   full-flash binary. The first export is
+   `usb-pd/aruvix-ecp5-tps25751a_TPS25751A_FB091702/`; its full-flash image is
+   22400 bytes with SHA-256
+   `97ae794fb982b718ab1698ec662203301633c0e9c04a1f3debd18040fb2170de`.
+4. Before release, resolve the TI-export identity and swap metadata: the VIF
+   currently reports TI VID `0x451` and source-side PR-swap fields even though
+   the port is consumer-only with zero source PDOs.
+5. Program U10 through J9, read it back, and rerun the verifier with
+   `--readback`.
+6. Recheck the captured controller pinout, EEPROM, LDO/VBUS/PPHV capacitance,
    CC capacitors, I2C pull-ups, unused-pin treatment, and SafeMode straps
    against the final TI checklist and EVM before fabrication release.
-6. Review the schematic against TI's current TPS25751A checklist, then verify
+7. Review the schematic against TI's current TPS25751A checklist, then verify
    it using a PD analyzer and a 5 V / 3 A-capable supply. Confirm no protected
    output is enabled with a 500 mA or 1.5 A source.
-7. Run the Lattice Power Calculator after the intended image and I/O loads are
+8. Run the Lattice Power Calculator after the intended image and I/O loads are
    placed and routed. If worst-case demand exceeds 15 W, revise the power
    architecture before layout rather than silently increasing the USB-C
    voltage.
