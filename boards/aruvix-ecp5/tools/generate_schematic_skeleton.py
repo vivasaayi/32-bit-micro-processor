@@ -18,6 +18,7 @@ PIN_SOURCE = ROOT / "source" / "ecp5um5g-85-cabga554-pins.csv"
 FOOTPRINT = "AruviX_ECP5:Lattice_caBGA-554_23x23mm_Layout26x24_P0.8mm"
 DATASHEET = "https://www.latticesemi.com/view_document?document_id=50461"
 POWER_SYMBOL = ROOT / "AruviX_Power.kicad_sym"
+USB_POWER_SYMBOL = ROOT / "AruviX_USB_Power.kicad_sym"
 KICAD_SYMBOLS = Path("/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols")
 DEVICE_SYMBOLS = KICAD_SYMBOLS / "Device.kicad_sym"
 CONNECTOR_SYMBOLS = KICAD_SYMBOLS / "Connector.kicad_sym"
@@ -39,6 +40,9 @@ OUTPUT_CAP_MPN = "GRM21BZ71A226KE15L"
 FPGA_BYPASS_MPN = "GRM155R71A104KA01D"
 FPGA_BULK_MPN = "GRM21BR71A106KE51L"
 SERDES_BEAD_MPN = "BLM21PG121SZ1D"
+TPS25751A_MPN = "TPS25751ADREFR"
+TPS25751A_DATASHEET = "https://www.ti.com/lit/ds/symlink/tps25751a.pdf"
+TPS25751A_FOOTPRINT = "Package_DFN_QFN:Texas_REF0038A_WQFN-38-2EP_6x4mm_P0.4"
 
 ROWS = [
     "A", "B", "C", "D", "E", "F", "H", "J", "K", "L", "M", "N",
@@ -147,6 +151,21 @@ SHEETS = {
             "Direct JTAG recovery remains available with USB disconnected.",
             "Series resistors isolate FTDI and target-side interfaces during bring-up.",
             "USB connector, ESD, EEPROM, and 12 MHz clock are captured on this sheet.",
+        ],
+    },
+    "usb_power": {
+        "filename": "usb_power.kicad_sch",
+        "uuid": "f0d0fda1-c2df-5f0d-bf3a-24fc1fce857c",
+        "page": 10,
+        "title": "USB-C PD Power Input",
+        "paper": "A3",
+        "units": [],
+        "notes": [
+            "J3 is the shared USB 2.0 debug-data and board-power receptacle.",
+            "TPS25751AD is a sink-only UFP with a 5 V / 3 A-only PD image.",
+            "SafeMode holds PPHV off until the EEPROM configuration is loaded.",
+            "USB_VBUS_RAW and USB_C_CC1/2 originate on the debug-bridge sheet.",
+            "The generated EEPROM image remains a fabrication-release gate.",
         ],
     },
     "io_connectors": {
@@ -264,7 +283,108 @@ def generate_power_symbol_library() -> None:
     POWER_SYMBOL.write_text("\n".join(lines), encoding="ascii")
 
 
-def ensure_sfp_root_sheet() -> None:
+TPS25751_PIN_LAYOUT = [
+    ("1", "LDO_3V3", "power_out", -22.86, -24.13, 0),
+    ("2", "ADCIN1", "input", -22.86, -21.59, 0),
+    ("3", "ADCIN2", "input", -22.86, -19.05, 0),
+    ("4", "LDO_1V5", "power_out", -22.86, -16.51, 0),
+    ("5", "GPIO0/LD1", "passive", -22.86, -13.97, 0),
+    ("6", "GPIO1", "passive", -22.86, -11.43, 0),
+    ("7", "GPIO2/LD2", "passive", -22.86, -8.89, 0),
+    ("8", "I2Ct_SDA", "passive", -22.86, -6.35, 0),
+    ("9", "I2Ct_SCL", "input", -22.86, -3.81, 0),
+    ("10", "I2Ct_IRQ", "passive", -22.86, -1.27, 0),
+    ("13", "GPIO11", "passive", -22.86, 1.27, 0),
+    ("16", "I2Cc_SDA", "bidirectional", -22.86, 3.81, 0),
+    ("17", "I2Cc_SCL", "open_collector", -22.86, 6.35, 0),
+    ("18", "I2Cc_IRQ", "input", -22.86, 8.89, 0),
+    ("19", "GPIO3", "passive", -22.86, 11.43, 0),
+    ("26", "GPIO4/USB_P", "passive", -22.86, 13.97, 0),
+    ("27", "GPIO5/USB_N", "passive", -22.86, 16.51, 0),
+    ("36", "GPIO7", "passive", -22.86, 19.05, 0),
+    ("37", "GPIO6", "passive", -22.86, 21.59, 0),
+    ("38", "VIN_3V3", "power_in", -22.86, 24.13, 0),
+    ("20", "PPHV", "power_out", 22.86, -15.24, 180),
+    ("21", "PPHV", "passive", 22.86, -12.7, 180),
+    ("22", "PPHV", "passive", 22.86, -10.16, 180),
+    ("23", "VBUS_IN", "power_in", 22.86, -5.08, 180),
+    ("24", "VBUS_IN", "power_in", 22.86, -2.54, 180),
+    ("25", "VBUS_IN", "power_in", 22.86, 0, 180),
+    ("28", "CC1", "bidirectional", 22.86, 5.08, 180),
+    ("29", "CC2", "bidirectional", 22.86, 7.62, 180),
+    ("32", "VBUS", "power_in", 22.86, 12.7, 180),
+    ("33", "VBUS", "power_in", 22.86, 15.24, 180),
+    ("34", "PP5V", "power_in", 22.86, 20.32, 180),
+    ("35", "PP5V", "power_in", 22.86, 22.86, 180),
+    ("11", "GND", "power_in", -12.7, -30.48, 90),
+    ("12", "GND", "power_in", -10.16, -30.48, 90),
+    ("14", "GND", "power_in", -7.62, -30.48, 90),
+    ("31", "GND", "power_in", -5.08, -30.48, 90),
+    ("39", "GND_PAD", "power_in", -2.54, -30.48, 90),
+    ("15", "DRAIN", "passive", 5.08, -30.48, 90),
+    ("30", "DRAIN", "passive", 7.62, -30.48, 90),
+    ("40", "DRAIN_PAD", "passive", 10.16, -30.48, 90),
+]
+TPS25751_PIN_ENDPOINTS = {
+    number: (x, y, rotation) for number, _, _, x, y, rotation in TPS25751_PIN_LAYOUT
+}
+
+
+def _symbol_pin(number: str, name: str, pin_type: str, x: float, y: float, rotation: int) -> str:
+    return f'''\t\t\t(pin {pin_type} line
+\t\t\t\t(at {x} {y} {rotation})
+\t\t\t\t(length 2.54)
+\t\t\t\t(name "{name}" (effects (font (size 1.27 1.27))))
+\t\t\t\t(number "{number}" (effects (font (size 1.27 1.27))))
+\t\t\t)'''
+
+
+def generate_usb_power_symbol_library() -> None:
+    pins = "\n".join(_symbol_pin(*pin) for pin in TPS25751_PIN_LAYOUT)
+    block = f'''\t(symbol "TPS25751AD"
+\t\t(exclude_from_sim no)
+\t\t(in_bom yes)
+\t\t(on_board yes)
+\t\t(in_pos_files yes)
+\t\t(duplicate_pin_numbers_are_jumpers no)
+\t\t(property "Reference" "U" (at -20.32 -31.75 0) (effects (font (size 1.27 1.27))))
+\t\t(property "Value" "TPS25751AD" (at -12.7 -31.75 0) (effects (font (size 1.27 1.27))))
+\t\t(property "Footprint" "{TPS25751A_FOOTPRINT}" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+\t\t(property "Datasheet" "{TPS25751A_DATASHEET}" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+\t\t(property "Description" "USB PD3.2 controller with integrated protected sink path" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+\t\t(property "ki_keywords" "USB Type-C PD sink" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+\t\t(property "ki_fp_filters" "Texas*REF0038A*WQFN*38*" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+\t\t(symbol "TPS25751AD_0_1"
+\t\t\t(rectangle (start -20.32 -27.94) (end 20.32 27.94) (stroke (width 0.254) (type default)) (fill (type background)))
+\t\t)
+\t\t(symbol "TPS25751AD_1_1"
+{pins}
+\t\t)
+\t\t(embedded_fonts no)
+\t)'''
+    eeprom_block = extract_symbol_block(EEPROM_SYMBOLS, "24LC16")
+    eeprom_block = eeprom_block.replace('(symbol "24LC16"', '(symbol "PD_EEPROM_24LC512"', 1)
+    eeprom_block = eeprom_block.replace('"24LC16_', '"PD_EEPROM_24LC512_')
+    tvs_block = extract_symbol_block(PROTECTION_SYMBOLS, "TVS0500DRV")
+    tvs_block = tvs_block.replace('(symbol "TVS0500DRV"', '(symbol "TVS2200DRV"', 1)
+    tvs_block = tvs_block.replace('"TVS0500DRV_', '"TVS2200DRV_')
+    USB_POWER_SYMBOL.write_text(
+        "\n".join([
+            "(kicad_symbol_lib",
+            "\t(version 20251024)",
+            '\t(generator "aruvix-generate-schematic-skeleton")',
+            '\t(generator_version "10.0")',
+            block,
+            eeprom_block,
+            tvs_block,
+            ")",
+            "",
+        ]),
+        encoding="ascii",
+    )
+
+
+def ensure_additional_root_sheets() -> None:
     root_path = ROOT / f"{PROJECT}.kicad_sch"
     text = root_path.read_text(encoding="utf-8")
     marker = "\t(sheet_instances\n"
@@ -273,6 +393,7 @@ def ensure_sfp_root_sheet() -> None:
     additions = [
         ("sfp", "SFP+ INTERFACE", 310, 210),
         ("debug_bridge", "FT2232H DEBUG BRIDGE", 310, 250),
+        ("usb_power", "USB-C PD POWER INPUT", 200, 250),
     ]
     for sheet_key, display_name, x, y in additions:
         sheet = SHEETS[sheet_key]
@@ -1470,18 +1591,18 @@ def ft2232_debug_bridge(sheet_key: str) -> list[str]:
     lines.extend(global_label("+3V3", "bidirectional", 100.33, 218.44, 0, "debug/reset-rail"))
 
     usb_x, usb_y = 48.26, 238.76
-    lines.extend(text_item("USB-C DEVICE PORT", 20, 195.58, 1.8, "debug/usb-heading", True))
+    lines.extend(text_item("USB-C DEBUG + POWER PORT", 20, 195.58, 1.8, "debug/usb-heading", True))
     lines.extend(component_instance(
-        sheet_key, "Connector:USB_C_Receptacle_USB2.0_16P", "J3", "USB_DEBUG",
+        sheet_key, "Connector:USB_C_Receptacle_USB2.0_16P", "J3", "USB_DEBUG_POWER",
         "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",
-        "https://gct.co/connector/usb4105", "USB 2.0 Type-C debug-device receptacle",
+        "https://gct.co/connector/usb4105", "Shared USB 2.0 debug and USB-C PD power receptacle",
         ["A1", "A4", "A5", "A6", "A7", "A8", "A9", "A12", "B1", "B4", "B5", "B6", "B7", "B8", "B9", "B12", "SH"],
         usb_x, usb_y, fields={"Manufacturer": "GCT", "MPN": "USB4105-GF-A"},
     ))
     connector_pins = [
-        ("A4", "USB_DEBUG_VBUS", 15.24, -15.24, 0),
-        ("A5", "USB_DEBUG_CC1", 15.24, -10.16, 0),
-        ("B5", "USB_DEBUG_CC2", 15.24, -7.62, 0),
+        ("A4", "USB_VBUS_RAW", 15.24, -15.24, 0),
+        ("A5", "USB_C_CC1", 20.32, -10.16, 0),
+        ("B5", "USB_C_CC2", 20.32, -7.62, 0),
         ("A7", "USB_CONN_DM", 15.24, -2.54, 0),
         ("B7", "USB_CONN_DM", 15.24, 0, 0),
         ("A6", "USB_CONN_DP", 15.24, 2.54, 0),
@@ -1489,18 +1610,12 @@ def ft2232_debug_bridge(sheet_key: str) -> list[str]:
     ]
     for pin, net, dx, dy, angle in connector_pins:
         lines.extend(global_label(net, "bidirectional", usb_x + dx, usb_y + dy, angle, f"debug/j3-pin-{pin}"))
+    lines.extend(wire(usb_x + 15.24, usb_y - 10.16, usb_x + 20.32, usb_y - 10.16, "debug/j3-cc1-wire"))
+    lines.extend(wire(usb_x + 15.24, usb_y - 7.62, usb_x + 20.32, usb_y - 7.62, "debug/j3-cc2-wire"))
     lines.extend(global_label("GND", "bidirectional", usb_x, usb_y + 22.86, 90, "debug/j3-ground"))
     lines.extend(global_label("CHASSIS_GND", "bidirectional", usb_x - 7.62, usb_y + 22.86, 90, "debug/j3-shield"))
     lines.extend(no_connect(usb_x + 15.24, usb_y + 12.7, "debug/j3-a8-nc"))
     lines.extend(no_connect(usb_x + 15.24, usb_y + 15.24, "debug/j3-b8-nc"))
-
-    for reference, cc_net, y in (("R58", "USB_DEBUG_CC1", 279.4), ("R59", "USB_DEBUG_CC2", 292.1)):
-        lines.extend(component_instance(
-            sheet_key, "Device:R", reference, "5.1k 1%", "Resistor_SMD:R_0603_1608Metric", "",
-            "USB Type-C sink CC pull-down", ["1", "2"], 81.28, y, 90,
-        ))
-        lines.extend(global_label(cc_net, "bidirectional", 77.47, y, 180, f"debug/{reference}-cc"))
-        lines.extend(global_label("GND", "bidirectional", 85.09, y, 0, f"debug/{reference}-ground"))
 
     esd_x, esd_y = 104.14, 246.38
     lines.extend(component_instance(
@@ -1512,7 +1627,7 @@ def ft2232_debug_bridge(sheet_key: str) -> list[str]:
     for pin, net, dx, dy, angle in (
         (1, "USB_CONN_DM", -5.08, 0, 180), (6, "USB_DEBUG_DM", 5.08, 0, 0),
         (3, "USB_CONN_DP", -5.08, 2.54, 180), (4, "USB_DEBUG_DP", 5.08, 2.54, 0),
-        (5, "USB_DEBUG_VBUS", 0, -5.08, 270), (2, "GND", 0, 7.62, 90),
+        (5, "USB_VBUS_RAW", 0, -5.08, 270), (2, "GND", 0, 7.62, 90),
     ):
         lines.extend(global_label(net, "bidirectional", esd_x + dx, esd_y + dy, angle, f"debug/u8-pin-{pin}"))
 
@@ -1580,8 +1695,129 @@ def ft2232_debug_bridge(sheet_key: str) -> list[str]:
         lines.extend(global_label(net, "bidirectional", x, y - 3.81, 270, f"debug/{reference}-rail"))
         lines.extend(global_label("GND", "bidirectional", x, y + 3.81, 90, f"debug/{reference}-ground"))
     lines.extend(text_item(
-        "USB_DEBUG_VBUS is a connector-present/ESD rail only; do not join it to +5V_PROTECTED until the input-power contract is frozen.",
+        "J3 CC1/CC2 and raw VBUS continue on the USB-C PD power sheet. Only the managed PPHV output feeds +5V_PROTECTED.",
         40, 320, 1.3, "debug/interface-note",
+    ))
+    return lines
+
+
+def usb_c_pd_power_input(sheet_key: str) -> list[str]:
+    lines: list[str] = []
+    chip_x, chip_y = 190.5, 152.4
+    lines.extend(component_instance(
+        sheet_key, "AruviX_USB_Power:TPS25751AD", "U9", TPS25751A_MPN,
+        TPS25751A_FOOTPRINT, TPS25751A_DATASHEET,
+        "USB PD3.2 controller with integrated protected sink path",
+        [pin[0] for pin in TPS25751_PIN_LAYOUT], chip_x, chip_y,
+        fields={"Manufacturer": "Texas Instruments", "MPN": TPS25751A_MPN},
+    ))
+
+    def pin_label(pin: str, net: str, shape: str = "bidirectional") -> None:
+        dx, dy, rotation = TPS25751_PIN_ENDPOINTS[pin]
+        angle = 180 if rotation == 0 else 0 if rotation == 180 else 90
+        lines.extend(global_label(
+            net, shape, chip_x + dx, chip_y - dy, angle, f"usb-power/u9-pin-{pin}-{net}",
+        ))
+
+    pin_nets = {
+        "1": "PD_LDO_3V3", "2": "PD_ADCIN1", "3": "PD_ADCIN2", "4": "PD_LDO_1V5",
+        "5": "GND", "6": "GND", "7": "GND", "8": "GND", "9": "GND", "10": "GND",
+        "13": "GND", "16": "PD_EEPROM_SDA", "17": "PD_EEPROM_SCL",
+        "18": "PD_I2CC_IRQ", "19": "GND", "26": "GND", "27": "GND",
+        "36": "GND", "37": "GND", "38": "GND",
+        "20": "+5V_PROTECTED", "21": "+5V_PROTECTED", "22": "+5V_PROTECTED",
+        "23": "USB_VBUS_RAW", "24": "USB_VBUS_RAW", "25": "USB_VBUS_RAW",
+        "28": "USB_C_CC1", "29": "USB_C_CC2",
+        "32": "USB_VBUS_RAW", "33": "USB_VBUS_RAW",
+        "11": "GND", "12": "GND", "14": "GND", "31": "GND", "39": "GND",
+        "15": "PD_INTERNAL_DRAIN", "30": "PD_INTERNAL_DRAIN", "40": "PD_INTERNAL_DRAIN",
+    }
+    for pin, net in pin_nets.items():
+        pin_label(pin, net)
+    for pin in ("34", "35"):
+        dx, dy, _ = TPS25751_PIN_ENDPOINTS[pin]
+        lines.extend(no_connect(chip_x + dx, chip_y - dy, f"usb-power/u9-pin-{pin}-pp5v-nc"))
+
+    lines.extend(text_item("SAFE-MODE BOOT STRAPS", 30, 190.5, 1.8, "usb-power/strap-heading", True))
+    for reference, source, target, y, description in (
+        ("R83", "PD_LDO_3V3", "PD_ADCIN1", 208.28, "ADCIN1 decoded value 7"),
+        ("R84", "GND", "PD_ADCIN2", 223.52, "ADCIN2 decoded value 0"),
+    ):
+        lines.extend(component_instance(
+            sheet_key, "Device:R", reference, "0R 1%", "Resistor_SMD:R_0603_1608Metric", "",
+            f"TPS25751A SafeMode strap: {description}", ["1", "2"], 91.44, y, 90,
+        ))
+        lines.extend(global_label(source, "bidirectional", 87.63, y, 180, f"usb-power/{reference}-source"))
+        lines.extend(global_label(target, "bidirectional", 95.25, y, 0, f"usb-power/{reference}-target"))
+
+    lines.extend(text_item("PD CONFIGURATION EEPROM", 270, 100, 1.8, "usb-power/eeprom-heading", True))
+    eeprom_x, eeprom_y = 309.88, 152.4
+    lines.extend(component_instance(
+        sheet_key, "AruviX_USB_Power:PD_EEPROM_24LC512", "U10", "24LC512-I/SN",
+        "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "https://ww1.microchip.com/downloads/aemDocuments/documents/MPD/ProductDocuments/DataSheets/24AA512-24LC512-24FC512-512-Kbit-I2C-Serial-EEPROM-DS20001754.pdf",
+        "64-Kbyte I2C EEPROM for TPS25751A patch and application configuration",
+        [str(pin) for pin in range(1, 9)], eeprom_x, eeprom_y,
+        fields={"Manufacturer": "Microchip", "MPN": "24LC512-I/SN", "I2C address": "0x50"},
+    ))
+    for pin, net, dx, dy, angle in (
+        (1, "GND", -10.16, 2.54, 180), (2, "GND", -10.16, 0, 180),
+        (3, "GND", -10.16, -2.54, 180), (4, "GND", 0, -7.62, 90),
+        (5, "PD_EEPROM_SDA", 10.16, 2.54, 0), (6, "PD_EEPROM_SCL", 10.16, 0, 0),
+        (7, "GND", 10.16, -2.54, 0), (8, "PD_LDO_3V3", 0, 7.62, 270),
+    ):
+        lines.extend(global_label(net, "bidirectional", eeprom_x + dx, eeprom_y - dy, angle, f"usb-power/u10-pin-{pin}"))
+
+    for reference, net, y in (
+        ("R85", "PD_EEPROM_SDA", 198.12),
+        ("R86", "PD_EEPROM_SCL", 213.36),
+        ("R87", "PD_I2CC_IRQ", 228.6),
+    ):
+        value = "10k 1%" if reference == "R87" else "2.2k 1%"
+        lines.extend(component_instance(
+            sheet_key, "Device:R", reference, value, "Resistor_SMD:R_0603_1608Metric", "",
+            f"TPS25751A {net} pull-up", ["1", "2"], 309.88, y, 90,
+        ))
+        lines.extend(global_label("PD_LDO_3V3", "bidirectional", 306.07, y, 180, f"usb-power/{reference}-rail"))
+        lines.extend(global_label(net, "bidirectional", 313.69, y, 0, f"usb-power/{reference}-signal"))
+
+    lines.extend(component_instance(
+        sheet_key, "AruviX_USB_Power:TVS2200DRV", "U11", "TVS2200DRVR",
+        "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm", "https://www.ti.com/lit/ds/symlink/tvs2200.pdf",
+        "22 V flat-clamp protection for raw USB-C VBUS", [str(pin) for pin in range(1, 8)], 63.5, 139.7,
+        fields={"Manufacturer": "Texas Instruments", "MPN": "TVS2200DRVR"},
+    ))
+    lines.extend(global_label("USB_VBUS_RAW", "bidirectional", 63.5, 132.08, 270, "usb-power/u11-vbus"))
+    lines.extend(global_label("GND", "bidirectional", 63.5, 147.32, 90, "usb-power/u11-ground"))
+
+    capacitors = [
+        ("C135", "USB_VBUS_RAW", "4.7uF 25V X7R", "Capacitor_SMD:C_0805_2012Metric", 30.48, 167.64, "TPS25751A VBUS bypass"),
+        ("C136", "PD_LDO_3V3", "10uF 6.3V X7R", "Capacitor_SMD:C_0805_2012Metric", 55.88, 167.64, "TPS25751A LDO_3V3 bypass"),
+        ("C137", "PD_LDO_1V5", "10uF 4V X7R", "Capacitor_SMD:C_0805_2012Metric", 81.28, 167.64, "TPS25751A LDO_1V5 bypass"),
+        ("C138", "USB_C_CC1", "330pF 6.3V C0G", "Capacitor_SMD:C_0402_1005Metric", 106.68, 167.64, "CC1 filter; place at U9"),
+        ("C139", "USB_C_CC2", "330pF 6.3V C0G", "Capacitor_SMD:C_0402_1005Metric", 132.08, 167.64, "CC2 filter; place at U9"),
+        ("C140", "+5V_PROTECTED", "22uF 25V X7R", "Capacitor_SMD:C_1206_3216Metric", 243.84, 167.64, "PPHV bulk 1/2"),
+        ("C141", "+5V_PROTECTED", "22uF 25V X7R", "Capacitor_SMD:C_1206_3216Metric", 269.24, 167.64, "PPHV bulk 2/2"),
+        ("C142", "+5V_PROTECTED", "100nF 25V X7R", "Capacitor_SMD:C_0402_1005Metric", 294.64, 167.64, "PPHV high-frequency bypass"),
+        ("C143", "PD_LDO_3V3", "100nF 10V X7R", "Capacitor_SMD:C_0402_1005Metric", 335.28, 167.64, "U10 EEPROM bypass"),
+    ]
+    for reference, net, value, footprint, x, y, description in capacitors:
+        lines.extend(component_instance(
+            sheet_key, "Device:C", reference, value, footprint, "", description, ["1", "2"], x, y,
+        ))
+        lines.extend(global_label(net, "bidirectional", x, y - 3.81, 270, f"usb-power/{reference}-rail"))
+        lines.extend(global_label("GND", "bidirectional", x, y + 3.81, 90, f"usb-power/{reference}-ground"))
+
+    for reference, net, x, description in (
+        ("#FLG20", "USB_VBUS_RAW", 116.84, "external USB-C VBUS source"),
+    ):
+        lines.extend(component_instance(
+            sheet_key, "power:PWR_FLAG", reference, "PWR_FLAG", "", "", description, ["1"], x, 114.3,
+        ))
+        lines.extend(global_label(net, "bidirectional", x, 114.3, 180, f"usb-power/{reference}-net"))
+
+    lines.extend(text_item(
+        "PP5V is intentionally unpowered in this sink-only baseline. The EEPROM image must disable source mode and advertise only 5 V / 3 A before fabrication release.",
+        175, 245, 1.3, "usb-power/release-note", True,
     ))
     return lines
 
@@ -1809,17 +2045,10 @@ def generate_power_sheet(
     )
     lines.extend(
         component_instance(
-            sheet_key, "power:PWR_FLAG", "#FLG01", "PWR_FLAG", "", "",
-            "ERC protected-input power source marker", ["1"], 69.85, 104.14,
-        )
-    )
-    lines.extend(
-        component_instance(
             sheet_key, "power:PWR_FLAG", "#FLG02", "PWR_FLAG", "", "",
             "ERC ground source marker", ["1"], 69.85, 119.38,
         )
     )
-    lines.extend(junction(69.85, 104.14, "power/input-power-flag-junction"))
     lines.extend(junction(69.85, 119.38, "power/ground-power-flag-junction"))
 
     lines.extend(symbol_instance(rows, sheet_key, 12, 393.7, 210.82))
@@ -1851,7 +2080,7 @@ def generate_sheet(sheet_key: str, rows: list[dict[str, str]], fpga_symbol: str)
         "\t)",
     ]
     sheet_symbols: list[str] = [fpga_symbol] if sheet["units"] else []
-    if sheet_key in {"serdes_sfp", "sfp", "clocks", "config_debug", "debug_bridge", "io_connectors"}:
+    if sheet_key in {"serdes_sfp", "sfp", "clocks", "config_debug", "debug_bridge", "usb_power", "io_connectors"}:
         sheet_symbols.extend([
             embedded_symbol(DEVICE_SYMBOLS, "R", "Device:R"),
             embedded_symbol(DEVICE_SYMBOLS, "C", "Device:C"),
@@ -1878,6 +2107,12 @@ def generate_sheet(sheet_key: str, rows: list[dict[str, str]], fpga_symbol: str)
             embedded_symbol(DEVICE_SYMBOLS, "Crystal_GND24", "Device:Crystal_GND24"),
             embedded_symbol(CONNECTOR_SYMBOLS, "USB_C_Receptacle_USB2.0_16P", "Connector:USB_C_Receptacle_USB2.0_16P"),
             embedded_symbol(PROTECTION_SYMBOLS, "USBLC6-2P6", "Power_Protection:USBLC6-2P6"),
+        ])
+    elif sheet_key == "usb_power":
+        sheet_symbols.extend([
+            embedded_symbol(USB_POWER_SYMBOL, "TPS25751AD", "AruviX_USB_Power:TPS25751AD"),
+            embedded_symbol(USB_POWER_SYMBOL, "PD_EEPROM_24LC512", "AruviX_USB_Power:PD_EEPROM_24LC512"),
+            embedded_symbol(USB_POWER_SYMBOL, "TVS2200DRV", "AruviX_USB_Power:TVS2200DRV"),
         ])
     elif sheet_key == "io_connectors":
         sheet_symbols.extend([
@@ -1911,6 +2146,8 @@ def generate_sheet(sheet_key: str, rows: list[dict[str, str]], fpga_symbol: str)
         lines.extend(configuration_and_jtag(sheet_key))
     elif sheet_key == "debug_bridge":
         lines.extend(ft2232_debug_bridge(sheet_key))
+    elif sheet_key == "usb_power":
+        lines.extend(usb_c_pd_power_input(sheet_key))
     elif sheet_key == "io_connectors":
         lines.extend(hdmi_video_output(sheet_key))
         lines.extend(microsd_spi(sheet_key))
@@ -1925,8 +2162,9 @@ def main() -> None:
     rows = read_rows()
     if len(rows) != 554:
         raise ValueError(f"expected 554 FPGA balls, found {len(rows)}")
-    ensure_sfp_root_sheet()
+    ensure_additional_root_sheets()
     generate_power_symbol_library()
+    generate_usb_power_symbol_library()
     fpga_symbol = embedded_symbol(SYMBOL, PART, f"AruviX_ECP5:{PART}")
     support_symbols = [
         embedded_symbol(POWER_SYMBOL, TPS_PART, f"AruviX_Power:{TPS_PART}"),

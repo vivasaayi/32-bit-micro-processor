@@ -12,9 +12,9 @@ Open `aruvix-ecp5.kicad_pro` with **KiCad 10.0 or newer**. The project opens to
 the rev-A design cover sheet and loads the local `AruviX_ECP5` symbol and
 footprint libraries through `sym-lib-table` and `fp-lib-table`.
 
-The schematic hierarchy contains eight subsystem sheets: power, FPGA I/O banks,
+The schematic hierarchy contains nine subsystem sheets: power, FPGA I/O banks,
 configuration/debug, clocks, DCU power, SFP+ interface, FT2232H debug bridge,
-and I/O connectors. All twelve U1
+USB-C PD power input, and I/O connectors. All twelve U1
 symbol units are placed exactly once across the appropriate sheets. These are
 device-placement sheets; electrical wiring and support components remain in
 progress.
@@ -69,6 +69,7 @@ Regenerate and validate with:
 ```sh
 python3 tools/generate_device.py --check
 python3 tools/generate_schematic_skeleton.py
+python3 tools/audit_prelayout.py
 make -C ../../fpga board-reva
 ```
 
@@ -83,7 +84,7 @@ provide cleaner power distribution and routing margin.
 | Block | Baseline |
 | --- | --- |
 | FPGA | `LFE5UM5G-85F-8BG554I`, CABGA554 |
-| Power | Three 3 A `TPS62A03ADRLR` bucks: 3.3 V first, then sequenced 1.2 V core and 2.5 V auxiliary; filtered DCU0 channel-0 rails; configurable unused-DCU straps pending Lattice clarification |
+| Power | USB-C PD 5 V / 3 A sink input planned through `TPS25751ADREFR`, then three 3 A `TPS62A03ADRLR` bucks: 3.3 V first, then sequenced 1.2 V core and 2.5 V auxiliary; filtered DCU0 channel-0 rails; configurable unused-DCU straps pending Lattice clarification |
 | SERDES | DCU0 channel 0 to one SFP+ cage; optional at runtime; 5 Gb/s maximum |
 | Boot | 128 Mbit 3.3 V SPI NOR on sysCONFIG |
 | Runtime RAM | Internal EBR first; no external SDRAM required for rev-A bring-up |
@@ -105,12 +106,15 @@ provide cleaner power distribution and routing margin.
 - SERDES/SFP+ contract: `serdes-plan.md`
 - Boot and recovery contract: `configuration-plan.md`
 - USB JTAG/UART bridge contract: `debug-bridge-plan.md`
+- USB-C board-power contract: `usb-power-plan.md`
 - System and SERDES clock contract: `clock-plan.md`
 - DVI-compatible HDMI output contract: `video-plan.md`
 - microSD SPI storage contract: `storage-plan.md`
 - PS/2-fallback keyboard contract: `keyboard-plan.md`
 - Local LEDs and buttons contract: `user-interface-plan.md`
 - PMOD expansion contract: `expansion-plan.md`
+- Pre-layout release review: `prelayout-review.md`
+- BOM and prototype procurement review: `bom-review.md`
 
 ## Near-term gates
 
@@ -129,19 +133,25 @@ provide cleaner power distribution and routing margin.
 - [ ] Purchase prototype FPGA inventory before PCB layout release.
 - [x] Capture FT2232H + EEPROM for JTAG/UART, including the 12 MHz clock,
       local 1.8 V rail, USB-C data interface, CC terminations, and ESD protection.
-- [ ] Freeze whether the debug USB-C VBUS input also powers the board; it is
-      currently isolated from `+5V_PROTECTED` pending the input-current contract.
+- [x] Freeze J3 as the shared debug-data and USB-C PD board-power input: 5 V /
+      3 A only, with a SafeMode `TPS25751ADREFR` sink path before
+      `+5V_PROTECTED`.
+- [x] Capture the exact TPS25751AD, 64-Kbyte configuration EEPROM, SafeMode
+      straps, VBUS/CC protection, and post-contract PPHV handoff to
+      `+5V_PROTECTED`; remove the provisional J3 CC pull-downs.
+- [ ] Generate and verify the 5 V / 3 A-only TPS25751A PD image, program/read
+      back U10, and complete the TI schematic-checklist review.
 - [ ] Decide whether to make the FT2232H practice board first.
 - [x] Create an openable KiCad 10 project, review cover sheet, and provisional
       six-layer PCB shell with the CABGA554 U1 footprint.
-- [x] Add eight subsystem sheets and place U1 units 1-12 exactly once, with all
+- [x] Add nine subsystem sheets and place U1 units 1-12 exactly once, with all
       symbol pin endpoints snapped to the KiCad connection grid.
 - [x] Capture the protected-5-V to 3.3/1.2/2.5 V buck tree with 3.3-V-first
       sequencing, feedback networks, DNP feed-forward options, and test points.
 - [x] Connect all U1 digital supply and ground balls and capture 57 per-ball
       100 nF bypass capacitors plus 12 rail/bank bulk capacitors.
-- [ ] Run the Lattice Power Calculator and freeze the protected 5 V input
-      current contract before selecting the USB-C/front-end circuit.
+- [ ] Run the Lattice Power Calculator and confirm the 15 W USB-C input budget
+      before board layout; change the power architecture if it is insufficient.
 - [x] Capture separate populated DCU0 channel-0 filters and mutually exclusive
       DNP power/ground options for every disputed unused-DCU supply group.
 - [x] Capture the Amphenol SFP+ connector/cage, direct high-speed pairs,
@@ -161,9 +171,14 @@ provide cleaner power distribution and routing margin.
       reset and reserved user buttons.
 - [x] Capture two standard 12-pin, fixed-3.3-V PMOD host sockets with
       independently protected power and 16 reserved FPGA I/O balls.
-- [ ] Capture the remaining ULX3S-derived FPGA support sheets.
+- [x] Audit every assignment-table ball against its generated FPGA schematic
+      net and exported root-schematic netlist.
+- [x] Capture the remaining ULX3S-derived FPGA support sheets.
+- [x] Export and review the grouped BOM; record long-lead parts and the
+      remaining procurement-release decisions.
 - [ ] Freeze rev-A FPGA ball assignments and update `fpga/board_r1.lpf`.
-- [ ] Re-run `make board` with the final rev-A LPF before PCB layout.
+- [x] Re-run `make board-reva` with the active CABGA554 LPF; place, route,
+      timing, and bitstream packing pass on the exact rev-A target.
 
 ## Parked commercial track
 

@@ -501,6 +501,35 @@
 			)
 		)
 	)
+	(sheet
+		(at 200 250)
+		(size 100 24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.1524) (type solid))
+		(fill (color 0 0 0 0))
+		(uuid "f0d0fda1-c2df-5f0d-bf3a-24fc1fce857c")
+		(property "Sheetname" "USB-C PD POWER INPUT"
+			(at 200 249.2884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)) (justify left bottom))
+		)
+		(property "Sheetfile" "usb_power.kicad_sch"
+			(at 200 274.9846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)) (justify left top))
+		)
+		(instances
+			(project "aruvix-ecp5"
+				(path "/bc8a17bd-301f-5fb2-8cc5-b795d462405b" (page "10"))
+			)
+		)
+	)
 	(sheet_instances
 		(path "/"
 			(page "1")

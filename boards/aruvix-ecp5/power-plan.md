@@ -52,10 +52,12 @@ all three rail outputs remain accessible for bring-up measurement; the 1.2 V
 and 2.5 V power-good pins are intentionally left unconnected in rev A.
 
 This 3 A selection is a design-capacity ceiling, not a completed load budget.
-The final regulator, input connector, cable, and protection ratings require a
-worst-case Lattice Power Calculator result for the placed-and-routed design.
-Until that result exists, the schematic exposes a `+5V_PROTECTED` interface
-and does not claim that an arbitrary USB-C data host can power the board.
+The board-power policy is now USB-C PD 5 V / 3 A only, through a SafeMode
+`TPS25751ADREFR` sink path ahead of `+5V_PROTECTED`; see `usb-power-plan.md`.
+The final regulator, input connector, cable, and protection ratings still
+require a worst-case Lattice Power Calculator result for the placed-and-routed
+design. An arbitrary USB-C data host, USB-A adapter, or lower-current Type-C
+source must not be treated as a supported board supply.
 
 The digital regulator and U1 decoupling circuits are schematic-complete but
 the SERDES supply filters and unused-DCU population options remain open. The

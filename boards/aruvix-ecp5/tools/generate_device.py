@@ -296,9 +296,11 @@ def validate_assignments(
 
     fixed_functions = {
         "CFG_MCLK": "MCLK",
+        "CFG_CS_N": "SN/CSN",
         "CFG_MCS_N": "CSSPIN",
         "CFG_MOSI": "MOSI",
         "CFG_MISO": "MISO",
+        "CFG_IO2": "D2/IO2",
         "CFG_PROGRAM_N": "PROGRAMN",
         "CFG_INIT_N": "INITN",
         "CFG_DONE": "DONE",

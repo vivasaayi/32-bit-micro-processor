@@ -1,4 +1,5 @@
 (sym_lib_table
   (lib (name "AruviX_ECP5")(type "KiCad")(uri "${KIPRJMOD}/AruviX_ECP5.kicad_sym")(options "")(descr "AruviX ECP5-5G device symbols"))
   (lib (name "AruviX_Power")(type "KiCad")(uri "${KIPRJMOD}/AruviX_Power.kicad_sym")(options "")(descr "AruviX rev-A power symbols"))
+  (lib (name "AruviX_USB_Power")(type "KiCad")(uri "${KIPRJMOD}/AruviX_USB_Power.kicad_sym")(options "")(descr "AruviX USB-C PD power symbols"))
 )

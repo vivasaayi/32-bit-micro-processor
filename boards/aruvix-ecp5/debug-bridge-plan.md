@@ -12,7 +12,8 @@ reset.
 - Y2: Abracon `ABM8-12.000MHZ-B2-T`, with provisional 27 pF C0G loads.
 - J3: GCT `USB4105-GF-A`, USB 2.0-only 16-pin Type-C receptacle.
 - U8: ST `USBLC6-2SC6` low-capacitance D+/D- ESD protection.
-- R58/R59: independent 5.1 kOhm CC1/CC2 sink pull-downs.
+- CC1/CC2 terminate inside the `TPS25751ADREFR`; no discrete 5.1 kOhm
+  pull-downs remain on the debug sheet.
 - R60/R61: 27 ohm USB PHY series resistors placed at U6.
 - R50-R53: 33 ohm channel-A JTAG isolation resistors.
 - R54/R55: 33 ohm channel-B UART isolation resistors.
@@ -23,20 +24,14 @@ pins are intentionally marked no-connect.
 
 ## USB power boundary
 
-`USB_DEBUG_VBUS` presently feeds only the USB ESD clamp reference and denotes
-cable presence. It is deliberately not connected to `+5V_PROTECTED`. This
-keeps the debug-data design independent of the unresolved board input-current
-and USB-C power policy.
+J3 is now frozen as the shared debug-data and board-power port. Raw connector
+VBUS is `USB_VBUS_RAW`; CC1/CC2 and raw VBUS continue to the dedicated PD
+power sheet and the `TPS25751ADREFR`. Only the controller's post-contract PPHV
+output connects to `+5V_PROTECTED`.
 
-Before fabrication release, choose and capture one of these policies:
-
-1. Self-powered debug port: keep VBUS isolated from board power and add the
-   required attach/reset behavior review for a self-powered FT2232H design.
-2. Shared power/data port: qualify Type-C current, add input protection and
-   reverse-current control, then connect the protected result to the main 5 V
-   power tree.
-
-Do not bridge `USB_DEBUG_VBUS` to `+5V_PROTECTED` as a schematic shortcut.
+The input contract is fixed at USB-C PD 5 V / 3 A. See `usb-power-plan.md` for
+the SafeMode, EEPROM-image, capture, and verification requirements. Do not
+bridge raw VBUS to `+5V_PROTECTED` as a schematic shortcut.
 
 ## Layout constraints
 

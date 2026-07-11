@@ -43,9 +43,11 @@ HDMI_D2_N,gpdi_dn[2],E1,output,LVCMOS33,,4,video,active,PL17B complement leg
 HDMI_CLK_P,gpdi_dp[3],F2,output,LVCMOS33,,4,video,active,PL20A true leg
 HDMI_CLK_N,gpdi_dn[3],F1,output,LVCMOS33,,4,video,active,PL20B complement leg
 CFG_MCLK,,AE3,output,LVCMOS33,,,configuration,fixed,Master SPI clock
+CFG_CS_N,,AB2,output,LVCMOS33,UP,,configuration,fixed,SN/CSN drives flash CS#
 CFG_MCS_N,,AA2,output,LVCMOS33,UP,,configuration,fixed,CSSPIN; 4.7-10 kOhm pull-up near flash
 CFG_MOSI,,AE2,output,LVCMOS33,,,configuration,fixed,D0/MOSI
 CFG_MISO,,AD2,input,LVCMOS33,,,configuration,fixed,D1/MISO
+CFG_IO2,,AF2,bidirectional,LVCMOS33,UP,,configuration,fixed,D2/IO2 drives flash WP#/IO2
 CFG_PROGRAM_N,,AB4,input,LVCMOS33,UP,,configuration,fixed,4.7 kOhm pull-up
 CFG_INIT_N,,AF3,bidirectional,LVCMOS33,UP,,configuration,fixed,4.7 kOhm pull-up
 CFG_DONE,,AC4,bidirectional,LVCMOS33,UP,,configuration,fixed,4.7 kOhm pull-up

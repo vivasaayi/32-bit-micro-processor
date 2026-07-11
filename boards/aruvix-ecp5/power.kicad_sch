@@ -15177,82 +15177,6 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 69.85 104.14 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "9fd28981-d580-55b7-8861-712f8c76b616")
-		(property "Reference" "#FLG01"
-			(at 72.39 97.79 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 72.39 100.33 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 69.85 104.14 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 69.85 104.14 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "ERC protected-input power source marker"
-			(at 69.85 104.14 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "df3cadae-2968-5c6a-9429-b5bed131a5a7")
-		)
-		(instances
-			(project "aruvix-ecp5"
-				(path "/bc8a17bd-301f-5fb2-8cc5-b795d462405b/8ed69546-05a8-516e-80c6-54d4336925b5"
-					(reference "#FLG01")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:PWR_FLAG")
 		(at 69.85 119.38 0)
 		(unit 1)
 		(body_style 1)
@@ -15326,12 +15250,6 @@
 				)
 			)
 		)
-	)
-	(junction
-		(at 69.85 104.14)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "6df9f5bf-3c62-5a2a-b48b-2dd0e1f6f8d7")
 	)
 	(junction
 		(at 69.85 119.38)
