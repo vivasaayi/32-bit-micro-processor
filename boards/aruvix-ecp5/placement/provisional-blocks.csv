@@ -1,0 +1,23 @@
+Block,References,Side,Left mm,Top mm,Right mm,Bottom mm,Clearance mm,Anchor,Notes
+FPGA core decoupling,C13-C81,B,138.0,103.0,162.0,128.0,0.10,U1,Populate the back side under U1 before signal escape
+25 MHz clock,"C116-C117,FB8,R62",B,129.0,96.0,138.0,110.0,0.15,Y3,Keep the filter and source termination beside the clock
+125 MHz reference clock,"C100-C101,FB7",B,144.0,128.0,159.0,141.0,0.15,Y1,Keep the filtered reference-clock supply local
+SFP supply and controls,"C96-C99,FB5-FB6,R24-R31",B,129.0,131.0,148.0,150.0,0.15,J1,Keep SFP filtering and pulls beside the electrical connector
+DCU filtered rails,"C82-C95,FB1-FB4",B,128.5,100.0,149.0,145.0,0.15,U1,Use the west and south U1 perimeter after core decoupling
+3.3 V regulator,"C1-C3,C10,R1-R2",F,169.0,96.0,192.0,110.0,0.20,U2,Keep input output and feedback loops around U2 and L1
+1.2 V regulator,"C4-C6,C11,R3-R4",F,169.0,106.0,192.0,120.0,0.20,U3,Keep input output and feedback loops around U3 and L2
+2.5 V regulator,"C7-C9,C12,R5-R6",F,169.0,116.0,192.0,132.0,0.20,U4,Keep input output and feedback loops around U4 and L3
+Power supervision,"R7,TP1-TP5",B,169.0,130.0,193.0,150.0,0.20,U4,Keep sequence and rail test access in the power region
+Boot and configuration,"C102,R33-R44,R49,SW1",B,160.0,117.0,178.0,140.0,0.15,U5,Keep boot straps and flash support close to U1 and U5
+JTAG pulls,R45-R48,B,174.0,134.0,193.0,150.0,0.15,J2,Keep recovery pull resistors local to J2
+FTDI clock and USB series,"C114-C115,R60-R61",F,129.0,95.0,138.0,103.0,0.10,Y2,Keep the crystal network and USB series parts short
+FTDI local support,"C103-C113,R50-R57,U7",B,116.0,80.0,138.0,102.0,0.15,U6,Place FTDI bypass EEPROM and digital series parts under the debug region
+USB-C PD local support,"C135-C143,R83-R87",B,100.0,89.0,119.0,116.0,0.15,U9,Keep CC LDO EEPROM and VBUS support local to U9
+Unused DCU options,R8-R23,B,150.0,100.0,170.0,145.0,0.15,U1,Keep DNP DCU straps local and accessible on the back
+LED bank,"D15-D22,R73-R80",F,155.0,90.0,169.0,102.5,0.10,J4,Keep indicators visible in a compact top-edge bank
+HDMI support,"C118-C126,D1-D8,F2",F,136.0,89.0,164.0,103.0,0.10,J4,Keep AC coupling ESD and 5 V protection beside J4
+PS2 support,"C129-C130,D13-D14,F3,R69-R72",F,169.0,89.0,194.0,101.0,0.15,J6,Keep port protection filtering and pulls beside J6
+microSD support,"C127-C128,D9-D12,FB9,R63-R68",B,149.0,128.0,179.0,150.0,0.15,J5,Keep card filtering ESD and pulls beneath the socket region
+PMOD A support,"C133,F4",B,180.0,91.0,194.0,113.0,0.20,J7,Keep protected 3.3 V local to J7
+PMOD B support,"C134,F5",B,180.0,116.0,194.0,142.0,0.20,J8,Keep protected 3.3 V local to J8
+User controls,"C131-C132,R81-R82,SW2-SW3",B,149.0,80.0,194.0,101.0,0.20,J6,Use bottom-access controls for the provisional dense floorplan

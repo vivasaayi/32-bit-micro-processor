@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import tempfile
 import xml.etree.ElementTree as ET
 import uuid
@@ -22,6 +23,7 @@ from generate_placement_manifest import (
 
 
 BASE_BOARD = ROOT / "aruvix-ecp5.kicad_pcb"
+BASE_PROJECT = ROOT / "aruvix-ecp5.kicad_pro"
 OUTPUT = ROOT / "placement" / "aruvix-ecp5-placement-staging.kicad_pcb"
 PROJECT_ROOT_UUID = "bc8a17bd-301f-5fb2-8cc5-b795d462405b"
 
@@ -148,6 +150,42 @@ def validate_saved_board(
         )
 
 
+def write_staging_project(output: Path, xml_root: ET.Element) -> None:
+    project = json.loads(BASE_PROJECT.read_text(encoding="utf-8"))
+    net_settings = project.get("net_settings", {})
+    classes = {
+        net_class.get("name", "") for net_class in net_settings.get("classes", [])
+    }
+    assignments = net_settings.get("netclass_assignments", {})
+    net_names = {
+        net.get("name", "") for net in xml_root.findall("./nets/net")
+    }
+    missing_nets = sorted(set(assignments) - net_names)
+    if missing_nets:
+        raise ValueError(
+            "project netclasses reference unknown schematic nets: "
+            + ", ".join(missing_nets)
+        )
+    assigned_classes = {
+        class_name
+        for value in assignments.values()
+        for class_name in (value if isinstance(value, list) else [value])
+    }
+    missing_classes = sorted(assigned_classes - classes)
+    if missing_classes:
+        raise ValueError(
+            "project netclass assignments reference undeclared classes: "
+            + ", ".join(missing_classes)
+        )
+
+    project_path = output.with_suffix(".kicad_pro")
+    project["meta"]["filename"] = project_path.name
+    project_path.write_text(
+        json.dumps(project, indent=2, ensure_ascii=True) + "\n",
+        encoding="ascii",
+    )
+
+
 def populate_board(netlist: Path, output: Path) -> tuple[int, int, int]:
     rows = parse_components(netlist)
     row_by_ref = {row["Reference"]: row for row in rows}
@@ -218,6 +256,7 @@ def populate_board(netlist: Path, output: Path) -> tuple[int, int, int]:
     board.GetTitleBlock().SetRevision("0.2-placement-staging")
     output.parent.mkdir(parents=True, exist_ok=True)
     pcbnew.SaveBoard(str(output), board)
+    write_staging_project(output, xml_root)
 
     if len(footprints) != len(row_by_ref):
         raise ValueError("staging board component count does not match manifest")

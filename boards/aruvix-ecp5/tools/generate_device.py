@@ -206,7 +206,7 @@ def generate_footprint(rows: list[dict[str, str]]) -> None:
         '  (version 20240108)',
         '  (generator "aruvix-generate-device")',
         '  (layer "F.Cu")',
-        '  (descr "Lattice ECP5/ECP5-5G caBGA554; 23x23 mm; 26x24 depopulated grid; 0.8 mm pitch")',
+        '  (descr "Lattice ECP5/ECP5-5G caBGA554; 23x23 mm; 26x24 depopulated grid; 0.8 mm pitch; 0.4 mm circular lands")',
         '  (tags "Lattice ECP5 ECP5-5G caBGA554 BGA 0.8mm")',
         '  (attr smd)',
         '  (fp_text reference "REF**" (at 0 -12.5) (layer "F.SilkS")',
@@ -228,11 +228,9 @@ def generate_footprint(rows: list[dict[str, str]]) -> None:
         row_index, column = ball_key(row["Ball"])
         x = (column - 13.5) * 0.8
         y = (row_index - 11.5) * 0.8
-        shape = "circle" if row["Ball"] == "A2" else "roundrect"
-        suffix = " (roundrect_rratio 0.25)" if shape == "roundrect" else ""
         lines.append(
-            f'  (pad "{row["Ball"]}" smd {shape} (at {x:.3f} {y:.3f}) (size 0.4 0.4)'
-            f' (layers "F.Cu" "F.Paste" "F.Mask"){suffix})'
+            f'  (pad "{row["Ball"]}" smd circle (at {x:.3f} {y:.3f}) (size 0.4 0.4)'
+            f' (layers "F.Cu" "F.Paste" "F.Mask"))'
         )
     lines.extend([")", ""])
     FOOTPRINT.write_text("\n".join(lines), encoding="ascii")
@@ -443,6 +441,8 @@ def validate_generated(rows: list[dict[str, str]]) -> None:
     footprint_balls = re.findall(r'^\s*\(pad "([A-Z]+\d+)"', footprint_text, flags=re.MULTILINE)
     if len(footprint_balls) != 554 or set(footprint_balls) != expected:
         raise ValueError("generated footprint does not contain the exact 554 populated balls")
+    if len(re.findall(r'^\s*\(pad "[A-Z]+\d+" smd circle\b', footprint_text, flags=re.MULTILINE)) != 554:
+        raise ValueError("generated footprint must use 554 circular BGA lands")
     symbol_text = SYMBOL.read_text(encoding="utf-8")
     symbol_balls = re.findall(r'^\s*\(number "([A-Z]+\d+)"', symbol_text, flags=re.MULTILINE)
     if len(symbol_balls) != 554 or set(symbol_balls) != expected:

@@ -73,6 +73,8 @@ python3 tools/audit_prelayout.py
 python3 tools/generate_placement_manifest.py --check
 KICAD_PYTHON=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3.9
 "$KICAD_PYTHON" tools/generate_placement_board.py
+"$KICAD_PYTHON" tools/generate_provisional_placement.py
+"$KICAD_PYTHON" tools/generate_bga_escape_trial.py
 make -C ../../fpga board-reva
 ```
 
@@ -81,8 +83,8 @@ systems where they are not installed in the default macOS location, set
 `KICAD_SYMBOL_DIR` to the directory containing the stock `.kicad_sym` files.
 
 The footprint uses the official 23 x 23 mm body, 0.8 mm pitch, 26-column by
-24-row depopulated pattern, and 0.4 mm copper lands. Solder-mask expansion will
-be frozen with the selected fabricator. Lattice documents a four-layer escape
+24-row depopulated pattern, and 0.4 mm circular copper lands. Solder-mask
+expansion will be frozen with the selected fabricator. Lattice documents a four-layer escape
 using 4 mil trace/space and 7 mil via drills; rev A targets six layers to
 provide cleaner power distribution and routing margin.
 
@@ -113,9 +115,20 @@ provide cleaner power distribution and routing margin.
 - Fabricator stackup request: `fabrication/stackup-request.md`
 - Fabricator selection: `fabrication/fabricator-selection.md`
 - RFQ cover note: `fabrication/rfq-cover-note.md`
+- Provisional layout assumptions: `fabrication/provisional-layout-profile.md`
 - Placement manifest: `placement/placement-manifest.csv`
 - Populated placement staging board:
   `placement/aruvix-ecp5-placement-staging.kicad_pcb`
+- Provisional major-component anchor table and generated review board:
+  `placement/provisional-anchors.csv` and
+  `placement/aruvix-ecp5-provisional-placement.kicad_pcb`
+- Generated placement block inventory and report:
+  `placement/provisional-blocks.csv` and
+  `placement/provisional-placement-report.md`
+- Assigned-ball CABGA554 escape trial and reports:
+  `routing/aruvix-ecp5-bga-escape-trial.kicad_pcb`,
+  `routing/bga-escape-trial.csv`, and
+  `routing/bga-escape-trial-report.md`
 - FPGA ball map: `pinout/u1-ball-map.csv`
 - SERDES/SFP+ contract: `serdes-plan.md`
 - Boot and recovery contract: `configuration-plan.md`

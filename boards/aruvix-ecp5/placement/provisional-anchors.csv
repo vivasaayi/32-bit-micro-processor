@@ -1,0 +1,26 @@
+Reference,X mm,Y mm,Rotation deg,Placement role,Assumption
+U1,150.0,115.0,0,FPGA datum,Preserve the existing central FPGA datum
+J1,120.0,149.0,270,SFP+ bottom edge,Keep the cage west of U1 and the DCU channel short
+J3,110.0,84.5,0,USB-C top edge,Share one top-edge debug and power region
+J4,145.0,85.0,0,HDMI top edge,Keep the TMDS path near the north-west FPGA balls
+J5,164.0,143.4,0,microSD bottom edge,Leave card insertion access at the bottom edge
+J6,185.0,84.3,0,PS/2 top edge,Keep the large legacy connector clear of controlled pairs
+J7,198.0,97.0,0,PMOD A right edge,Keep the vertical header edge-accessible
+J8,198.0,126.0,0,PMOD B right edge,Keep the vertical header edge-accessible
+J2,182.0,138.0,0,JTAG recovery,Keep recovery access near the bottom-right edge
+U6,128.0,89.0,0,FT2232H bridge,Keep USB data short without entering the SFP cage
+U8,118.0,84.0,0,USB data ESD,Place protection between J3 and U6
+Y2,134.0,98.0,0,12 MHz FTDI crystal,Keep the crystal directly adjacent to U6
+U9,112.0,94.0,0,USB-C PD controller,Keep CC and protected-VBUS control near J3
+U11,104.0,94.0,0,VBUS protection,Place the clamp at the raw-VBUS boundary
+U10,104.0,100.0,0,PD configuration EEPROM,Keep the EEPROM next to U9
+J9,104.0,109.0,0,PD EEPROM programming,Keep recovery access along the left edge
+U5,167.0,126.0,0,FPGA boot flash,Keep configuration routing short and direct
+Y1,150.0,133.0,0,125 MHz reference clock,Keep the DCU reference clock directly south of U1
+Y3,135.0,103.0,0,25 MHz FPGA clock,Keep the oscillator next to U1 ball A2
+U2,176.0,103.0,0,3.3 V regulator,Start the power island east of U1
+L1,185.0,103.0,0,3.3 V regulator inductor,Keep the switch loop inside the power island
+U3,176.0,113.0,0,1.2 V regulator,Start the power island east of U1
+L2,185.0,113.0,0,1.2 V regulator inductor,Keep the switch loop inside the power island
+U4,176.0,123.0,0,2.5 V regulator,Start the power island east of U1
+L3,185.0,123.0,0,2.5 V regulator inductor,Keep the switch loop inside the power island

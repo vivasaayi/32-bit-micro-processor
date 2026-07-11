@@ -2,10 +2,11 @@
 
 Status: **layout-readiness baseline; not fabrication release**.
 
-The current PCB is a 100 x 70 mm placement shell with only U1 placed. Rev A
-should not move to full placement until the fabricator stackup, BGA escape
-rules, connector mechanicals, and power-current assumptions are reviewed
-together.
+The production PCB is a 100 x 70 mm placement shell with only U1 placed.
+Rev A may proceed through iterative placement and trial routing using the
+named provisional profile. Fabrication release still requires the stackup,
+BGA escape rules, connector mechanicals, and power-current assumptions to be
+reviewed together.
 
 `placement/placement-manifest.csv` is generated from the root KiCad XML
 netlist and is the pre-placement inventory for every schematic component. Run
@@ -18,6 +19,21 @@ the provisional datum; all other parts are tiled outside the outline. Use it
 to review footprint loading, ratsnest connectivity, and placement grouping.
 Do not route it or replace the production PCB until the stackup and connector
 mechanicals are accepted.
+
+`placement/aruvix-ecp5-provisional-placement.kicad_pcb` advances the staging
+board by locking the major components listed in
+`placement/provisional-anchors.csv` to explicit, revisable coordinates. It is
+the active board for mechanical and placement iteration. All 296 footprints
+are now placed and locked using the local regions in
+`placement/provisional-blocks.csv`; the generated
+`placement/provisional-placement-report.md` records the current allocation and
+remaining review gates.
+
+`routing/aruvix-ecp5-bga-escape-trial.kicad_pcb` is the generated assigned-ball
+fanout experiment. It uses conventional dogbones for low-speed/configuration
+signals while preserving controlled pairs and clock egress on F.Cu. Its
+per-ball geometry is recorded in `routing/bga-escape-trial.csv`; it is not a
+destination-routed or fabrication-ready PCB.
 
 ## Stackup target
 
@@ -40,6 +56,11 @@ impedance coupon options. Set KiCad netclass geometry only after that response.
 The current RFQ order is Sierra Circuits first and JLCPCB second; see
 `fabrication/fabricator-selection.md` and send both candidates the same
 `fabrication/stackup-request.md` requirements.
+
+Until a response arrives, placement and trial routing use the explicitly
+revisable JLC3313 assumptions in
+`fabrication/provisional-layout-profile.md`. These values are sufficient for
+fanout/topology experiments but are not fabrication-release impedance data.
 
 Initial impedance goals:
 
