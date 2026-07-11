@@ -139,6 +139,8 @@ provide cleaner power distribution and routing margin.
 - [x] Capture the exact TPS25751AD, 64-Kbyte configuration EEPROM, SafeMode
       straps, VBUS/CC protection, and post-contract PPHV handoff to
       `+5V_PROTECTED`; remove the provisional J3 CC pull-downs.
+- [x] Add J9 for first-programming access to the PD EEPROM and check in the
+      reproducible 5 V / 3 A profile, GUI checklist, and image verifier.
 - [ ] Generate and verify the 5 V / 3 A-only TPS25751A PD image, program/read
       back U10, and complete the TI schematic-checklist review.
 - [ ] Decide whether to make the FT2232H practice board first.

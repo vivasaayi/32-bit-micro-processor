@@ -1780,6 +1780,27 @@ def usb_c_pd_power_input(sheet_key: str) -> list[str]:
         lines.extend(global_label("PD_LDO_3V3", "bidirectional", 306.07, y, 180, f"usb-power/{reference}-rail"))
         lines.extend(global_label(net, "bidirectional", 313.69, y, 0, f"usb-power/{reference}-signal"))
 
+    programmer_x, programmer_y = 373.38, 213.36
+    lines.extend(component_instance(
+        sheet_key, "Connector_Generic:Conn_01x03", "J9", "PD_EEPROM_PROG",
+        "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical", "",
+        "TPS25751A EEPROM programming header: SCL, SDA, and GND",
+        ["1", "2", "3"], programmer_x, programmer_y,
+    ))
+    for pin, net, dy in (
+        (1, "PD_EEPROM_SCL", 2.54),
+        (2, "PD_EEPROM_SDA", 0),
+        (3, "GND", -2.54),
+    ):
+        lines.extend(global_label(
+            net, "bidirectional", programmer_x - 5.08, programmer_y + dy, 180,
+            f"usb-power/j9-pin-{pin}-{net}",
+        ))
+    lines.extend(text_item(
+        "J9 = SCL / SDA / GND. Apply USB-C power before attaching a 3.3 V I2C programmer; J9 carries no power.",
+        20, 252, 1.2, "usb-power/programming-note",
+    ))
+
     lines.extend(component_instance(
         sheet_key, "AruviX_USB_Power:TVS2200DRV", "U11", "TVS2200DRVR",
         "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm", "https://www.ti.com/lit/ds/symlink/tvs2200.pdf",
@@ -2113,6 +2134,7 @@ def generate_sheet(sheet_key: str, rows: list[dict[str, str]], fpga_symbol: str)
             embedded_symbol(USB_POWER_SYMBOL, "TPS25751AD", "AruviX_USB_Power:TPS25751AD"),
             embedded_symbol(USB_POWER_SYMBOL, "PD_EEPROM_24LC512", "AruviX_USB_Power:PD_EEPROM_24LC512"),
             embedded_symbol(USB_POWER_SYMBOL, "TVS2200DRV", "AruviX_USB_Power:TVS2200DRV"),
+            embedded_symbol(GENERIC_CONNECTOR_SYMBOLS, "Conn_01x03", "Connector_Generic:Conn_01x03"),
         ])
     elif sheet_key == "io_connectors":
         sheet_symbols.extend([

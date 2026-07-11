@@ -1,0 +1,58 @@
+{
+  "schema": "aruvix.tps25751a-profile.v1",
+  "device": "TPS25751A",
+  "variant": "D",
+  "orderable_part": "TPS25751ADREFR",
+  "board_role": {
+    "power": "sink_only",
+    "data": "ufp",
+    "usb_speed": "usb2_high_speed"
+  },
+  "sink_pdos": [
+    {
+      "type": "fixed",
+      "voltage_mv": 5000,
+      "operating_current_ma": 3000,
+      "maximum_current_ma": 3000
+    }
+  ],
+  "auto_negotiate": {
+    "auto_compute_min_voltage": false,
+    "min_voltage_mv": 5000,
+    "auto_compute_max_voltage": false,
+    "max_voltage_mv": 5000,
+    "auto_compute_min_power": false,
+    "minimum_required_power_mw": 15000,
+    "capability_mismatch_power_mw": 15000,
+    "max_current_ma": 3000,
+    "no_capability_mismatch": false,
+    "disable_sink_on_capability_mismatch": true,
+    "pps_enable": false,
+    "epr_enable": false
+  },
+  "role_swaps": {
+    "power": false,
+    "data": false,
+    "vconn": false
+  },
+  "features": {
+    "bc12": false,
+    "liquid_detection": false
+  },
+  "boot": {
+    "mode": "safemode",
+    "adcin1_decoded": 7,
+    "adcin2_decoded": 0,
+    "eeprom_address": "0x50",
+    "eeprom_size_bytes": 65536
+  },
+  "identity": {
+    "vendor_id": "0x0000",
+    "product_id": "0x0000",
+    "status": "prototype_placeholders"
+  },
+  "outputs": {
+    "settings_json": "aruvix-ecp5-tps25751a.settings.json",
+    "full_flash_binary": "aruvix-ecp5-tps25751a.full-flash.bin"
+  }
+}

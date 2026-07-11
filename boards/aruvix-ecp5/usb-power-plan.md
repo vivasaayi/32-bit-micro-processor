@@ -1,6 +1,6 @@
 # USB-C power-input contract
 
-Status: **schematic baseline captured; PD image and checklist review pending**.
+Status: **schematic and first-programming baseline captured; TI-generated PD image and checklist review pending**.
 
 ## Decision
 
@@ -46,6 +46,7 @@ J3 VBUS -> USB_VBUS_RAW -> TPS25751AD protected sink path -> +5V_PROTECTED
 J3 CC1/CC2 -> TPS25751AD CC1/CC2
 J3 D+/D- -> USBLC6-2SC6 -> FT2232H
 TPS25751AD I2Cc controller bus -> dedicated configuration EEPROM
+TPS25751AD I2Cc controller bus -> J9 SCL/SDA/GND programming header
 ```
 
 The controller owns CC termination and PD signaling. The EEPROM must be at
@@ -59,22 +60,31 @@ selected controller integrates the managed, protected sink path.
 The captured baseline includes `TVS2200DRVR` on raw VBUS, 330 pF CC filters,
 the 10 uF LDO capacitors, two 22 uF plus 100 nF on PPHV, explicit SafeMode
 straps (`ADCIN1=7`, `ADCIN2=0`), I2C pull-ups, and a write-enabled EEPROM at
-`0x50`. Source-only PP5V is intentionally unpowered.
+`0x50`. J9 exposes only `PD_EEPROM_SCL`, `PD_EEPROM_SDA`, and ground for the
+initial programming operation. Source-only PP5V is intentionally unpowered.
+
+An empty EEPROM cannot be loaded by the TPS25751A itself. For the initial
+programming operation, power U9 and U10 from a known USB-C source, then attach
+a 3.3 V I2C programmer to J9. Do not connect an external supply to J9. SafeMode
+keeps the protected sink path off while the EEPROM is empty or invalid.
 
 ## Capture and verification gates
 
-1. Generate the sink-only SafeMode configuration with TI's USB-C PD
-   Application Customization Tool: one fixed 5 V / 3 A sink PDO, no higher
-   voltage PDOs, UFP data role, and no power role swap.
-2. Commit the generated configuration image, source settings, checksum, and
-   EEPROM MPN/programming procedure to the repository.
-3. Recheck the captured controller pinout, EEPROM, LDO/VBUS/PPHV capacitance,
+1. Use `usb-pd/profile.json` as the requirements source while entering the
+   configuration in TI's USB-C PD Application Customization Tool.
+2. Save the TI settings JSON and export **Generate full flash binary**. A low
+   region or patch-only image is not sufficient for an initially blank U10.
+3. Run `usb-pd/verify_eeprom_image.py` on the full-flash binary, program U10
+   through J9, read it back, and rerun the verifier with `--readback`.
+4. Commit the TI-generated settings JSON, full-flash binary, and verifier
+   checksum output to `usb-pd/`.
+5. Recheck the captured controller pinout, EEPROM, LDO/VBUS/PPHV capacitance,
    CC capacitors, I2C pull-ups, unused-pin treatment, and SafeMode straps
    against the final TI checklist and EVM before fabrication release.
-4. Review the schematic against TI's current TPS25751A checklist, then verify
+6. Review the schematic against TI's current TPS25751A checklist, then verify
    it using a PD analyzer and a 5 V / 3 A-capable supply. Confirm no protected
    output is enabled with a 500 mA or 1.5 A source.
-5. Run the Lattice Power Calculator after the intended image and I/O loads are
+7. Run the Lattice Power Calculator after the intended image and I/O loads are
    placed and routed. If worst-case demand exceeds 15 W, revise the power
    architecture before layout rather than silently increasing the USB-C
    voltage.
@@ -97,8 +107,10 @@ straps (`ADCIN1=7`, `ADCIN2=0`), I2C pull-ups, and a write-enabled EEPROM at
 - TI TPS25751A product page and data sheet:
   <https://www.ti.com/product/TPS25751A>
 - TI TPS25751 data sheet (SafeMode and EEPROM configuration flow):
-  <https://www.ti.com/lit/ds/symlink/tps25751.pdf>
+  <https://www.ti.com/lit/ds/symlink/tps25751a.pdf>
 - TI USB-C PD Application Customization Tool:
   <https://www.ti.com/tool/USBCPD-APPLICATION-CUSTOMIZATION-TOOL>
+- TI USB-PD auto-negotiate sink configuration guide:
+  <https://www.ti.com/lit/an/sdaa265/sdaa265.pdf>
 - TI TPS25730A data sheet (rejected 5 V-only alternative):
   <https://www.ti.com/lit/ds/symlink/tps25730a.pdf>

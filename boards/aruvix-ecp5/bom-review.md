@@ -2,7 +2,7 @@
 
 Status: **major components identified; not yet purchase-release ready**.
 
-The root schematic exports a grouped BOM with 66 line items including DNP
+The root schematic exports a grouped BOM with 67 line items including DNP
 options. Regenerate it from this directory with:
 
 ```sh
@@ -28,6 +28,7 @@ DCU policy is decided. The default export deliberately includes those choices.
 | USB-C receptacle | `USB4105-GF-A` | 1 | Shared USB 2.0 debug and PD-power port; verify its exact GCT footprint, shell tabs, and edge keep-out. |
 | USB-C PD controller | `TPS25751ADREFR` | 1 | SafeMode sink-only configuration; select the exact configuration EEPROM and program the generated 5 V / 3 A-only image before purchase release. |
 | USB-C PD EEPROM | `24LC512-I/SN` | 1 | 64-Kbyte I2C EEPROM at `0x50`; program and read back the generated TPS25751A image. |
+| PD EEPROM header | `1x3, 2.54 mm` | 1 | J9 exposes SCL/SDA/GND for initial U10 programming; choose the production connector or mark it DNP after bring-up. |
 | USB-C VBUS clamp | `TVS2200DRVR` | 1 | Verify the WSON footprint and place directly behind J3 on raw VBUS. |
 | HDMI | `10029449-111RLF` | 1 | Verify connector drawing against the selected KiCad footprint. |
 | microSD | `104031-0811` | 1 | Verify insertion direction, overhang, and detect-switch pad mapping. |
@@ -42,9 +43,9 @@ DCU policy is decided. The default export deliberately includes those choices.
    and layout-parasitic review.
 3. Confirm the FPGA, SFP+ connector/cage, all board-edge connectors, and every
    protection device footprint against current manufacturer drawings.
-4. Capture and review the selected `TPS25751ADREFR` SafeMode sink path,
-   configuration EEPROM, generated 5 V / 3 A-only image, and all reference
-   passives before releasing the USB-C power BOM.
+4. Generate and read back the `TPS25751ADREFR` 5 V / 3 A-only full-flash
+   image, then review the SafeMode sink path and all reference passives before
+   releasing the USB-C power BOM.
 5. Resolve the unused-DCU DNP population with Lattice support before ordering
    an assembly BOM.
 6. Compare each MPN against the selected assembler's catalog and decide which
