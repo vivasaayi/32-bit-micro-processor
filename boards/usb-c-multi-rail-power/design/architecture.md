@@ -26,14 +26,24 @@ must remain disabled.
 
 The controller is used in its standalone VBUS-powered configuration:
 `VIN_3V3`, reserved pin 36, reserved pin 26 (through 10 kΩ), and `PD5VMAX`
-(through 10 kΩ) are tied to GND. Four 10 nF local VBUS bypass capacitors,
-4.7 µF raw-port capacitance, 10 µF/4.7 µF LDO bypassing, and two 22 µF PPHV
-capacitors follow TI's pin-level application guidance. The four regulator
-input banks add 37.6 µF nominal behind the sink path, giving 81.6 µF nominal
-total PPHV capacitance. Even at +20% tolerance this is 97.9 µF, below the
-100 µF USB-PD/data-sheet maximum; exact DC-bias curves remain an AVL gate.
+(through 10 kΩ) are tied to GND. Four 10 nF local VBUS bypass capacitors, a
+4.7 µF raw-port capacitor, and two 10 µF / 25 V X7R LDO capacitors follow TI's
+pin-level application guidance. The protected bus uses one Panasonic
+25SVPF47M 47 µF / 25 V polymer capacitor plus the eight 4.7 µF / 50 V X7R
+converter input capacitors. The total is 84.6 µF nominal. Worst positive
+tolerance is 47 x 1.20 + 8 x 4.7 x 1.10 = 97.76 µF, below the 100 µF
+USB-PD/data-sheet maximum. At the negative polymer corner, the input MLCC bank
+needs only 32.7% DC-bias retention after -10% tolerance and -15% temperature
+to remain above 47 µF; exact vendor curves remain an AVL evidence gate.
 `CAP_MIS` and `SINK_EN` each have a 47 kΩ pull-up to `LDO_3V3`; `FAULT_IN`
 has the required 10 kΩ pull-up, and I2C uses 3.3 kΩ pull-ups.
+
+Raw VBUS positive-surge protection is TI TVS2200DRVR (22 V standoff) rather
+than a 16 V TVS that could avalanche during a legal 20 V VBUS fault. A Vishay
+SS34-E3/57T is oriented from GND anode to VBUS cathode for negative disconnect
+transients. CC1/CC2 use the controller's high-voltage protection and 330 pF
+filters; a dedicated USB-C CC short-to-VBUS/IEC protector is an open
+pre-compliance decision, and a generic 5.5 V shunt must not be substituted.
 
 ## Converter settings
 
@@ -47,9 +57,12 @@ feedback resistor.
 | 3.3 V | 23.2 kΩ | 10.0 kΩ | 16.5 kΩ | 800 kHz | 40 µF |
 | 5.0 V | 40.2 kΩ | 10.0 kΩ | 13.0 kΩ | 1 MHz | 25 µF |
 
-The design uses conservative nameplate capacitance so that estimated
-DC-bias- and temperature-derated capacitance remains above these minimums.
-Final release requires capacitance curves for the exact qualified MPNs.
+The 1.1 V rail uses four GRM32ER60J107ME20L capacitors and the 1.8 V rail uses
+two. The 3.3 V and 5 V rails each use two GRM32ER71A476ME15L capacitors. Exact
+DC-bias and temperature curves remain a release gate; the 1.1 V and 1.8 V
+banks require 91.9% and 88.2% bias retention respectively after applying
+-20% tolerance and -15% temperature, so they are the tightest component
+evidence and bench load-step/ripple gates.
 
 The custom RDH0030A land pattern is based on TI's assembled BSR156A
 TPSM63603 EVM rather than the vendor-hosted Ultra Librarian model. TI support
@@ -65,10 +78,17 @@ Maximum simultaneous output power is:
 ```
 
 Using conservative preliminary efficiencies of 75%, 80%, 85%, and 88%
-respectively produces approximately 40.1 W at the protected 15 V bus, or
-2.67 A before controller and interconnect losses. This is inside a 45 W
+respectively produces approximately 39.84 W at the protected 15 V bus, or
+2.656 A before controller and interconnect losses. This is inside a 45 W
 contract but leaves limited thermal and transient margin. Hardware testing at
 all-rail full load is therefore a release gate, not an optional characterization.
+
+The routed four-layer PCB is 115 mm x 95 mm. In1 is an unbroken ground plane;
+the protected 15 V bus uses a 5 mm-wide In2 spine with paired branch vias, and
+each TPSM63603 has four 0.25 mm thermal vias patterned after TI's assembled
+EVM. A conservative 66.45 mm x 5 mm x 35 µm copper calculation is 6.55 mΩ,
+17.4 mV, and 46.2 mW at 2.656 A. Fabrication must plug/fill and planarize the
+module thermal vias from the component side.
 
 ## Safety invariants
 

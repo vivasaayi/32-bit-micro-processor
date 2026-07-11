@@ -757,6 +757,183 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:C_Polarized"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C_Polarized"
+				(at 0.635 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Polarized capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "CP_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_Polarized_0_1"
+				(rectangle
+					(start -2.286 0.508)
+					(end 2.286 1.016)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 2.286) (xy -0.762 2.286)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 2.794) (xy -1.27 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 2.286 -0.508)
+					(end -2.286 -1.016)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+			)
+			(symbol "C_Polarized_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:D_Zener"
 			(pin_numbers
 				(hide yes)
@@ -1079,6 +1256,413 @@
 						)
 					)
 					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Power_Protection:TVS2200DRV"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at 2.54 1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "TVS2200DRV"
+				(at 2.54 -1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm"
+				(at 5.08 -8.89 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tvs2200.pdf"
+				(at -2.54 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Flat-Clamp Surge Protection Device. 22Vrwm, WSON-6"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "EMI, ESD, TVS protection transient"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*EP1x1.6mm*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "TVS2200DRV_0_0"
+				(rectangle
+					(start -11.43 2.54)
+					(end -5.08 -2.54)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -8.255 2.54) (xy -8.255 3.81) (xy 0 3.81)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -8.255 -2.54) (xy -8.255 -3.81) (xy 0 -3.81)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 1.27) (xy -1.778 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(text "Det &"
+					(at -8.255 0.635 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(text "Drv"
+					(at -8.255 -1.27 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(symbol "TVS2200DRV_0_1"
+				(rectangle
+					(start -12.065 5.08)
+					(end 2.54 -5.08)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.286 1.397) (xy -2.286 -1.524)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.286 0) (xy -5.08 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 1.778) (xy -1.778 -1.778)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center -0.889 0)
+					(radius 2.794)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.127 -1.27) (xy -1.143 -1.651) (xy -1.143 -0.889) (xy -0.127 -1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 5.08) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54) (xy 0 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 -2.54) (xy 0 -5.08)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 -2.54) (xy 0 -1.27) (xy -1.778 -1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "TVS2200DRV_1_1"
+				(pin power_in line
+					(at 0 -7.62 90)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -7.62 90)
+					(length 2.54)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -7.62 90)
+					(length 2.54)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 7.62 270)
+					(length 2.54)
+					(name "IN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "IN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "IN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -7.62 90)
+					(length 2.54)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -3426,8 +4010,8 @@
 		(uuid "6904095f-a4b8-5cc2-83a0-c77c857cc23f")
 	)
 	(symbol
-		(lib_id "Device:D_Zener")
-		(at 76.2 139.7 270)
+		(lib_id "Power_Protection:TVS2200DRV")
+		(at 76.2 139.7 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3442,34 +4026,41 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "SMBJ16A"
+		(property "Value" "TVS2200"
 			(at 78.74 137.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "Diode_SMD:D_SMB"
+		(property "Footprint" "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm"
 			(at 76.2 139.7 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tvs2200.pdf"
 			(at 76.2 139.7 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Description" "16 V stand-off unidirectional VBUS TVS; K=VBUS, A=GND"
+		(property "Description" "22 V flat-clamp VBUS surge and IEC ESD protector"
 			(at 76.2 139.7 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN" "SMBJ16A"
+		(property "Manufacturer" "Texas Instruments"
+			(at 76.2 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "TVS2200DRVR"
 			(at 76.2 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -3482,6 +4073,21 @@
 		(pin "2"
 			(uuid "8a5567a5-6ab6-5bc4-ab0a-92b72be38d09")
 		)
+		(pin "3"
+			(uuid "044b8abd-ee40-58c9-ba5e-577fedb5bd59")
+		)
+		(pin "4"
+			(uuid "1b93374f-a54e-5430-bca2-4279c71bef81")
+		)
+		(pin "5"
+			(uuid "42589ea5-8f03-5cd2-af1a-c294bade78d2")
+		)
+		(pin "6"
+			(uuid "23c2c68a-dd18-5bfb-8675-3d5d9032e5d2")
+		)
+		(pin "7"
+			(uuid "a38560ed-4d37-5cd1-86c9-45baac7ee498")
+		)
 		(instances
 			(project "usb-c-multi-rail-power"
 				(path "/33444652-f2f1-5a86-ad47-98d3856be511"
@@ -3492,20 +4098,20 @@
 		)
 	)
 	(label "VBUS_RAW"
-		(at 76.2 135.89 0)
+		(at 76.2 132.08 0)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left bottom)
 		)
-		(uuid "13abe500-d362-59c4-88ad-3f7123c16e9d")
+		(uuid "f4199ae4-5876-5339-98a8-51a3355d459f")
 	)
 	(label "GND"
-		(at 76.2 143.51 0)
+		(at 76.2 147.32 0)
 		(effects
 			(font (size 1.27 1.27))
 			(justify left bottom)
 		)
-		(uuid "e618e9e2-52d2-587c-b66c-c692ac8e3d53")
+		(uuid "0e7a8907-22f5-506f-b4e6-cc028c2d2333")
 	)
 	(symbol
 		(lib_id "Device:D_Schottky")
@@ -3537,7 +4143,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.vishay.com/docs/88751/ss32.pdf"
 			(at 87.63 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -3551,7 +4157,14 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN" "SS34"
+		(property "Manufacturer" "Vishay"
+			(at 87.63 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "SS34-E3/57T"
 			(at 87.63 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -3633,6 +4246,20 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
+		(property "Manufacturer" "Murata"
+			(at 100.33 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM31CR71H475KA12L"
+			(at 100.33 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
 		(pin "1"
 			(uuid "3998ddae-5104-56b7-a7a3-0bae5c2b214d")
 		)
@@ -3702,6 +4329,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 110.49 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Murata"
+			(at 110.49 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM1885C1H331JA01D"
 			(at 110.49 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -3783,6 +4424,20 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
+		(property "Manufacturer" "Murata"
+			(at 119.38 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM1885C1H331JA01D"
+			(at 119.38 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
 		(pin "1"
 			(uuid "3f6bcb9c-de1d-51de-a960-b00693bf9980")
 		)
@@ -3831,13 +4486,13 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "10uF 6.3V X7R"
+		(property "Value" "10uF 25V X7R"
 			(at 142.24 137.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
 			(at 139.7 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -3852,6 +4507,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 139.7 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Murata"
+			(at 139.7 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM31CR71E106KA12L"
 			(at 139.7 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -3906,13 +4575,13 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "4.7uF 4V X7R"
+		(property "Value" "10uF 25V X7R"
 			(at 152.4 137.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
 			(at 149.86 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -3927,6 +4596,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 149.86 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Murata"
+			(at 149.86 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM31CR71E106KA12L"
 			(at 149.86 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -3965,7 +4648,7 @@
 		(uuid "fe3734d0-6632-5421-93d4-eec67d1defc1")
 	)
 	(symbol
-		(lib_id "Device:C")
+		(lib_id "Device:C_Polarized")
 		(at 160.02 139.7 0)
 		(unit 1)
 		(body_style 1)
@@ -3981,13 +4664,13 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "22uF 25V X7R"
+		(property "Value" "47uF 25V POLYMER"
 			(at 162.56 137.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
+		(property "Footprint" "Capacitor_SMD:CP_Elec_6.3x5.9"
 			(at 160.02 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -4002,6 +4685,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 160.02 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Panasonic"
+			(at 160.02 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "25SVPF47M"
 			(at 160.02 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -4040,81 +4737,6 @@
 		(uuid "c724e45a-1dcd-5951-b88d-63cb4ca297bb")
 	)
 	(symbol
-		(lib_id "Device:C")
-		(at 170.18 139.7 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "a63ecc03-9dc2-5e97-a4db-a6290dc77a19")
-		(property "Reference" "C8"
-			(at 172.72 134.62 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "22uF 25V X7R"
-			(at 172.72 137.16 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
-			(at 170.18 139.7 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Datasheet" ""
-			(at 170.18 139.7 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Description" ""
-			(at 170.18 139.7 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects (font (size 1.27 1.27)))
-		)
-		(pin "1"
-			(uuid "9eb98def-328f-557b-af2e-2e66badb308a")
-		)
-		(pin "2"
-			(uuid "eba402da-8e09-58b5-a79f-c1624b502ad1")
-		)
-		(instances
-			(project "usb-c-multi-rail-power"
-				(path "/33444652-f2f1-5a86-ad47-98d3856be511"
-					(reference "C8")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(label "PD_15V"
-		(at 170.18 135.89 0)
-		(effects
-			(font (size 1.27 1.27))
-			(justify left bottom)
-		)
-		(uuid "acc14626-aa39-5fee-a98e-37963ceb573c")
-	)
-	(label "GND"
-		(at 170.18 143.51 0)
-		(effects
-			(font (size 1.27 1.27))
-			(justify left bottom)
-		)
-		(uuid "45cf667a-38ab-58e7-9f0d-6f49a693dc96")
-	)
-	(symbol
 		(lib_id "Device:R")
 		(at 72.39 171.45 0)
 		(unit 1)
@@ -4144,7 +4766,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 72.39 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -4152,6 +4774,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 72.39 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 72.39 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-07162KL"
 			(at 72.39 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -4219,7 +4855,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 72.39 184.15 0)
 			(hide yes)
 			(show_name no)
@@ -4227,6 +4863,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 72.39 184.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 72.39 184.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0738K3L"
 			(at 72.39 184.15 0)
 			(hide yes)
 			(show_name no)
@@ -4294,7 +4944,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 83.82 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -4302,6 +4952,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 83.82 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 83.82 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-07140KL"
 			(at 83.82 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -4369,7 +5033,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 83.82 184.15 0)
 			(hide yes)
 			(show_name no)
@@ -4377,6 +5041,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 83.82 184.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 83.82 184.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0760K4L"
 			(at 83.82 184.15 0)
 			(hide yes)
 			(show_name no)
@@ -4444,7 +5122,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 96.52 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -4452,6 +5130,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 96.52 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 96.52 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-07162KL"
 			(at 96.52 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -4519,7 +5211,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 96.52 184.15 0)
 			(hide yes)
 			(show_name no)
@@ -4527,6 +5219,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 96.52 184.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 96.52 184.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0738K3L"
 			(at 96.52 184.15 0)
 			(hide yes)
 			(show_name no)
@@ -4594,7 +5300,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 107.95 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -4602,6 +5308,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 107.95 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 107.95 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-07191KL"
 			(at 107.95 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -4669,7 +5389,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 107.95 184.15 0)
 			(hide yes)
 			(show_name no)
@@ -4677,6 +5397,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 107.95 184.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 107.95 184.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-079K53L"
 			(at 107.95 184.15 0)
 			(hide yes)
 			(show_name no)
@@ -4744,7 +5478,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 119.38 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -4752,6 +5486,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 119.38 177.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 119.38 177.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0710KL"
 			(at 119.38 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -4819,7 +5567,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 129.54 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -4827,6 +5575,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 129.54 177.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 129.54 177.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0710KL"
 			(at 129.54 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -4894,7 +5656,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 142.24 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -4902,6 +5664,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 142.24 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 142.24 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-073K3L"
 			(at 142.24 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -4969,7 +5745,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 152.4 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -4977,6 +5753,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 152.4 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 152.4 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-073K3L"
 			(at 152.4 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -5044,7 +5834,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 162.56 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -5052,6 +5842,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 162.56 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 162.56 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0710KL"
 			(at 162.56 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -5119,7 +5923,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 173.99 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -5127,6 +5931,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 173.99 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 173.99 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-071ML"
 			(at 173.99 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -5208,6 +6026,20 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
+		(property "Manufacturer" "Murata"
+			(at 184.15 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM1885C1H472JA01D"
+			(at 184.15 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
 		(pin "1"
 			(uuid "777b6586-dc9c-5dbe-bfb3-1ce004afb4b2")
 		)
@@ -5269,7 +6101,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 236.22 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -5277,6 +6109,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 236.22 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 236.22 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0747KL"
 			(at 236.22 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -5344,7 +6190,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 246.38 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -5352,6 +6198,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 246.38 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 246.38 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0747KL"
 			(at 246.38 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -5427,6 +6287,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 195.58 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Murata"
+			(at 195.58 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM188R71H103KA01D"
 			(at 195.58 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -5515,6 +6389,20 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
+		(property "Manufacturer" "Murata"
+			(at 205.74 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM188R71H103KA01D"
+			(at 205.74 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Placement" "At U1 VBUS/VBUS_IN pin group"
 			(at 205.74 171.45 0)
 			(hide yes)
@@ -5597,6 +6485,20 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
+		(property "Manufacturer" "Murata"
+			(at 215.9 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM188R71H103KA01D"
+			(at 215.9 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Placement" "At U1 VBUS/VBUS_IN pin group"
 			(at 215.9 171.45 0)
 			(hide yes)
@@ -5673,6 +6575,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 226.06 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Murata"
+			(at 226.06 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM188R71H103KA01D"
 			(at 226.06 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -6292,7 +7208,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "TestPoint:TestPoint_Plated_Hole_D2.0mm"
+		(property "Footprint" "AruviX_Multi_Rail:CC_TestPoint_D0.6mm"
 			(at 214.63 149.86 0)
 			(hide yes)
 			(show_name no)
@@ -6356,7 +7272,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "TestPoint:TestPoint_Plated_Hole_D2.0mm"
+		(property "Footprint" "AruviX_Multi_Rail:CC_TestPoint_D0.6mm"
 			(at 224.79 149.86 0)
 			(hide yes)
 			(show_name no)
@@ -7025,6 +7941,20 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
+		(property "Manufacturer" "Murata"
+			(at 400.05 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM188R71C105KA12D"
+			(at 400.05 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
 		(pin "1"
 			(uuid "46f4920b-5465-51e6-89d6-24907869f062")
 		)
@@ -7100,14 +8030,21 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN" "AVL_REQUIRED"
+		(property "Manufacturer" "Murata"
 			(at 420.37 82.55 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Qualification" "DC-bias curve required"
+		(property "MPN" "GRM32ER60J107ME20L"
+			(at 420.37 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Qualification" "Verify exact DC-bias curve at rail voltage"
 			(at 420.37 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -7189,14 +8126,21 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN" "AVL_REQUIRED"
+		(property "Manufacturer" "Murata"
 			(at 430.53 82.55 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Qualification" "DC-bias curve required"
+		(property "MPN" "GRM32ER60J107ME20L"
+			(at 430.53 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Qualification" "Verify exact DC-bias curve at rail voltage"
 			(at 430.53 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -7278,14 +8222,21 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN" "AVL_REQUIRED"
+		(property "Manufacturer" "Murata"
 			(at 441.96 82.55 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Qualification" "DC-bias curve required"
+		(property "MPN" "GRM32ER60J107ME20L"
+			(at 441.96 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Qualification" "Verify exact DC-bias curve at rail voltage"
 			(at 441.96 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -7367,14 +8318,21 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN" "AVL_REQUIRED"
+		(property "Manufacturer" "Murata"
 			(at 453.39 82.55 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Qualification" "DC-bias curve required"
+		(property "MPN" "GRM32ER60J107ME20L"
+			(at 453.39 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Qualification" "Verify exact DC-bias curve at rail voltage"
 			(at 453.39 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -7442,7 +8400,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 304.8 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -7450,6 +8408,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 304.8 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 304.8 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0733K2L"
 			(at 304.8 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -7517,7 +8489,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 314.96 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -7525,6 +8497,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 314.96 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 314.96 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-07100KL"
 			(at 314.96 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -7592,7 +8578,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 394.97 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -7600,6 +8586,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 394.97 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 394.97 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0747KL"
 			(at 394.97 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -7667,7 +8667,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 469.9 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -7675,6 +8675,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 469.9 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 469.9 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-071KL"
 			(at 469.9 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -7742,7 +8756,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 480.06 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -7750,6 +8764,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 480.06 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 480.06 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0710KL"
 			(at 480.06 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -7817,7 +8845,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 314.96 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -7825,6 +8853,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 314.96 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 314.96 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603JR-070RL"
 			(at 314.96 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -8742,6 +9784,20 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
+		(property "Manufacturer" "Murata"
+			(at 400.05 213.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM188R71C105KA12D"
+			(at 400.05 213.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
 		(pin "1"
 			(uuid "e778ef5a-ce76-5434-94c2-3a8a5b357ccd")
 		)
@@ -8817,14 +9873,21 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN" "AVL_REQUIRED"
+		(property "Manufacturer" "Murata"
 			(at 420.37 196.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Qualification" "DC-bias curve required"
+		(property "MPN" "GRM32ER60J107ME20L"
+			(at 420.37 196.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Qualification" "Verify exact DC-bias curve at rail voltage"
 			(at 420.37 196.85 0)
 			(hide yes)
 			(show_name no)
@@ -8906,14 +9969,21 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN" "AVL_REQUIRED"
+		(property "Manufacturer" "Murata"
 			(at 430.53 196.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Qualification" "DC-bias curve required"
+		(property "MPN" "GRM32ER60J107ME20L"
+			(at 430.53 196.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Qualification" "Verify exact DC-bias curve at rail voltage"
 			(at 430.53 196.85 0)
 			(hide yes)
 			(show_name no)
@@ -8981,7 +10051,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 304.8 213.36 0)
 			(hide yes)
 			(show_name no)
@@ -8989,6 +10059,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 304.8 213.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 304.8 213.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0722K1L"
 			(at 304.8 213.36 0)
 			(hide yes)
 			(show_name no)
@@ -9056,7 +10140,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 314.96 196.85 0)
 			(hide yes)
 			(show_name no)
@@ -9064,6 +10148,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 314.96 196.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 314.96 196.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-07100KL"
 			(at 314.96 196.85 0)
 			(hide yes)
 			(show_name no)
@@ -9131,7 +10229,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 394.97 196.85 0)
 			(hide yes)
 			(show_name no)
@@ -9139,6 +10237,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 394.97 196.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 394.97 196.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0747KL"
 			(at 394.97 196.85 0)
 			(hide yes)
 			(show_name no)
@@ -9206,7 +10318,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 469.9 196.85 0)
 			(hide yes)
 			(show_name no)
@@ -9214,6 +10326,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 469.9 196.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 469.9 196.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-078K06L"
 			(at 469.9 196.85 0)
 			(hide yes)
 			(show_name no)
@@ -9281,7 +10407,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 480.06 213.36 0)
 			(hide yes)
 			(show_name no)
@@ -9289,6 +10415,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 480.06 213.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 480.06 213.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0710KL"
 			(at 480.06 213.36 0)
 			(hide yes)
 			(show_name no)
@@ -9356,7 +10496,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 314.96 217.17 0)
 			(hide yes)
 			(show_name no)
@@ -9364,6 +10504,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 314.96 217.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 314.96 217.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603JR-070RL"
 			(at 314.96 217.17 0)
 			(hide yes)
 			(show_name no)
@@ -10281,6 +11435,20 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
+		(property "Manufacturer" "Murata"
+			(at 400.05 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM188R71C105KA12D"
+			(at 400.05 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
 		(pin "1"
 			(uuid "cd879d57-f1b4-55f1-b3ec-523f52b72768")
 		)
@@ -10356,14 +11524,21 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN" "AVL_REQUIRED"
+		(property "Manufacturer" "Murata"
 			(at 420.37 312.42 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Qualification" "DC-bias curve required"
+		(property "MPN" "GRM32ER71A476ME15L"
+			(at 420.37 312.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Qualification" "TI application-circuit capacitor; verify lot availability"
 			(at 420.37 312.42 0)
 			(hide yes)
 			(show_name no)
@@ -10445,14 +11620,21 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN" "AVL_REQUIRED"
+		(property "Manufacturer" "Murata"
 			(at 430.53 312.42 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Qualification" "DC-bias curve required"
+		(property "MPN" "GRM32ER71A476ME15L"
+			(at 430.53 312.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Qualification" "TI application-circuit capacitor; verify lot availability"
 			(at 430.53 312.42 0)
 			(hide yes)
 			(show_name no)
@@ -10520,7 +11702,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 304.8 327.66 0)
 			(hide yes)
 			(show_name no)
@@ -10528,6 +11710,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 304.8 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 304.8 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0716K5L"
 			(at 304.8 327.66 0)
 			(hide yes)
 			(show_name no)
@@ -10595,7 +11791,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 314.96 312.42 0)
 			(hide yes)
 			(show_name no)
@@ -10603,6 +11799,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 314.96 312.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 314.96 312.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-07100KL"
 			(at 314.96 312.42 0)
 			(hide yes)
 			(show_name no)
@@ -10670,7 +11880,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 394.97 312.42 0)
 			(hide yes)
 			(show_name no)
@@ -10678,6 +11888,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 394.97 312.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 394.97 312.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0747KL"
 			(at 394.97 312.42 0)
 			(hide yes)
 			(show_name no)
@@ -10745,7 +11969,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 469.9 312.42 0)
 			(hide yes)
 			(show_name no)
@@ -10753,6 +11977,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 469.9 312.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 469.9 312.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0723K2L"
 			(at 469.9 312.42 0)
 			(hide yes)
 			(show_name no)
@@ -10820,7 +12058,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 480.06 327.66 0)
 			(hide yes)
 			(show_name no)
@@ -10828,6 +12066,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 480.06 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 480.06 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0710KL"
 			(at 480.06 327.66 0)
 			(hide yes)
 			(show_name no)
@@ -10895,7 +12147,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 314.96 331.47 0)
 			(hide yes)
 			(show_name no)
@@ -10903,6 +12155,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 314.96 331.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 314.96 331.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603JR-070RL"
 			(at 314.96 331.47 0)
 			(hide yes)
 			(show_name no)
@@ -11820,6 +13086,20 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
+		(property "Manufacturer" "Murata"
+			(at 400.05 443.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM188R71C105KA12D"
+			(at 400.05 443.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
 		(pin "1"
 			(uuid "f9486a95-ed5e-5e67-84e9-b22d89f2d39f")
 		)
@@ -11895,14 +13175,21 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN" "AVL_REQUIRED"
+		(property "Manufacturer" "Murata"
 			(at 420.37 426.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Qualification" "DC-bias curve required"
+		(property "MPN" "GRM32ER71A476ME15L"
+			(at 420.37 426.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Qualification" "TI application-circuit capacitor; verify lot availability"
 			(at 420.37 426.72 0)
 			(hide yes)
 			(show_name no)
@@ -11984,14 +13271,21 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN" "AVL_REQUIRED"
+		(property "Manufacturer" "Murata"
 			(at 430.53 426.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Qualification" "DC-bias curve required"
+		(property "MPN" "GRM32ER71A476ME15L"
+			(at 430.53 426.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Qualification" "TI application-circuit capacitor; verify lot availability"
 			(at 430.53 426.72 0)
 			(hide yes)
 			(show_name no)
@@ -12059,7 +13353,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 304.8 443.23 0)
 			(hide yes)
 			(show_name no)
@@ -12067,6 +13361,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 304.8 443.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 304.8 443.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0713KL"
 			(at 304.8 443.23 0)
 			(hide yes)
 			(show_name no)
@@ -12134,7 +13442,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 314.96 426.72 0)
 			(hide yes)
 			(show_name no)
@@ -12142,6 +13450,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 314.96 426.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 314.96 426.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-07100KL"
 			(at 314.96 426.72 0)
 			(hide yes)
 			(show_name no)
@@ -12209,7 +13531,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 394.97 426.72 0)
 			(hide yes)
 			(show_name no)
@@ -12217,6 +13539,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 394.97 426.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 394.97 426.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0747KL"
 			(at 394.97 426.72 0)
 			(hide yes)
 			(show_name no)
@@ -12284,7 +13620,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 469.9 426.72 0)
 			(hide yes)
 			(show_name no)
@@ -12292,6 +13628,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 469.9 426.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 469.9 426.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0740K2L"
 			(at 469.9 426.72 0)
 			(hide yes)
 			(show_name no)
@@ -12359,7 +13709,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 480.06 443.23 0)
 			(hide yes)
 			(show_name no)
@@ -12367,6 +13717,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 480.06 443.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 480.06 443.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0710KL"
 			(at 480.06 443.23 0)
 			(hide yes)
 			(show_name no)
@@ -12434,7 +13798,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
 			(at 314.96 447.04 0)
 			(hide yes)
 			(show_name no)
@@ -12442,6 +13806,20 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" ""
+			(at 314.96 447.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 314.96 447.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603JR-070RL"
 			(at 314.96 447.04 0)
 			(hide yes)
 			(show_name no)

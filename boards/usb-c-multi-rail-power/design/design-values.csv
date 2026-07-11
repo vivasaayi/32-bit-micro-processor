@@ -7,7 +7,12 @@ pd,ADCIN2 divider,140k/60.4k,1%,decode 4 target ratio 0.3022
 pd,ADCIN3 divider,162k/38.3k,1%,decode 3 target ratio 0.1899
 pd,ADCIN4 divider,191k/9.53k,1%,decode 1 target ratio 0.0475
 pd,standalone supply,VIN_3V3 tied to GND,required,TPS25730A Table 5-1 VBUS-powered configuration
-pd,PPHV nominal capacitance,81.6 uF,+20% = 97.9 uF,two 22uF plus eight 4.7uF converter inputs
+pd,raw VBUS TVS,TVS2200DRVR,22 V standoff / WSON-6,TI-recommended VBUS positive-surge clamp
+pd,negative transient clamp,SS34-E3/57T,40 V / 3 A Schottky,cathode VBUS_RAW anode GND
+pd,PPHV nominal capacitance,84.6 uF,+ tolerance = 97.76 uF,47uF 25V polymer plus eight 4.7uF 50V converter inputs
+pd,PPHV minimum retention gate,>=47 uF effective,input MLCC retention >=32.7%,includes polymer -20% MLCC -10% and X7R -15% temperature
+pd,LDO_3V3 capacitor,10 uF 25V X7R,+10% = 11uF <25uF max,GRM31CR71E106KA12L; vendor bias curve >=65.4% after temperature
+pd,LDO_1V5 capacitor,10 uF 25V X7R,+10% = 11uF,GRM31CR71E106KA12L; vendor bias curve >=58.8% after temperature
 rail_1v1,RFBT/RFBB,1.00k/10.0k,1%,TPSM63603 VREF 1.0 V
 rail_1v1,RT,33.2k,1%,400 kHz
 rail_1v1,COUT effective target,>=250 uF,derated,interpolated data-sheet minimum
@@ -21,5 +26,11 @@ rail_5v0,RFBT/RFBB,40.2k/10.0k,1%,TPSM63603 table 7-1
 rail_5v0,RT,13.0k,1%,1 MHz
 rail_5v0,COUT effective target,>=25 uF,derated,TPSM63603 table 7-1
 system,maximum output power,33.6 W,all rails at 3 A,arithmetic
-system,conservative input power,40.1 W,pre-layout estimate,75/80/85/88 percent efficiencies
-system,conservative 15 V current,2.67 A,pre-layout estimate,excludes transient peak
+system,conservative input power,39.84 W,analytical estimate,75/80/85/88 percent efficiencies
+system,conservative 15 V current,2.656 A,analytical estimate,excludes transient peak
+system,protected bus copper,6.55 mOhm,66.45mm x 5mm x 35um,17.4mV and 46.2mW at 2.656A conservative full-length model
+system,behavioral inrush peak,0.295 A,3.3V/ms into 84.6uF,ngspice averaged model
+system,behavioral full-load bus,14.602 V,149mOhm source plus hot switch,ngspice averaged model at 2.673A load stimulus
+qa,KiCad ERC,0 violations,KiCad 10.0.4,qa/evidence/erc.json
+qa,KiCad DRC,0 violations / 0 unconnected / 0 parity,zone refill and schematic parity,qa/evidence/drc.json
+qa,automated preflight,28 PASS / 5 CONDITIONAL / 7 OPEN / 0 FAIL,prototype release only,qa/report.html

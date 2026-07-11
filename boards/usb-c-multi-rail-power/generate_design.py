@@ -13,6 +13,8 @@ import re
 import uuid
 from pathlib import Path
 
+from qualified_parts import qualified_fields
+
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = "usb-c-multi-rail-power"
@@ -21,6 +23,7 @@ SCHEMATIC = ROOT / f"{PROJECT}.kicad_sch"
 SYMBOL_LIBRARY = ROOT / "AruviX_Multi_Rail.kicad_sym"
 FOOTPRINT_LIBRARY = ROOT / "AruviX_Multi_Rail.pretty"
 FOOTPRINT_NAME = "Texas_RDH0030A_B0QFN-30_4x6mm"
+CC_TESTPOINT_NAME = "CC_TestPoint_D0.6mm"
 SCHEMATIC_GRID = 1.27
 
 KICAD = Path("/Applications/KiCad/KiCad.app/Contents/SharedSupport")
@@ -29,6 +32,7 @@ DEVICE_SYMBOLS = SYMBOLS / "Device.kicad_sym"
 CONNECTOR_SYMBOLS = SYMBOLS / "Connector.kicad_sym"
 GENERIC_CONNECTOR_SYMBOLS = SYMBOLS / "Connector_Generic.kicad_sym"
 POWER_SYMBOLS = SYMBOLS / "power.kicad_sym"
+POWER_PROTECTION_SYMBOLS = SYMBOLS / "Power_Protection.kicad_sym"
 
 TPS25730_DATASHEET = "https://www.ti.com/lit/ds/symlink/tps25730a.pdf"
 TPSM63603_DATASHEET = "https://www.ti.com/lit/ds/symlink/tpsm63603.pdf"
@@ -79,8 +83,15 @@ def extract_symbol_block(path: Path, name: str) -> str:
 
 
 def embedded_symbol(path: Path, name: str, lib_id: str) -> str:
-    block = extract_symbol_block(path, name).replace(
-        f'(symbol "{name}"', f'(symbol "{lib_id}"', 1
+    block = extract_symbol_block(path, name)
+    target_name = lib_id.rsplit(":", 1)[-1]
+    # KiCad requires every nested drawing-unit name to retain the outer
+    # symbol's basename.  Rename those units as well when reusing a compatible
+    # library symbol under a different device name (TVS0500DRV -> TVS2200DRV).
+    if target_name != name:
+        block = block.replace(f'"{name}', f'"{target_name}')
+    block = block.replace(
+        f'(symbol "{target_name}"', f'(symbol "{lib_id}"', 1
     )
     return "\n".join("\t" + line for line in block.splitlines())
 
@@ -279,14 +290,29 @@ def generate_footprint_library() -> None:
 \t(attr smd)
 \t(fp_rect (start -2.05 -3.05) (end 2.05 3.05) (stroke (width 0.1) (type default)) (fill none) (layer "F.Fab"))
 \t(fp_rect (start -2.3 -3.3) (end 2.3 3.3) (stroke (width 0.05) (type default)) (fill none) (layer "F.CrtYd"))
-\t(fp_line (start -2.05 -3.05) (end -0.9 -3.05) (stroke (width 0.15) (type default)) (layer "F.SilkS"))
-\t(fp_line (start 0.9 -3.05) (end 2.05 -3.05) (stroke (width 0.15) (type default)) (layer "F.SilkS"))
-\t(fp_line (start -2.05 3.05) (end -0.9 3.05) (stroke (width 0.15) (type default)) (layer "F.SilkS"))
-\t(fp_line (start 0.9 3.05) (end 2.05 3.05) (stroke (width 0.15) (type default)) (layer "F.SilkS"))
-\t(fp_circle (center -2.45 -3.25) (end -2.25 -3.25) (stroke (width 0.15) (type default)) (fill solid) (layer "F.SilkS"))
+\t(fp_line (start -2.05 -3.05) (end -0.9 -3.05) (stroke (width 0.15) (type default)) (layer "F.Fab"))
+\t(fp_line (start 0.9 -3.05) (end 2.05 -3.05) (stroke (width 0.15) (type default)) (layer "F.Fab"))
+\t(fp_line (start -2.05 3.05) (end -0.9 3.05) (stroke (width 0.15) (type default)) (layer "F.Fab"))
+\t(fp_line (start 0.9 3.05) (end 2.05 3.05) (stroke (width 0.15) (type default)) (layer "F.Fab"))
+\t(fp_circle (center -2.45 -3.25) (end -2.25 -3.25) (stroke (width 0.15) (type default)) (fill solid) (layer "F.Fab"))
 {chr(10).join(pads)}
 )\n'''
     (FOOTPRINT_LIBRARY / f"{FOOTPRINT_NAME}.kicad_mod").write_text(text, encoding="ascii")
+
+    cc_testpoint = f'''(footprint "{CC_TESTPOINT_NAME}"
+\t(version 20260306)
+\t(generator "aruvix-generate-design")
+\t(layer "F.Cu")
+\t(descr "Low-capacitance 0.6 mm SMD probe pad for USB-PD CC lines")
+\t(tags "test point USB PD CC")
+\t(property "Reference" "REF**" (at 0 -1.0 0) (layer "F.Fab") (hide yes) (effects (font (size 0.7 0.7) (thickness 0.1))))
+\t(property "Value" "{CC_TESTPOINT_NAME}" (at 0 1.0 0) (layer "F.Fab") (hide yes) (effects (font (size 0.7 0.7) (thickness 0.1))))
+\t(attr smd exclude_from_pos_files exclude_from_bom)
+\t(pad "1" smd circle (at 0 0) (size 0.6 0.6) (layers "F.Cu" "F.Mask"))
+)\n'''
+    (FOOTPRINT_LIBRARY / f"{CC_TESTPOINT_NAME}.kicad_mod").write_text(
+        cc_testpoint, encoding="ascii"
+    )
 
 
 def property_block(name: str, value: str, x: float, y: float, hidden: bool = False) -> list[str]:
@@ -320,6 +346,13 @@ def component(
 ) -> list[str]:
     x, y = grid(x), grid(y)
     key = reference.lower().replace("#", "flag-")
+    resolved_fields = qualified_fields(reference, value)
+    resolved_fields.update(fields or {})
+    # Datasheet and Description are KiCad standard properties, not duplicate
+    # custom fields.  Allow the shared AVL metadata to populate an otherwise
+    # generic passive while preserving explicit component-call overrides.
+    datasheet = datasheet or resolved_fields.pop("Datasheet", "")
+    description = description or resolved_fields.pop("Description", "")
     lines = [
         "\t(symbol",
         f'\t\t(lib_id "{lib_id}")',
@@ -338,7 +371,7 @@ def component(
     lines.extend(property_block("Footprint", footprint, x, y, True))
     lines.extend(property_block("Datasheet", datasheet, x, y, True))
     lines.extend(property_block("Description", description, x, y, True))
-    for field_name, field_value in (fields or {}).items():
+    for field_name, field_value in resolved_fields.items():
         lines.extend(property_block(field_name, field_value, x, y, True))
     for pin in pins:
         lines.extend([
@@ -431,9 +464,17 @@ def passive(
 
 
 def testpoint(lines: list[str], reference: str, net: str, x: float, y: float) -> None:
+    # Keep the two USB-PD BMC probes local and stub-free.  Through-hole CC
+    # test points add appreciable discontinuity/stub capacitance; the remaining
+    # power/control probes intentionally retain robust plated holes.
+    footprint = (
+        f"AruviX_Multi_Rail:{CC_TESTPOINT_NAME}"
+        if reference in {"TP3", "TP4"}
+        else "TestPoint:TestPoint_Plated_Hole_D2.0mm"
+    )
     lines.extend(component(
         "Connector:TestPoint", reference, net,
-        "TestPoint:TestPoint_Plated_Hole_D2.0mm", "", "Electrical test point",
+        footprint, "", "Electrical test point",
         ["1"], x, y, in_bom=False, in_pos=False,
     ))
     lines.extend(label(net, x, y, f"{reference}/net"))
@@ -444,11 +485,33 @@ def generate_schematic() -> None:
         custom_symbol_block("TPS25730AD", "AruviX_Multi_Rail:TPS25730AD"),
         custom_symbol_block("TPSM63603", "AruviX_Multi_Rail:TPSM63603"),
     ]
+    # KiCad stores inherited library symbols in schematics as a flattened
+    # resolved copy.  TVS2200DRV inherits TVS0500DRV in the standard library,
+    # so start with the complete base drawing/pinout and apply the derived
+    # device's exact property overrides.  Keeping these fields identical to
+    # the installed library also makes the ERC library-parity check meaningful.
+    tvs2200_symbol = (
+        embedded_symbol(
+            POWER_PROTECTION_SYMBOLS,
+            "TVS0500DRV",
+            "Power_Protection:TVS2200DRV",
+        )
+        .replace(
+            "http://www.ti.com/lit/ds/symlink/tvs0500.pdf",
+            "http://www.ti.com/lit/ds/symlink/tvs2200.pdf",
+        )
+        .replace(
+            "Flat-Clamp Surge Protection Device. 5Vrwm, WSON-6",
+            "Flat-Clamp Surge Protection Device. 22Vrwm, WSON-6",
+        )
+    )
     standard_symbols = [
         embedded_symbol(DEVICE_SYMBOLS, "R", "Device:R"),
         embedded_symbol(DEVICE_SYMBOLS, "C", "Device:C"),
+        embedded_symbol(DEVICE_SYMBOLS, "C_Polarized", "Device:C_Polarized"),
         embedded_symbol(DEVICE_SYMBOLS, "D_Zener", "Device:D_Zener"),
         embedded_symbol(DEVICE_SYMBOLS, "D_Schottky", "Device:D_Schottky"),
+        tvs2200_symbol,
         embedded_symbol(CONNECTOR_SYMBOLS, "USB_C_Receptacle_USB2.0_16P", "Connector:USB_C_Receptacle_USB2.0_16P"),
         embedded_symbol(CONNECTOR_SYMBOLS, "TestPoint", "Connector:TestPoint"),
         embedded_symbol(GENERIC_CONNECTOR_SYMBOLS, "Conn_01x02", "Connector_Generic:Conn_01x02"),
@@ -556,17 +619,28 @@ def generate_schematic() -> None:
     cap1210 = "Capacitor_SMD:C_1210_3225Metric"
     r0603 = "Resistor_SMD:R_0603_1608Metric"
 
-    passive(lines, "Device:D_Zener", "D1", "SMBJ16A", "Diode_SMD:D_SMB", 76, 140, "VBUS_RAW", "GND", angle=270,
-            description="16 V stand-off unidirectional VBUS TVS; K=VBUS, A=GND", fields={"MPN": "SMBJ16A"})
+    lines.extend(component(
+        "Power_Protection:TVS2200DRV", "D1", "TVS2200",
+        "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm",
+        "https://www.ti.com/lit/ds/symlink/tvs2200.pdf",
+        "22 V flat-clamp VBUS surge and IEC ESD protector",
+        ["1", "2", "3", "4", "5", "6", "7"], 76, 140,
+        fields={"Manufacturer": "Texas Instruments", "MPN": "TVS2200DRVR"},
+    ))
+    lines.extend(label("VBUS_RAW", 76, 140 - 7.62, "d1/in"))
+    lines.extend(label("GND", 76, 140 + 7.62, "d1/gnd"))
     passive(lines, "Device:D_Schottky", "D2", "SS34", "Diode_SMD:D_SMA", 88, 140, "VBUS_RAW", "GND", angle=270,
-            description="Negative VBUS surge clamp", fields={"MPN": "SS34"})
+            description="Negative VBUS surge clamp")
     passive(lines, "Device:C", "C1", "4.7uF 25V X7R", cap1206, 100, 140, "VBUS_RAW", "GND")
     passive(lines, "Device:C", "C2", "330pF 50V C0G", cap0603, 110, 140, "CC1", "GND")
     passive(lines, "Device:C", "C3", "330pF 50V C0G", cap0603, 120, 140, "CC2", "GND")
-    passive(lines, "Device:C", "C5", "10uF 6.3V X7R", cap0805, 140, 140, "PD_LDO_3V3", "GND")
-    passive(lines, "Device:C", "C6", "4.7uF 4V X7R", cap0805, 150, 140, "PD_LDO_1V5", "GND")
-    passive(lines, "Device:C", "C7", "22uF 25V X7R", cap1210, 160, 140, "PD_15V", "GND")
-    passive(lines, "Device:C", "C8", "22uF 25V X7R", cap1210, 170, 140, "PD_15V", "GND")
+    passive(lines, "Device:C", "C5", "10uF 25V X7R", cap1206, 140, 140, "PD_LDO_3V3", "GND")
+    passive(lines, "Device:C", "C6", "10uF 25V X7R", cap1206, 150, 140, "PD_LDO_1V5", "GND")
+    passive(
+        lines, "Device:C_Polarized", "C7", "47uF 25V POLYMER",
+        "Capacitor_SMD:CP_Elec_6.3x5.9", 160, 140, "PD_15V", "GND",
+        fields={"Manufacturer": "Panasonic", "MPN": "25SVPF47M"},
+    )
     passive(lines, "Device:R", "R1", "162k 1%", r0603, 72, 172, "PD_LDO_3V3", "ADCIN1")
     passive(lines, "Device:R", "R2", "38.3k 1%", r0603, 72, 184, "ADCIN1", "GND")
     passive(lines, "Device:R", "R3", "140k 1%", r0603, 84, 172, "PD_LDO_3V3", "ADCIN2")
@@ -703,10 +777,23 @@ def generate_schematic() -> None:
                 fields={"Manufacturer": "Murata", "MPN": "GRM31CR71H475KA12L"})
         passive(lines, "Device:C", f"C{cbase + 2}", "1uF 6.3V X7R", cap0603, 400, y + 8, f"VCC_{key}", "GND")
         for index in range(channel["caps"]):
+            output_cap_fields = (
+                {
+                    "Manufacturer": "Murata",
+                    "MPN": "GRM32ER60J107ME20L",
+                    "Qualification": "Verify exact DC-bias curve at rail voltage",
+                }
+                if channel["cap_value"].startswith("100uF")
+                else {
+                    "Manufacturer": "Murata",
+                    "MPN": "GRM32ER71A476ME15L",
+                    "Qualification": "TI application-circuit capacitor; verify lot availability",
+                }
+            )
             passive(
                 lines, "Device:C", f"C{cbase + 3 + index}", channel["cap_value"], channel["cap_footprint"],
                 420 + 11 * index, y - 8, channel["vout"], "GND",
-                fields={"MPN": "AVL_REQUIRED", "Qualification": "DC-bias curve required"},
+                fields=output_cap_fields,
             )
 
         passive(lines, "Device:R", f"R{rbase}", channel["rt"], r0603, 305, y + 8, f"RT_{key}", "GND")
