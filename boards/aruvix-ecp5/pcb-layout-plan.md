@@ -35,6 +35,11 @@ signals while preserving controlled pairs and clock egress on F.Cu. Its
 per-ball geometry is recorded in `routing/bga-escape-trial.csv`; it is not a
 destination-routed or fabrication-ready PCB.
 
+`routing/aruvix-ecp5-power-escape-trial.kicad_pcb` adds a unique dogbone and
+through-via candidate for every required ground, core, bank, and used-DCU0
+supply ball. It proves local plane-entry capacity only; actual plane zones and
+PDN validation remain outstanding.
+
 ## Stackup target
 
 Use a six-layer controlled-impedance board unless the selected fabricator

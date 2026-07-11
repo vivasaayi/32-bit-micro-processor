@@ -1,5 +1,5 @@
 Block,References,Side,Left mm,Top mm,Right mm,Bottom mm,Clearance mm,Anchor,Notes
-FPGA core decoupling,C13-C81,B,138.0,103.0,162.0,128.0,0.10,U1,Populate the back side under U1 before signal escape
+FPGA core decoupling,C13-C81,B,136.0,102.0,164.0,130.0,0.10,U1,Populate the back side under and immediately around U1 before signal escape
 25 MHz clock,"C116-C117,FB8,R62",B,129.0,96.0,138.0,110.0,0.15,Y3,Keep the filter and source termination beside the clock
 125 MHz reference clock,"C100-C101,FB7",B,144.0,128.0,159.0,141.0,0.15,Y1,Keep the filtered reference-clock supply local
 SFP supply and controls,"C96-C99,FB5-FB6,R24-R31",B,129.0,131.0,148.0,150.0,0.15,J1,Keep SFP filtering and pulls beside the electrical connector

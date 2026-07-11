@@ -75,6 +75,7 @@ KICAD_PYTHON=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/
 "$KICAD_PYTHON" tools/generate_placement_board.py
 "$KICAD_PYTHON" tools/generate_provisional_placement.py
 "$KICAD_PYTHON" tools/generate_bga_escape_trial.py
+"$KICAD_PYTHON" tools/generate_power_escape_trial.py
 make -C ../../fpga board-reva
 ```
 
@@ -129,6 +130,10 @@ provide cleaner power distribution and routing margin.
   `routing/aruvix-ecp5-bga-escape-trial.kicad_pcb`,
   `routing/bga-escape-trial.csv`, and
   `routing/bga-escape-trial-report.md`
+- Power/ground CABGA554 plane-entry trial and reports:
+  `routing/aruvix-ecp5-power-escape-trial.kicad_pcb`,
+  `routing/power-escape-trial.csv`, and
+  `routing/power-escape-trial-report.md`
 - FPGA ball map: `pinout/u1-ball-map.csv`
 - SERDES/SFP+ contract: `serdes-plan.md`
 - Boot and recovery contract: `configuration-plan.md`

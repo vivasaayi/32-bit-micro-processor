@@ -8,6 +8,8 @@ approved for fabrication**.
 - Rule-placed local footprints: 271
 - Front-side footprints: 90
 - Back-side footprints: 206
+- Reserved assigned-signal dogbone sites: 56
+- Reserved power/ground dogbone sites: 229
 - Unplaced footprints: 0
 - Unlocked footprints: 0
 
@@ -15,7 +17,7 @@ approved for fabrication**.
 
 | Block | Count | Side | Anchor | Region (mm) |
 | --- | ---: | :---: | --- | --- |
-| FPGA core decoupling | 69 | B | U1 | 138.0, 103.0 to 162.0, 128.0 |
+| FPGA core decoupling | 69 | B | U1 | 136.0, 102.0 to 164.0, 130.0 |
 | 25 MHz clock | 4 | B | Y3 | 129.0, 96.0 to 138.0, 110.0 |
 | 125 MHz reference clock | 3 | B | Y1 | 144.0, 128.0 to 159.0, 141.0 |
 | SFP supply and controls | 14 | B | J1 | 129.0, 131.0 to 148.0, 150.0 |

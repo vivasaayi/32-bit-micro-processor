@@ -25,6 +25,7 @@ BALL_MAP = ROOT / "pinout" / "u1-ball-map.csv"
 EDGE_REFERENCES = {"J1", "J3", "J4", "J5", "J6", "J7", "J8"}
 BOARD_BOUNDS = (100.0, 80.0, 200.0, 150.0)
 DOGBONE_TREATMENTS = {"ACTIVE", "FIXED", "RESERVED", "ROUTED"}
+POWER_DOGBONE_TREATMENTS = {"CONNECT", "CONNECT DCU0"}
 TOP_ESCAPE_CLASSES = {"DIFF100_PROVISIONAL", "CLOCK50_PROVISIONAL"}
 DOGBONE_OFFSET = 0.4
 DOGBONE_VIA_DIAMETER = 0.5
@@ -127,6 +128,66 @@ def dogbone_sites(
         {ball: site for site, ball in site_to_ball.items()},
         sorted(direct_top),
     )
+
+
+def power_dogbone_sites(
+    footprints: dict[str, pcbnew.FOOTPRINT],
+) -> dict[str, tuple[float, float]]:
+    with BALL_MAP.open(newline="", encoding="ascii") as source:
+        ball_rows = {row["Ball"]: row for row in csv.DictReader(source)}
+    signal_sites, _ = dogbone_sites(footprints)
+    site_to_ball = {site: f"SIGNAL:{ball}" for ball, site in signal_sites.items()}
+    locked_sites = set(site_to_ball)
+
+    u1 = footprints["U1"]
+    center_x = pcbnew.ToMM(u1.GetPosition().x)
+    center_y = pcbnew.ToMM(u1.GetPosition().y)
+    options: dict[str, list[tuple[float, float]]] = {}
+    for pad in u1.Pads():
+        ball = pad.GetNumber()
+        row = ball_rows.get(ball)
+        if row is None or row["Treatment"] not in POWER_DOGBONE_TREATMENTS:
+            continue
+        x_position = pcbnew.ToMM(pad.GetPosition().x)
+        y_position = pcbnew.ToMM(pad.GetPosition().y)
+        x_direction = -1 if x_position < center_x else 1
+        y_direction = -1 if y_position < center_y else 1
+        options[ball] = [
+            (
+                round(x_position + x_offset, 3),
+                round(y_position + y_offset, 3),
+            )
+            for x_offset, y_offset in (
+                (x_direction * DOGBONE_OFFSET, y_direction * DOGBONE_OFFSET),
+                (x_direction * DOGBONE_OFFSET, -y_direction * DOGBONE_OFFSET),
+                (-x_direction * DOGBONE_OFFSET, y_direction * DOGBONE_OFFSET),
+                (-x_direction * DOGBONE_OFFSET, -y_direction * DOGBONE_OFFSET),
+            )
+        ]
+
+    def assign(ball: str, seen: set[tuple[float, float]]) -> bool:
+        for site in options[ball]:
+            if site in seen or site in locked_sites:
+                continue
+            seen.add(site)
+            prior = site_to_ball.get(site)
+            if prior is None or (
+                not prior.startswith("SIGNAL:") and assign(prior, seen)
+            ):
+                site_to_ball[site] = ball
+                return True
+        return False
+
+    failures = [ball for ball in sorted(options) if not assign(ball, set())]
+    if failures:
+        raise ValueError(
+            "unable to assign power/ground dogbone sites: " + ", ".join(failures)
+        )
+    return {
+        ball: site
+        for site, ball in site_to_ball.items()
+        if not ball.startswith("SIGNAL:")
+    }
 
 
 def body_box(footprint: pcbnew.FOOTPRINT) -> tuple[float, float, float, float]:
@@ -321,6 +382,7 @@ def place_blocks(
             )
 
     assigned_dogbones, _ = dogbone_sites(footprints)
+    assigned_power_dogbones = power_dogbone_sites(footprints)
     dogbone_radius = DOGBONE_VIA_DIAMETER / 2 + DOGBONE_CLEARANCE
     dogbone_obstacles = [
         (
@@ -332,7 +394,9 @@ def place_blocks(
                 y_position + dogbone_radius,
             ),
         )
-        for ball, (x_position, y_position) in assigned_dogbones.items()
+        for ball, (x_position, y_position) in (
+            assigned_dogbones | assigned_power_dogbones
+        ).items()
     ]
 
     occupied = {
@@ -431,6 +495,8 @@ def write_report(
         footprint.GetLayer() == pcbnew.F_Cu for footprint in footprints.values()
     )
     back_count = len(footprints) - front_count
+    assigned_dogbones, _ = dogbone_sites(footprints)
+    assigned_power_dogbones = power_dogbone_sites(footprints)
     lines = [
         "# Provisional placement report",
         "",
@@ -442,6 +508,8 @@ def write_report(
         f"- Rule-placed local footprints: {sum(len(expand_references(row['References'])) for row in block_rows)}",
         f"- Front-side footprints: {front_count}",
         f"- Back-side footprints: {back_count}",
+        f"- Reserved assigned-signal dogbone sites: {len(assigned_dogbones)}",
+        f"- Reserved power/ground dogbone sites: {len(assigned_power_dogbones)}",
         "- Unplaced footprints: 0",
         "- Unlocked footprints: 0",
         "",
