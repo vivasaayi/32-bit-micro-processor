@@ -341,25 +341,35 @@ def disposition(
     if name == "GND":
         return "GND", "CONNECT"
     if name == "VCC":
-        return "VCC_1V2", "CONNECT"
+        return "+1V2", "CONNECT"
     if name == "VCCAUX":
-        return "VCCAUX_2V5_FILTERED", "CONNECT"
+        return "+2V5", "CONNECT"
     if name.startswith("VCCIO"):
-        return "VCCIO_3V3", "CONNECT"
+        return "+3V3", "CONNECT"
     if name == "VCCAUXA0":
-        return "VCCAUXA0_2V5_FILTERED", "CONNECT DCU0"
+        return "DCU0_VCCAUXA_2V5_FILT", "CONNECT DCU0"
     if name == "VCCA0":
-        return "VCCA0_1V2_FILTERED", "CONNECT DCU0"
-    if name in {"VCCHTX0_D0CH0", "VCCHRX0_D0CH0"}:
-        return f"{name}_1V2_FILTERED", "CONNECT DCU0"
-    if name in {"VCCHTX1_D0CH1", "VCCHRX1_D0CH1"}:
-        return "DNI_UNUSED_DCU0_CH1", "OPEN / STRAP OPTION"
+        return "DCU0_VCCA_1V2_FILT", "CONNECT DCU0"
+    if name == "VCCHTX0_D0CH0":
+        return "DCU0_CH0_TX_1V2_FILT", "CONNECT DCU0"
+    if name == "VCCHRX0_D0CH0":
+        return "DCU0_CH0_RX_1V2_FILT", "CONNECT DCU0"
+    if name == "VCCHTX1_D0CH1":
+        return "DCU0_CH1_TX_OPTION", "OPEN / STRAP OPTION"
+    if name == "VCCHRX1_D0CH1":
+        return "DCU0_CH1_RX_OPTION", "OPEN / STRAP OPTION"
     if name == "VCCA1":
-        return "VCCA1_SELECT_1V2_OR_GND", "POWER / GND OPTION"
+        return "DCU1_VCCA_OPTION", "POWER / GND OPTION"
     if name == "VCCAUXA1":
-        return "VCCAUXA1_SELECT_2V5_OR_GND", "POWER / GND OPTION"
-    if name in {"VCCHTX0_D1CH0", "VCCHRX0_D1CH0", "VCCHTX1_D1CH1", "VCCHRX1_D1CH1"}:
-        return "DNI_UNUSED_DCU1", "OPEN / STRAP OPTION"
+        return "DCU1_VCCAUXA_OPTION", "POWER / GND OPTION"
+    dcu1_channel_options = {
+        "VCCHTX0_D1CH0": "DCU1_CH0_TX_OPTION",
+        "VCCHRX0_D1CH0": "DCU1_CH0_RX_OPTION",
+        "VCCHTX1_D1CH1": "DCU1_CH1_TX_OPTION",
+        "VCCHRX1_D1CH1": "DCU1_CH1_RX_OPTION",
+    }
+    if name in dcu1_channel_options:
+        return dcu1_channel_options[name], "OPEN / STRAP OPTION"
     if name == "NC":
         return "NC", "LEAVE OPEN"
     if name == "RESERVED":

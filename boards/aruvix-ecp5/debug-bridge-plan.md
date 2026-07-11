@@ -18,6 +18,10 @@ reset.
 - R50-R53: 33 ohm channel-A JTAG isolation resistors.
 - R54/R55: 33 ohm channel-B UART isolation resistors.
 
+Channel A and recovery header J2 share the FPGA JTAG nets through R50-R53.
+When an external adapter drives J2, keep the FT2232H unpowered or asserted in
+reset so that two active drivers cannot contend on TCK, TMS, or TDI.
+
 U6 VREGOUT supplies only the `FTDI_1V8` VCORE pins and their local bypass
 network. All FTDI I/O banks and VREGIN use `+3V3`. Unused FTDI bus and status
 pins are intentionally marked no-connect.
@@ -49,4 +53,6 @@ bridge raw VBUS to `+5V_PROTECTED` as a schematic shortcut.
 - Review FTDI self-powered attach/reset requirements against the chosen VBUS
   policy.
 - Program and read back the EEPROM configuration on a prototype.
+- Verify recovery through J2 with the FT2232H held inactive, then verify the
+  onboard channel-A path separately.
 - Exercise channel-A JTAG and channel-B UART concurrently.

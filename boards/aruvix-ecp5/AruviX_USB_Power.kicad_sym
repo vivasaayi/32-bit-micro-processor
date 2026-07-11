@@ -278,7 +278,7 @@
 				)
 			)
 		)
-		(property "Value" "24LC16"
+		(property "Value" "24LC512"
 			(at 1.27 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -300,7 +300,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21703d.pdf"
+		(property "Datasheet" "https://ww1.microchip.com/downloads/aemDocuments/documents/MPD/ProductDocuments/DataSheets/24AA512-24LC512-24FC512-512-Kbit-I2C-Serial-EEPROM-DS20001754.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -311,7 +311,7 @@
 				)
 			)
 		)
-		(property "Description" "I2C Serial EEPROM, 16Kb, DIP-8/SOIC-8/TSSOP-8/DFN-8"
+		(property "Description" "I2C Serial EEPROM, 512Kb, DIP-8/SOIC-8/TSSOP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -524,7 +524,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TVS0500DRV"
+		(property "Value" "TVS2200DRV"
 			(at 2.54 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -546,7 +546,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tvs0500.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tvs2200.pdf"
 			(at -2.54 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -557,7 +557,7 @@
 				)
 			)
 		)
-		(property "Description" "Flat-Clamp Surge Protection Device. 5Vrwm, WSON-6"
+		(property "Description" "Flat-Clamp Surge Protection Device. 22Vrwm, WSON-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

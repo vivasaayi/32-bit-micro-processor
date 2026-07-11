@@ -1,0 +1,25 @@
+section,name,value,tolerance_or_corner,evidence
+pd,contract_voltage,15 V,fixed PDO,TPS25730A ADCIN1=3 ADCIN2=4
+pd,contract_current,3 A,operating=max,TPS25730A ADCIN3=3 ADCIN4=1
+pd,capability_mismatch,disable sink path,required,TPS25730A ADCIN2 even decode
+pd,ADCIN1 divider,162k/38.3k,1%,decode 3 target ratio 0.1899
+pd,ADCIN2 divider,140k/60.4k,1%,decode 4 target ratio 0.3022
+pd,ADCIN3 divider,162k/38.3k,1%,decode 3 target ratio 0.1899
+pd,ADCIN4 divider,191k/9.53k,1%,decode 1 target ratio 0.0475
+pd,standalone supply,VIN_3V3 tied to GND,required,TPS25730A Table 5-1 VBUS-powered configuration
+pd,PPHV nominal capacitance,81.6 uF,+20% = 97.9 uF,two 22uF plus eight 4.7uF converter inputs
+rail_1v1,RFBT/RFBB,1.00k/10.0k,1%,TPSM63603 VREF 1.0 V
+rail_1v1,RT,33.2k,1%,400 kHz
+rail_1v1,COUT effective target,>=250 uF,derated,interpolated data-sheet minimum
+rail_1v8,RFBT/RFBB,8.06k/10.0k,1%,TPSM63603 table 7-1
+rail_1v8,RT,22.1k,1%,600 kHz
+rail_1v8,COUT effective target,>=120 uF,derated,TPSM63603 table 7-1
+rail_3v3,RFBT/RFBB,23.2k/10.0k,1%,TPSM63603 table 7-1
+rail_3v3,RT,16.5k,1%,800 kHz
+rail_3v3,COUT effective target,>=40 uF,derated,TPSM63603 table 7-1
+rail_5v0,RFBT/RFBB,40.2k/10.0k,1%,TPSM63603 table 7-1
+rail_5v0,RT,13.0k,1%,1 MHz
+rail_5v0,COUT effective target,>=25 uF,derated,TPSM63603 table 7-1
+system,maximum output power,33.6 W,all rails at 3 A,arithmetic
+system,conservative input power,40.1 W,pre-layout estimate,75/80/85/88 percent efficiencies
+system,conservative 15 V current,2.67 A,pre-layout estimate,excludes transient peak

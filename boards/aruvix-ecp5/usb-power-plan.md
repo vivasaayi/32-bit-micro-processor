@@ -101,6 +101,14 @@ keeps the protected sink path off while the EEPROM is empty or invalid.
   within one compact board-edge power/USB region.
 - Keep raw VBUS copper short, wide, and isolated from the post-contract
   `+5V_PROTECTED` distribution region.
+- Connect DRAIN pins 15 and 30 directly to the DRAIN thermal pad. Use the
+  recommended copper area and thermal-via array to a bottom-layer copper pour;
+  this copper is electrically `PD_INTERNAL_DRAIN`, not ground.
+- Coordinate C135 and every part directly on `USB_VBUS_RAW` with the selected
+  surge requirement and the TVS2200 maximum clamping voltage. C135 is presently
+  specified as 4.7 uF, 25 V; select its final voltage rating and MPN during the
+  protection review. C140/C141 are on the protected PPHV output and are not the
+  raw-VBUS surge capacitors.
 - Route CC1 and CC2 directly to the controller with no stubs and the
   controller-recommended capacitance at the pins.
 - Preserve the existing 90-ohm differential USB 2.0 path from J3 through U8

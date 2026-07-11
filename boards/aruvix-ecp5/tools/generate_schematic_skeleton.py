@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import csv
+import os
 import re
 import uuid
 from pathlib import Path
@@ -19,7 +20,10 @@ FOOTPRINT = "AruviX_ECP5:Lattice_caBGA-554_23x23mm_Layout26x24_P0.8mm"
 DATASHEET = "https://www.latticesemi.com/view_document?document_id=50461"
 POWER_SYMBOL = ROOT / "AruviX_Power.kicad_sym"
 USB_POWER_SYMBOL = ROOT / "AruviX_USB_Power.kicad_sym"
-KICAD_SYMBOLS = Path("/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols")
+KICAD_SYMBOLS = Path(os.environ.get(
+    "KICAD_SYMBOL_DIR",
+    "/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols",
+))
 DEVICE_SYMBOLS = KICAD_SYMBOLS / "Device.kicad_sym"
 CONNECTOR_SYMBOLS = KICAD_SYMBOLS / "Connector.kicad_sym"
 OPTICAL_SYMBOLS = KICAD_SYMBOLS / "Interface_Optical.kicad_sym"
@@ -43,6 +47,8 @@ SERDES_BEAD_MPN = "BLM21PG121SZ1D"
 TPS25751A_MPN = "TPS25751ADREFR"
 TPS25751A_DATASHEET = "https://www.ti.com/lit/ds/symlink/tps25751a.pdf"
 TPS25751A_FOOTPRINT = "Package_DFN_QFN:Texas_REF0038A_WQFN-38-2EP_6x4mm_P0.4"
+PD_EEPROM_DATASHEET = "https://ww1.microchip.com/downloads/aemDocuments/documents/MPD/ProductDocuments/DataSheets/24AA512-24LC512-24FC512-512-Kbit-I2C-Serial-EEPROM-DS20001754.pdf"
+TVS2200_DATASHEET = "https://www.ti.com/lit/ds/symlink/tvs2200.pdf"
 
 ROWS = [
     "A", "B", "C", "D", "E", "F", "H", "J", "K", "L", "M", "N",
@@ -256,6 +262,31 @@ def embedded_symbol(path: Path, name: str, lib_id: str) -> str:
     return "\n".join("\t" + line for line in block.splitlines())
 
 
+def rebrand_symbol_block(
+    path: Path,
+    source: str,
+    target: str,
+    value: str,
+    datasheet: str,
+    description: str,
+) -> str:
+    block = extract_symbol_block(path, source)
+    block = block.replace(f'(symbol "{source}"', f'(symbol "{target}"', 1)
+    block = block.replace(f'"{source}_', f'"{target}_')
+    for property_name, replacement in (
+        ("Value", value),
+        ("Datasheet", datasheet),
+        ("Description", description),
+    ):
+        block = re.sub(
+            rf'\(property "{property_name}" "[^"]*"',
+            f'(property "{property_name}" "{replacement}"',
+            block,
+            count=1,
+        )
+    return block
+
+
 def generate_power_symbol_library() -> None:
     block = extract_symbol_block(REGULATOR_SYMBOLS, "TPS62A01DRL")
     block = block.replace("TPS62A01DRL", TPS_PART)
@@ -362,12 +393,22 @@ def generate_usb_power_symbol_library() -> None:
 \t\t)
 \t\t(embedded_fonts no)
 \t)'''
-    eeprom_block = extract_symbol_block(EEPROM_SYMBOLS, "24LC16")
-    eeprom_block = eeprom_block.replace('(symbol "24LC16"', '(symbol "PD_EEPROM_24LC512"', 1)
-    eeprom_block = eeprom_block.replace('"24LC16_', '"PD_EEPROM_24LC512_')
-    tvs_block = extract_symbol_block(PROTECTION_SYMBOLS, "TVS0500DRV")
-    tvs_block = tvs_block.replace('(symbol "TVS0500DRV"', '(symbol "TVS2200DRV"', 1)
-    tvs_block = tvs_block.replace('"TVS0500DRV_', '"TVS2200DRV_')
+    eeprom_block = rebrand_symbol_block(
+        EEPROM_SYMBOLS,
+        "24LC16",
+        "PD_EEPROM_24LC512",
+        "24LC512",
+        PD_EEPROM_DATASHEET,
+        "I2C Serial EEPROM, 512Kb, DIP-8/SOIC-8/TSSOP-8",
+    )
+    tvs_block = rebrand_symbol_block(
+        PROTECTION_SYMBOLS,
+        "TVS0500DRV",
+        "TVS2200DRV",
+        "TVS2200DRV",
+        TVS2200_DATASHEET,
+        "Flat-Clamp Surge Protection Device. 22Vrwm, WSON-6",
+    )
     USB_POWER_SYMBOL.write_text(
         "\n".join([
             "(kicad_symbol_lib",
@@ -701,7 +742,10 @@ def fpga_power_connections(
         name = f'{sheet_key}/u1/{row["Ball"]}-{function}'
         if net:
             lines.extend(global_label(net, "bidirectional", pin_x, pin_y, angle, name))
-        elif function in {"NC", "RESERVED"}:
+        elif function in {"NC", "RESERVED"} or (
+            row["Bank"] in {"0", "1", "2", "3", "6", "7"}
+            and row["Ball"] not in FPGA_SIGNAL_NETS
+        ):
             lines.extend(no_connect(pin_x, pin_y, name))
     return lines
 
@@ -1754,7 +1798,7 @@ def usb_c_pd_power_input(sheet_key: str) -> list[str]:
     eeprom_x, eeprom_y = 309.88, 152.4
     lines.extend(component_instance(
         sheet_key, "AruviX_USB_Power:PD_EEPROM_24LC512", "U10", "24LC512-I/SN",
-        "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "https://ww1.microchip.com/downloads/aemDocuments/documents/MPD/ProductDocuments/DataSheets/24AA512-24LC512-24FC512-512-Kbit-I2C-Serial-EEPROM-DS20001754.pdf",
+        "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", PD_EEPROM_DATASHEET,
         "64-Kbyte I2C EEPROM for TPS25751A patch and application configuration",
         [str(pin) for pin in range(1, 9)], eeprom_x, eeprom_y,
         fields={"Manufacturer": "Microchip", "MPN": "24LC512-I/SN", "I2C address": "0x50"},
@@ -1803,7 +1847,7 @@ def usb_c_pd_power_input(sheet_key: str) -> list[str]:
 
     lines.extend(component_instance(
         sheet_key, "AruviX_USB_Power:TVS2200DRV", "U11", "TVS2200DRVR",
-        "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm", "https://www.ti.com/lit/ds/symlink/tvs2200.pdf",
+        "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm", TVS2200_DATASHEET,
         "22 V flat-clamp protection for raw USB-C VBUS", [str(pin) for pin in range(1, 8)], 63.5, 139.7,
         fields={"Manufacturer": "Texas Instruments", "MPN": "TVS2200DRVR"},
     ))

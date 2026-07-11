@@ -73,6 +73,10 @@ python3 tools/audit_prelayout.py
 make -C ../../fpga board-reva
 ```
 
+`generate_schematic_skeleton.py` uses the KiCad 10 stock symbol libraries. On
+systems where they are not installed in the default macOS location, set
+`KICAD_SYMBOL_DIR` to the directory containing the stock `.kicad_sym` files.
+
 The footprint uses the official 23 x 23 mm body, 0.8 mm pitch, 26-column by
 24-row depopulated pattern, and 0.4 mm copper lands. Solder-mask expansion will
 be frozen with the selected fabricator. Lattice documents a four-layer escape

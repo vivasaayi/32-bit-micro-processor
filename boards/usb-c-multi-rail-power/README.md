@@ -1,104 +1,97 @@
-# USB-C four-rail power module
+# USB-C multi-rail power module
+
+## Status
+
+Rev 0.1 schematic capture is complete and KiCad ERC passes with zero errors
+and zero warnings. Independent netlist/footprint validation and PCB layout are
+in progress. It is not yet a fabrication release.
 
 ## Purpose
 
-A USB-C PD-powered module providing four simultaneous regulated rails for
-future digital and FPGA boards:
+This board converts a USB-C Power Delivery input into four simultaneous,
+independently controlled hobby/FPGA supply rails:
 
-- 1.1 V
-- 1.8 V
-- 3.3 V
-- 5 V
+| Rail | Rated output | Primary use |
+| --- | ---: | --- |
+| 1.1 V | 3 A | FPGA/ASIC core experiments |
+| 1.8 V | 3 A | auxiliary and low-voltage I/O |
+| 3.3 V | 3 A | digital I/O and peripherals |
+| 5.0 V | 3 A | modules, sensors, and downstream conversion |
 
-## Proposed architecture
+The 3 A rating is per channel. The normal input contract is 15 V at 3 A
+(45 W), which supports all four rails at their full 33.6 W combined output
+only when conversion, connector, and thermal losses remain inside the verified
+budget.
 
-This is not one buck converter with four outputs. The initial architecture uses
-a PD front end and four independently regulated channels:
+## Frozen rev-0.1 architecture
 
 ```text
-USB-C -> PD sink (request 12 V or 15 V) -> protected intermediate bus
-                                      |-> buck A -> 5.0 V
-                                      |-> buck B -> 3.3 V
-                                      |-> buck C -> 1.8 V
-                                      `-> buck D -> 1.1 V
+USB-C receptacle
+    -> TPS25730AD protected PD3.2 sink path
+       (hardware-strapped for exactly 15 V / 3 A;
+        sink path disabled on capability mismatch)
+    -> PD_15V protected intermediate bus
+       |-> TPSM63603 -> 1.1 V / 3 A
+       |-> TPSM63603 -> 1.8 V / 3 A
+       |-> TPSM63603 -> 3.3 V / 3 A
+       `-> TPSM63603 -> 5.0 V / 3 A
 ```
 
-Requesting an intermediate bus above 5 V is necessary for a true buck-only 5 V
-channel. A 5 V-only USB source cannot maintain a regulated 5 V rail through a
-normal buck stage. A later revision could use buck-boost conversion if operation
-from non-PD 5 V sources is required.
+- The TPS25730ADREFR includes the high-voltage sink switch, reverse-current
+  protection, overvoltage supervision, and resistor-strapped PD policy. It
+  does not require an MCU, EEPROM, or production firmware image.
+- Each TPSM63603RDHR contains its inductor and power switches, accepts up to
+  36 V during normal operation, and exposes enable and power-good signals.
+- A charger that cannot provide a 15 V / 3 A contract must not power the
+  converter tree. There is deliberately no reduced-power 5 V fallback.
+- All four rails default to enabled after a valid PD contract. Each rail enable
+  and power-good signal is exposed for external sequencing.
 
-The leading regulator choice is four TI TPSM843321 3 A synchronous buck modules.
-Each includes its inductor, supports a 3.8-18 V input, and has enable plus a
-configurable power-good/soft-start function. Its QFN package suits automated
-assembly and removes four external-inductor sourcing/layout variables.
+## Interfaces
 
-## Required current budget
+- One 5.08 mm two-pin terminal block per output for full-load wiring.
+- One duplicate 2.54 mm four-pin header per output (two rail pins and two GND
+  pins) for light-load breadboard work only.
+- A 2x6 control header exposes each rail enable and power-good signal, the PD
+  capability-mismatch output, master fault input, 3.3 V logic reference, and
+  GND.
+- A separate four-pin diagnostic header exposes the PD controller I2C target
+  interface. I2C is optional and is not required for normal operation.
+- Test points cover raw VBUS, protected 15 V, all outputs, CC1/CC2, control
+  signals, and GND.
 
-| Rail | Continuous current | Peak current | Ripple/noise limit | Sequencing |
-| --- | ---: | ---: | ---: | --- |
-| 1.1 V | 3 A design capacity | 3 A | 20 mV p-p target | Configurable EN/PG |
-| 1.8 V | 3 A design capacity | 3 A | 20 mV p-p target | Configurable EN/PG |
-| 3.3 V | 3 A design capacity | 3 A | 30 mV p-p target | Configurable EN/PG |
-| 5.0 V | 3 A design capacity | 3 A | 50 mV p-p target | Configurable EN/PG |
+Do not route 2-3 A through a solderless breadboard or Dupont jumper. Use the
+terminal blocks and appropriately sized wire for load and thermal testing.
 
-For an FPGA-oriented module, the 1.1 V rail may have the most demanding load
-transients even when another rail has more connected peripherals.
+## Design authorities
 
-## Sequencing and control
+- [TI TPS25730A data sheet](https://www.ti.com/lit/ds/symlink/tps25730a.pdf)
+- [TI TPSM63603 data sheet](https://www.ti.com/lit/ds/symlink/tpsm63603.pdf)
+- [GCT USB4105 mechanical drawing](https://gct.co/files/drawings/usb4105.pdf)
+- [GCT USB4105 product specification](https://gct.co/files/specs/usb4105-spec.pdf)
 
-- Each rail gets enable and power-good access.
-- Default sequencing will be selected only after choosing the target FPGA
-  family; FPGA vendors impose device-specific ramp and sequencing rules.
-- Provide a master enable and a fault indication.
-- Provide per-rail test points and optional current-measurement shunts/links.
-- Use individual output connectors plus a combined keyed system connector only
-  after the downstream board interface is defined.
+## Release gates
 
-## Power-budget equation
+- [x] Freeze 15 V / 3 A input contract and four 3 A output targets.
+- [x] Select a firmware-free PD3.2 controller with protected sink path.
+- [x] Select a 36 V-tolerant integrated-inductor regulator family.
+- [x] Calculate feedback, frequency, minimum effective capacitance, and input
+  power budget.
+- [x] Complete schematic capture and pass ERC with zero errors and warnings.
+- [ ] Independently verify the custom TPSM63603 RDH0030A land pattern against
+  the TI package drawing.
+- [ ] Complete four-layer placement, routing, copper/thermal review, and DRC.
+- [ ] Simulate/analytically validate startup, load steps, rail shorts, source
+  mismatch, reverse injection, and combined full-load behavior.
+- [ ] Assemble prototypes and complete the documented bench matrix.
+- [ ] Generate and inspect Gerbers, drills, BOM, and pick-and-place outputs.
 
-The requested PD input power must cover all output rails plus conversion loss:
+## Local commands
 
-`P_in >= sum(V_rail * I_rail / efficiency_rail) + front_end_loss`
+The commands below become authoritative as their scripts are added during the
+design:
 
-At 3 A on all four rails, the output is 33.6 W. Allowing for conversion and
-front-end loss, the baseline input contract is **15 V at 3 A (45 W)**. This
-leaves useful margin while staying within a 3 A cable path.
-
-## Remaining system decisions
-
-- Standalone generic module or power supply for a particular FPGA family/part.
-- Fixed 15 V/3 A preferred PD request with safe fallback/fault handling.
-- Operation from 5 V-only USB-C sources (requires a changed 5 V architecture).
-- Final board dimensions, mounting holes, and keyed downstream connector.
-
-## Breadboard and output interfaces
-
-- One 2-pin pluggable terminal per rail for 2-3 A testing.
-- Optional dual 2.54 mm pins per rail and multiple GND pins for logic probing
-  and light-load breadboard experiments.
-- A separate 2.54 mm control header exposes master enable, each rail enable,
-  each power-good output, and GND.
-- Headers and terminal blocks may be DNP during SMT assembly and fitted later.
-- Full-load testing must bypass solderless breadboards and Dupont jumpers.
-
-## Design review checklist
-
-- [x] Set 3 A design capacity for each rail and a 15 V/3 A input target.
-- [x] Select TPSM843321 as the leading common regulator module.
-- [ ] Select the target FPGA family and sequencing rules, if applicable.
-- [x] Calculate total output power and select a 15 V/3 A preferred PD contract.
-- [ ] Select and simulate/validate all four regulator channels.
-- [ ] Calculate feedback dividers, input/output capacitors, switching settings,
-  and losses for each integrated-inductor module.
-- [ ] Capture schematic and run ERC.
-- [ ] Review power-stage footprints against manufacturer drawings.
-- [ ] Complete PCB layout, thermal review, and DRC.
-- [ ] Validate startup, shutdown, faults, ripple, and load transients on hardware.
-- [ ] Generate and inspect fabrication outputs.
-
-## Primary references
-
-- Hynetek HUSB238A product page and datasheet for the PD front end.
-- Regulator manufacturer datasheets and design tools after current selection.
-- Target FPGA hardware-design and power-sequencing documentation.
+```sh
+python3 boards/usb-c-multi-rail-power/generate_design.py
+python3 boards/usb-c-multi-rail-power/qa/run_preflight.py
+```

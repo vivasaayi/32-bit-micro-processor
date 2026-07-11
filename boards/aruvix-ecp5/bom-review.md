@@ -30,6 +30,7 @@ DCU policy is decided. The default export deliberately includes those choices.
 | USB-C PD EEPROM | `24LC512-I/SN` | 1 | 64-Kbyte I2C EEPROM at `0x50`; program and read back the generated TPS25751A image. |
 | PD EEPROM header | `1x3, 2.54 mm` | 1 | J9 exposes SCL/SDA/GND for initial U10 programming; choose the production connector or mark it DNP after bring-up. |
 | USB-C VBUS clamp | `TVS2200DRVR` | 1 | Verify the WSON footprint and place directly behind J3 on raw VBUS. |
+| Raw-VBUS bypass | C135, 4.7 uF 25 V X7R | 1 | Coordinate the final MPN and voltage rating with the TVS2200 maximum clamp and the declared surge test; C140/C141 are downstream of the protected PPHV path. |
 | HDMI | `10029449-111RLF` | 1 | Verify connector drawing against the selected KiCad footprint. |
 | microSD | `104031-0811` | 1 | Verify insertion direction, overhang, and detect-switch pad mapping. |
 | 125 MHz LVDS XO | `SIT9121AI-2B3-25S125.000000` | 1 | Validate oscillator lead time and the actual DCU loopback plan. |
@@ -48,10 +49,13 @@ DCU policy is decided. The default export deliberately includes those choices.
    releasing the USB-C power BOM.
 5. Resolve the unused-DCU DNP population with Lattice support before ordering
    an assembly BOM.
-6. Compare each MPN against the selected assembler's catalog and decide which
+6. Review the shared JTAG bus before bring-up: when driving recovery header J2,
+   keep the FT2232H unpowered or in reset to prevent driver contention through
+   R50-R53. See `debug-bridge-plan.md`.
+7. Compare each MPN against the selected assembler's catalog and decide which
    parts are consigned, substituted under an approved alternates list, or hand
    installed.
-7. Buy enough components for assembly yield, bring-up loss, and at least one
+8. Buy enough components for assembly yield, bring-up loss, and at least one
    rework attempt; the FPGA and board-edge connectors should not be single-unit
    purchases.
 
