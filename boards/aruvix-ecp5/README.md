@@ -111,6 +111,8 @@ provide cleaner power distribution and routing margin.
 - FPGA power baseline: `power-plan.md`
 - PCB layout readiness: `pcb-layout-plan.md`
 - Fabricator stackup request: `fabrication/stackup-request.md`
+- Fabricator selection: `fabrication/fabricator-selection.md`
+- RFQ cover note: `fabrication/rfq-cover-note.md`
 - Placement manifest: `placement/placement-manifest.csv`
 - Populated placement staging board:
   `placement/aruvix-ecp5-placement-staging.kicad_pcb`
@@ -161,6 +163,8 @@ provide cleaner power distribution and routing margin.
       six-layer PCB shell with the CABGA554 U1 footprint.
 - [x] Capture the Rev-A PCB layout-readiness baseline: six-layer target,
       placement order, CABGA554 escape assumptions, and release gates.
+- [x] Prepare the fabricator shortlist, stackup questionnaire, and common RFQ
+      cover note for Sierra Circuits and JLCPCB.
 - [ ] Obtain fabricator stackup/impedance geometry and enter final netclasses
       before real component placement.
 - [x] Add nine subsystem sheets and place U1 units 1-12 exactly once, with all

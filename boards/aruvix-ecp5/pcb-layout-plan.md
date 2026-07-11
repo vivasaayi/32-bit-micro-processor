@@ -37,6 +37,9 @@ Do not finalize trace widths from generic calculators. Ask the fabricator for
 the real dielectric thickness, copper weight, soldermask model, minimum laser
 or mechanical drill, annular ring, BGA pad-stack limits, and controlled
 impedance coupon options. Set KiCad netclass geometry only after that response.
+The current RFQ order is Sierra Circuits first and JLCPCB second; see
+`fabrication/fabricator-selection.md` and send both candidates the same
+`fabrication/stackup-request.md` requirements.
 
 Initial impedance goals:
 
