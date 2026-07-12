@@ -104,7 +104,9 @@ Exit: a reviewable schematic, PCB, 3D view, and reproducible audit report.
   and local-loop profile promoted into the canonical board. A separate
   output-handoff trial connects all three post-inductor nodes to the FPGA rail
   distribution with three vias per channel; canonical promotion and
-  current-density review remain open.
+  current-density review remain open. Its DC estimate blocks the current +1V2
+  detour at 102.8 mV drop for the 2 A abstract load, so that corridor must be
+  redesigned before promotion.
 - A generated +5V_PROTECTED path is continuous from the filled local PPHV
   plane through the L4 trunk to all three regulator input capacitors. It
   remains a separate trial pending current-density and thermal review.

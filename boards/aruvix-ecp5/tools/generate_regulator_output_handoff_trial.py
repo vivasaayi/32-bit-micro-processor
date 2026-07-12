@@ -364,12 +364,13 @@ def generate() -> tuple[int, int]:
                 target_at,
                 f"{net_name}-plane-target",
             )
-        length = 2.215 + 1.2 + sum(
+        wide_length = 2.215 + 1.2 + sum(
             math.dist(start, end) for start, end in zip(rail["path"], rail["path"][1:])
         ) + sum(
             math.dist(start, end)
             for start, end in zip(rail["secondary"], rail["secondary"][1:])
-        ) + sum(
+        )
+        neck_length = sum(
             math.dist(start, end)
             for start, end in zip(rail["neck"], rail["neck"][1:])
         )
@@ -385,7 +386,9 @@ def generate() -> tuple[int, int]:
                 ),
                 "Width mm": f"{WIDTH:.2f}",
                 "Vias": "3",
-                "Route length mm": f"{length:.3f}",
+                "Wide length mm": f"{wide_length:.3f}",
+                "Neck length mm": f"{neck_length:.3f}",
+                "Total length mm": f"{wide_length + neck_length:.3f}",
                 "Points mm": " -> ".join(f"{x:.3f}/{y:.3f}" for x, y in route_points),
             }
         )

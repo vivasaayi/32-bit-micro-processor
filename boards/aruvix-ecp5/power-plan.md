@@ -108,6 +108,12 @@ Short 0.20 mm entries into the dense FPGA plane/tree geometry remain explicit
 current-density and PDN review constraints; the trial does not prove 3 A rail
 capacity.
 
+The handoff-only DC estimate passes the provisional 2% route-drop allocation
+for +3V3 (14.4 mV at 1 A, 85 C) and +2V5 (20.6 mV at 0.5 A, 85 C), but blocks
++1V2 at 102.8 mV for the 2 A abstract load against a 24 mV budget. The long
++1V2 detour must be replaced by a shorter/wider corridor or direct plane entry
+before this trial can be promoted into the canonical board.
+
 The U9 exposed-pad trial places nine 0.45/0.25 mm GND vias and six
 0.45/0.25 mm `PD_INTERNAL_DRAIN` vias fully inside their respective pads.
 Separate bottom copper regions preserve the required DRAIN/GND isolation.

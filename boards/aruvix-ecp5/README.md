@@ -85,6 +85,7 @@ KICAD_PYTHON=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/
 "$KICAD_PYTHON" tools/generate_regulator_sequencing_trial.py
 "$KICAD_PYTHON" tools/generate_regulator_output_handoff_trial.py
 python3 tools/analyze_regulator_distribution.py
+python3 tools/analyze_regulator_output_handoff.py
 "$KICAD_PYTHON" tools/audit_prototype0.py
 python3 tools/audit_p0_decoupling_planes.py
 python3 tools/generate_prototype0_variants.py
@@ -216,7 +217,8 @@ provide cleaner power distribution and routing margin.
   `routing/aruvix-ecp5-regulator-output-handoff-trial.kicad_pcb`, with
   three-via output arrays, route geometry, neck constraints, and end-to-end
   connectivity evidence in `routing/regulator-output-handoff-trial.csv` and
-  `routing/regulator-output-handoff-trial.md`
+  `routing/regulator-output-handoff-trial.md`; the handoff resistance estimate
+  is in `routing/regulator-output-handoff-dc-loss.md`
 - Generated TPS25751A exposed-pad thermal-via feasibility trial:
   `routing/aruvix-ecp5-pd-thermal-via-trial.kicad_pcb`, with geometry evidence
   in `routing/pd-thermal-via-trial.csv` and
