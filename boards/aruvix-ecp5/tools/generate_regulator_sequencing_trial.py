@@ -22,7 +22,7 @@ CSV_REPORT = ROOT / "routing" / "regulator-sequencing-trial.csv"
 REPORT = ROOT / "routing" / "regulator-sequencing-trial.md"
 
 NET_NAME = "/POWER + U1 POWER BALLS/SEQ_EN"
-INNER_LAYER = pcbnew.In2_Cu
+INNER_LAYER = pcbnew.B_Cu
 GRID = 0.25
 TRACE_WIDTH = 0.20
 CLEARANCE = 0.15
@@ -35,12 +35,12 @@ ENDPOINTS = (
     ("U4 EN", "U4", "4", (176.90, 122.40)),
 )
 TEST_VIA = (177.50, 135.50)
+PULLUP_FEED_VIA = (171.675, 135.50)
 PULLUP_TARGET_VIA = (177.20, 121.55)
 PULLUP_FEED_PATH = (
-    (171.675, 134.50),
-    (170.50, 133.50),
-    (181.00, 133.50),
-    (181.00, 121.55),
+    PULLUP_FEED_VIA,
+    (170.50, 136.00),
+    (170.50, 121.55),
     PULLUP_TARGET_VIA,
 )
 
@@ -270,8 +270,8 @@ def validate_clearance(board: pcbnew.BOARD, generated_uuids: set[str]) -> None:
     ]
     new_tracks = [item for item in generated if not isinstance(item, pcbnew.PCB_VIA)]
     new_vias = [item for item in generated if isinstance(item, pcbnew.PCB_VIA)]
-    if len(new_vias) != 4:
-        raise ValueError(f"sequencing trial has {len(new_vias)} vias, expected 4")
+    if len(new_vias) != 5:
+        raise ValueError(f"sequencing trial has {len(new_vias)} vias, expected 5")
     if not new_tracks:
         raise ValueError("sequencing trial contains no copper")
     clearance = pcbnew.FromMM(CLEARANCE)
@@ -377,7 +377,7 @@ def write_reports(
                 f"- Net: `{NET_NAME}`",
                 f"- Trace geometry: {TRACE_WIDTH:.2f} mm",
                 f"- Via geometry: {VIA_DIAMETER:.2f}/{VIA_DRILL:.2f} mm",
-                "- Signal layer: In2.Cu with short F.Cu endpoint stubs",
+                "- Signal layer: B.Cu with short F.Cu endpoint stubs",
                 f"- Unfilled-zone ratsnest: {unconnected_before} -> {unconnected_after}",
                 f"- Ratsnest edges closed: {unconnected_before - unconnected_after}",
                 "- End-to-end references: U2, U3, U4, R7, TP5 PASS",
@@ -388,7 +388,7 @@ def write_reports(
                 "",
                 "## Blocking review",
                 "",
-                "- R7 pad 1 reaches the existing +5V_PROTECTED input-via array.",
+                "- R7 pad 1 reaches the existing +5V_PROTECTED input-via array on In3.Cu.",
                 "- Startup timing and PG threshold behavior require simulation and bench testing.",
                 "- The route remains trial-only until visual review and canonical promotion.",
                 "- KiCad DRC and independent power-layout review remain release gates.",
@@ -442,7 +442,7 @@ def generate() -> tuple[int, int]:
     pullup = pad(footprints["R7"], "1")
     if pullup.GetNetname() != "+5V_PROTECTED":
         raise ValueError("R7 pad 1 is not on +5V_PROTECTED")
-    if item_position(pullup) != PULLUP_FEED_PATH[0]:
+    if item_position(pullup) != (171.675, 134.50):
         raise ValueError("R7 pull-up feed start no longer matches pad 1")
     protected_sites = {
         (round(item_position(item)[0], 3), round(item_position(item)[1], 3))
@@ -453,17 +453,28 @@ def generate() -> tuple[int, int]:
         raise ValueError("regulator distribution is missing the R7 pull-up target via")
     add_path(
         board,
-        list(PULLUP_FEED_PATH),
+        [item_position(pullup), PULLUP_FEED_VIA],
         "pullup-feed-bottom",
         pcbnew.B_Cu,
+        "+5V_PROTECTED",
+    )
+    add_via(board, PULLUP_FEED_VIA, "pullup-feed-via", "+5V_PROTECTED")
+    add_path(
+        board,
+        list(PULLUP_FEED_PATH),
+        "pullup-feed-inner",
+        pcbnew.In3_Cu,
         "+5V_PROTECTED",
     )
     rows.append(
         {
             "Section": "R7 pull-up feed",
-            "Layer": "B.Cu",
-            "Length mm": f"{sum(math.dist(a, b) for a, b in zip(PULLUP_FEED_PATH, PULLUP_FEED_PATH[1:])):.3f}",
-            "Points mm": " -> ".join(f"{x:.3f}/{y:.3f}" for x, y in PULLUP_FEED_PATH),
+            "Layer": "B.Cu / In3.Cu",
+            "Length mm": f"{math.dist(item_position(pullup), PULLUP_FEED_VIA) + sum(math.dist(a, b) for a, b in zip(PULLUP_FEED_PATH, PULLUP_FEED_PATH[1:])):.3f}",
+            "Points mm": " -> ".join(
+                f"{x:.3f}/{y:.3f}"
+                for x, y in (item_position(pullup),) + PULLUP_FEED_PATH
+            ),
         }
     )
 
@@ -475,7 +486,7 @@ def generate() -> tuple[int, int]:
         rows.append(
             {
                 "Section": f"In2 spine {index + 1}",
-                "Layer": "In2.Cu",
+                "Layer": "B.Cu",
                 "Length mm": f"{sum(math.dist(a, b) for a, b in zip(path, path[1:])):.3f}",
                 "Points mm": " -> ".join(f"{x:.3f}/{y:.3f}" for x, y in path),
             }

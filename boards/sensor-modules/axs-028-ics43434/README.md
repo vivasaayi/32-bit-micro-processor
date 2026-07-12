@@ -15,10 +15,10 @@ strapped left, one right — form a stereo pair on a shared bus.
 ## Design
 
 - TDK InvenSense ICS-43434, 24-bit I2S, SCK 0.5–3.6 MHz, WS = SCK/64.
-- SD through 100 Ω series to PMOD 1, with a 100 kΩ pull-down so the
+- SD through 100 Ω series to PMOD 3 (Type 7 ADC-data slot), with a 100 kΩ pull-down so the
   tri-stated bus reads 0 outside this mic's slot.
 - L/R slot select on JP1 (default 1-2: left / WS-low).
-- PMOD map: 1 SD, 3 SCK, 4 WS (host is controller).
+- PMOD map (Type 7 I2S): 1 WS/LRCLK, 3 SD/ADC-data, 4 SCK/BCLK (host is controller).
 - Layout notes: bottom-port microphone — port hole in the PCB, keep it
   clear of paste, pour, and soldermask web.
 

@@ -55,10 +55,10 @@ def main() -> None:
     )
 
     sch.pmod_plug("J1", 45.72, 70, {
-        1: "SD",
+        1: "WS",
         2: None,
-        3: "SCK",
-        4: "WS",
+        3: "SD",
+        4: "SCK",
         5: "GND",
         6: "3V3",
         7: None,
@@ -115,8 +115,8 @@ def main() -> None:
     sch.power_flag("#FLG02", "GND", 114, 120)
 
     sch.text(
-        "PMOD PIN MAP (I2S, HOST IS CONTROLLER)\n"
-        "1 SD    2 NC   3 SCK   4 WS    5 GND   6 3V3\n"
+        "PMOD PIN MAP (TYPE 7 I2S, HOST IS CONTROLLER)\n"
+        "1 WS (LRCLK)   2 NC (DAC)   3 SD (ADC)   4 SCK (BCLK)   5 GND   6 3V3\n"
         "7 NC    8 NC   9 NC    10 NC   11 GND  12 3V3\n"
         "SCK 0.5-3.6 MHz for 48 kHz/24-bit stereo framing; WS = SCK/64.\n"
         "Layout: microphone port hole on the bottom side, keep it clear of paste and pour.",

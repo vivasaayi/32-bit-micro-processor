@@ -39,7 +39,7 @@ def main() -> None:
         comments=[
             "AruviX sensor line - catalog #46 - level L3 (UART, NMEA parsing, PPS)",
             "Carrier socket for a 3.3 V GPS breakout (ATGM336H-class): 3V3/RX/TX/PPS/GND",
-            "PMOD Type 4 UART with PPS carried in the pin-1 CTS position",
+            "PMOD Type 3 UART with PPS carried in the pin-1 CTS position",
             "NOT RELEASED: ERC/DRC and design-review checklist must pass first",
         ],
     )
@@ -56,7 +56,7 @@ def main() -> None:
         20, 32, 1.25, "heading-note",
     )
 
-    # PMOD Type 4 (UART). TXD/RXD are named from the host FPGA's viewpoint;
+    # PMOD Type 3 (UART). TXD/RXD are named from the host FPGA's viewpoint;
     # PPS rides in the CTS position.
     sch.pmod_plug("J1", 45.72, 70, {
         1: "PPS",
@@ -118,7 +118,7 @@ def main() -> None:
     sch.power_flag("#FLG02", "GND", 104, 120)
 
     sch.text(
-        "PMOD PIN MAP (TYPE 4 UART, HOST VIEWPOINT)\n"
+        "PMOD PIN MAP (TYPE 3 UART, HOST VIEWPOINT)\n"
         "1 PPS    2 TXD (host out)   3 RXD (host in)   4 NC   5 GND   6 3V3\n"
         "7 NC     8 NC               9 NC              10 NC  11 GND  12 3V3\n"
         "Default 9600 baud 8N1; PPS pulses once per second after fix.",

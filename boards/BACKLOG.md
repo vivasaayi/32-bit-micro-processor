@@ -14,14 +14,18 @@ next design batch.
 
 ## Host-board (ECP5 rev) items surfaced by module planning
 
-- **Dual-row / dual-socket PMOD spacing must be frozen on rev A** — three
-  flagships depend on it: OV7670 camera (axs-050), VGA out (axo-007), and
-  potentially the RMII PHY clocking (axc-002).
+- **Dual-socket PMOD spacing: RESOLVED 2026-07-12 — 0.9" (22.86 mm)
+  center-to-center per Pmod spec 1.2.0** (see
+  `pmod-common/PMOD-SPEC-NOTES.md`); rev A must place its two sockets on
+  exactly this pitch for camera (axs-050), VGA (axo-007), scope (axl-002).
+- **Host ports should carry 200 Ω series + ESD per the spec's standard-port
+  practice** — decide standard vs raw ("high-speed") per socket on rev A.
 - **Clock-capable PMOD pins:** axc-002 (RMII 50 MHz) and axl-002 (ADC clock)
   need at least one PCLK-routable pin per socket — verify in rev-A pinout.
-- **PMOD VU (5 V) option:** wanted by axl-005 (Arduino adapter), sensor #45
-  (MQ heater), servo rail convenience. Decide whether rev A routes 5 V to
-  the PMOD VU position with a jumper, or modules always take external power.
+- **PMOD VU (5 V) option:** the spec sanctions switching the power pins
+  between 3.3 V and 5.0 V (both pins together on 12-pin ports). Decide on
+  rev A: switched VCC per spec, or modules always take external power
+  (current line rules assume the latter).
 - **ULPI USB PHY on a future rev** — full-speed/high-speed USB host/device;
   deferred from axc-008 (which covers low-speed in fabric).
 

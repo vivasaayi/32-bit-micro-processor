@@ -11,7 +11,7 @@
 		(company "AruviX Platform")
 		(comment 1 "AruviX sensor line - catalog #46 - level L3 (UART, NMEA parsing, PPS)")
 		(comment 2 "Carrier socket for a 3.3 V GPS breakout (ATGM336H-class): 3V3/RX/TX/PPS/GND")
-		(comment 3 "PMOD Type 4 UART with PPS carried in the pin-1 CTS position")
+		(comment 3 "PMOD Type 3 UART with PPS carried in the pin-1 CTS position")
 		(comment 4 "NOT RELEASED: ERC/DRC and design-review checklist must pass first")
 	)
 	(lib_symbols
@@ -1940,7 +1940,7 @@
 		)
 		(uuid "c4e18cae-184b-5767-9eca-b5b61d404084")
 	)
-	(text "PMOD PIN MAP (TYPE 4 UART, HOST VIEWPOINT)\n1 PPS    2 TXD (host out)   3 RXD (host in)   4 NC   5 GND   6 3V3\n7 NC     8 NC               9 NC              10 NC  11 GND  12 3V3\nDefault 9600 baud 8N1; PPS pulses once per second after fix."
+	(text "PMOD PIN MAP (TYPE 3 UART, HOST VIEWPOINT)\n1 PPS    2 TXD (host out)   3 RXD (host in)   4 NC   5 GND   6 3V3\n7 NC     8 NC               9 NC              10 NC  11 GND  12 3V3\nDefault 9600 baud 8N1; PPS pulses once per second after fix."
 		(exclude_from_sim no)
 		(at 20.32 144.78 0)
 		(effects

@@ -65,7 +65,7 @@ def main() -> None:
         20, 48, 1.4, "warnings", True,
     )
 
-    # PMOD Type 4 (UART) + SET on pin 1 and RESET_N on pin 7.
+    # PMOD Type 3 (UART) + SET on pin 1 and RESET_N on pin 7.
     sch.pmod_plug("J1", 45.72, 85, {
         1: "PM_SET",
         2: "TXD",
@@ -151,7 +151,7 @@ def main() -> None:
     sch.power_flag("#FLG03", "EXT_5V", 132, 130)
 
     sch.text(
-        "PMOD PIN MAP (TYPE 4 UART + CONTROL, HOST VIEWPOINT)\n"
+        "PMOD PIN MAP (TYPE 3 UART + CONTROL, HOST VIEWPOINT)\n"
         "1 PM_SET     2 TXD (host out)   3 RXD (host in)   4 NC   5 GND   6 3V3\n"
         "7 PM_RESET_N 8 NC               9 NC              10 NC  11 GND  12 3V3\n"
         "9600 baud 8N1. Drive PM_SET low to sleep, PM_RESET_N low to reset; both idle high.",

@@ -2128,7 +2128,7 @@
 		)
 		(uuid "9dacee2c-76cf-54f2-8d96-181fec0143e4")
 	)
-	(text "PMOD PIN MAP (TYPE 4 UART, HOST VIEWPOINT)\n1 NC   2 TXD (host out)   3 RXD (host in)   4 NC   5 GND   6 3V3\n7 NC   8 NC               9 NC              10 NC  11 GND  12 3V3\nDefault 115200 baud 8N1. Lidar power comes from J3 (5 V), never from the PMOD."
+	(text "PMOD PIN MAP (TYPE 3 UART, HOST VIEWPOINT)\n1 NC   2 TXD (host out)   3 RXD (host in)   4 NC   5 GND   6 3V3\n7 NC   8 NC               9 NC              10 NC  11 GND  12 3V3\nDefault 115200 baud 8N1. Lidar power comes from J3 (5 V), never from the PMOD."
 		(exclude_from_sim no)
 		(at 20.32 149.86 0)
 		(effects

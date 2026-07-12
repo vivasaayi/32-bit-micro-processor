@@ -2546,7 +2546,7 @@
 		)
 		(uuid "41a0a217-e210-5c73-b844-07b53dad27e6")
 	)
-	(text "PMOD PIN MAP (TYPE 4 UART + CONTROL, HOST VIEWPOINT)\n1 PM_SET     2 TXD (host out)   3 RXD (host in)   4 NC   5 GND   6 3V3\n7 PM_RESET_N 8 NC               9 NC              10 NC  11 GND  12 3V3\n9600 baud 8N1. Drive PM_SET low to sleep, PM_RESET_N low to reset; both idle high."
+	(text "PMOD PIN MAP (TYPE 3 UART + CONTROL, HOST VIEWPOINT)\n1 PM_SET     2 TXD (host out)   3 RXD (host in)   4 NC   5 GND   6 3V3\n7 PM_RESET_N 8 NC               9 NC              10 NC  11 GND  12 3V3\n9600 baud 8N1. Drive PM_SET low to sleep, PM_RESET_N low to reset; both idle high."
 		(exclude_from_sim no)
 		(at 20.32 154.94 0)
 		(effects

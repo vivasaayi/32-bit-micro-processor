@@ -32,7 +32,7 @@ orders — **verify against your purchased module before soldering the socket.**
 - 100 Ω series on both module-driven lines: OUT (→ `PRESENCE`) and TX (→ RXD).
 - Host TXD drives the module RX directly (host-driven line).
 - 100 nF + 10 µF at the socket (radar chirp current).
-- PMOD Type 4 UART with the presence output in the pin-1 position.
+- PMOD Type 3 UART with the presence output in the pin-1 position.
 
 | PMOD pin | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

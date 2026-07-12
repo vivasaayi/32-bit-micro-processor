@@ -32,7 +32,7 @@ measurement, and simple delay-and-sum beamforming in fabric.
 
 | PMOD pin | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Net | SD | NC | SCK | WS | GND | 3V3 | NC | NC | NC | NC | GND | 3V3 |
+| Net | WS | NC | SD | SCK | GND | 3V3 | NC | NC | NC | NC | GND | 3V3 |
 
 SCK 0.5–3.6 MHz, WS = SCK/64: each frame carries a 24-bit left then a
 24-bit right sample.

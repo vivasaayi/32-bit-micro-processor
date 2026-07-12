@@ -23,6 +23,12 @@ WIDTH = 1.00
 CLEARANCE = 0.20
 VIA_DIAMETER = 0.80
 VIA_DRILL = 0.40
+V1V2_CORRIDOR = (
+    (153.0, 111.5),
+    (186.0, 111.5),
+    (186.0, 121.5),
+    (153.0, 121.5),
+)
 RAILS = (
     {
         "net": "+3V3",
@@ -30,6 +36,8 @@ RAILS = (
         "y": 103.0,
         "path": ((184.8, 103.0), (182.3, 106.1), (171.5, 106.1)),
         "layer": pcbnew.In3_Cu,
+        "materialize_path": True,
+        "handoff_width": 1.00,
         "secondary": (),
         "neck": ((171.5, 106.1), (170.6, 106.1)),
         "transition_via": False,
@@ -40,22 +48,15 @@ RAILS = (
         "net": "+1V2",
         "inductor": "L2",
         "y": 113.0,
-        "path": (
-            (184.8, 113.0),
-            (186.6, 116.7),
-            (186.6, 134.0),
-            (182.0, 134.0),
-        ),
+        "path": ((184.8, 113.0), (153.2, 117.4)),
         "layer": pcbnew.In2_Cu,
-        "secondary": (
-            (182.0, 134.0),
-            (179.5, 137.5),
-            (150.0, 137.5),
-        ),
-        "neck": ((150.0, 137.5), (150.0, 134.0)),
-        "transition_via": True,
+        "materialize_path": False,
+        "handoff_width": 2.40,
+        "secondary": (),
+        "neck": (),
+        "transition_via": False,
         "target_via": False,
-        "target": "L4_1V2_CORE",
+        "target": "L4_1V2_REGULATOR_CORRIDOR",
     },
     {
         "net": "+2V5",
@@ -67,6 +68,8 @@ RAILS = (
             (155.6, 126.0),
         ),
         "layer": pcbnew.In3_Cu,
+        "materialize_path": True,
+        "handoff_width": 1.00,
         "secondary": (),
         "neck": (
             (155.6, 126.0),
@@ -148,6 +151,32 @@ def add_via(
     return via
 
 
+def add_zone(
+    board: pcbnew.BOARD,
+    net_name: str,
+    layer: int,
+    polygon: tuple[tuple[float, float], ...],
+    name: str,
+    priority: int,
+) -> pcbnew.ZONE:
+    zone = pcbnew.ZONE(board)
+    zone.SetLayer(layer)
+    zone.SetNet(board.FindNet(net_name))
+    zone.SetZoneName(name)
+    zone.SetLocalClearance(pcbnew.FromMM(CLEARANCE))
+    zone.SetAssignedPriority(priority)
+    zone.SetMinThickness(pcbnew.FromMM(0.10))
+    zone.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_NEVER)
+    zone.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
+    outline = zone.Outline()
+    outline.NewOutline()
+    for x, y in polygon:
+        outline.Append(point(x, y))
+    set_uuid(zone, f"regulator-output-handoff/{name}")
+    board.Add(zone)
+    return zone
+
+
 def describe_track(track: pcbnew.PCB_TRACK) -> str:
     if isinstance(track, pcbnew.PCB_VIA):
         return f"via at {position(track)}"
@@ -165,8 +194,8 @@ def validate_clearance(board: pcbnew.BOARD, generated_uuids: set[str]) -> None:
     ]
     new_tracks = [item for item in generated if not isinstance(item, pcbnew.PCB_VIA)]
     new_vias = [item for item in generated if isinstance(item, pcbnew.PCB_VIA)]
-    if len(new_vias) != 10:
-        raise ValueError(f"output-handoff trial has {len(new_vias)} vias, expected 10")
+    if len(new_vias) != 9:
+        raise ValueError(f"output-handoff trial has {len(new_vias)} vias, expected 9")
     pads = [candidate for footprint in board.GetFootprints() for candidate in footprint.Pads()]
     existing = [
         item
@@ -234,12 +263,12 @@ def validate_clearance(board: pcbnew.BOARD, generated_uuids: set[str]) -> None:
                     )
 
 
-def reference_caps() -> dict[str, str]:
+def reference_caps() -> dict[str, set[str]]:
     with PROFILE.open(newline="", encoding="ascii") as source:
         rows = list(csv.DictReader(source))
-    result = {}
+    result: dict[str, set[str]] = {}
     for row in rows:
-        result.setdefault(row["Rail"], row["Reference"])
+        result.setdefault(row["Rail"], set()).add(row["Reference"])
     return result
 
 
@@ -262,7 +291,8 @@ def write_reports(
                 f"- In2.Cu/In3.Cu handoff width: {WIDTH:.2f} mm",
                 "- Plane/tree entry neck width: 0.20 mm",
                 f"- Via geometry: {VIA_DIAMETER:.2f}/{VIA_DRILL:.2f} mm",
-                "- Parallel output vias per regulator: 3; +1V2 layer-transition vias: 1",
+                "- Parallel output vias per regulator: 3",
+                "- +1V2 direct corridor: In2.Cu, 33.0 x 10.0 mm outline",
                 f"- Unfilled-zone ratsnest: {unconnected_before} -> {unconnected_after}",
                 f"- Ratsnest edges closed: {unconnected_before - unconnected_after}",
                 "- End-to-end rails: +3V3, +1V2, +2V5 PASS",
@@ -291,6 +321,14 @@ def generate() -> tuple[int, int]:
     original_uuids = {item.m_Uuid.AsString() for item in board.GetTracks()}
     footprints = {footprint.GetReference(): footprint for footprint in board.GetFootprints()}
     rows = []
+    add_zone(
+        board,
+        "+1V2",
+        pcbnew.In2_Cu,
+        V1V2_CORRIDOR,
+        "L4_1V2_REGULATOR_CORRIDOR",
+        2,
+    )
 
     for rail in RAILS:
         net_name = rail["net"]
@@ -317,14 +355,15 @@ def generate() -> tuple[int, int]:
             WIDTH,
             f"{net_name}-inner-array",
         )
-        add_path(
-            board,
-            net_name,
-            rail["path"],
-            rail["layer"],
-            WIDTH,
-            f"{net_name}-handoff",
-        )
+        if rail["materialize_path"]:
+            add_path(
+                board,
+                net_name,
+                rail["path"],
+                rail["layer"],
+                rail["handoff_width"],
+                f"{net_name}-handoff",
+            )
         if rail["transition_via"]:
             add_via(
                 board,
@@ -364,7 +403,8 @@ def generate() -> tuple[int, int]:
                 target_at,
                 f"{net_name}-plane-target",
             )
-        wide_length = 2.215 + 1.2 + sum(
+        local_length = 2.215 + 1.2
+        handoff_length = sum(
             math.dist(start, end) for start, end in zip(rail["path"], rail["path"][1:])
         ) + sum(
             math.dist(start, end)
@@ -384,11 +424,14 @@ def generate() -> tuple[int, int]:
                     f"F.Cu / {pcbnew.LayerName(rail['layer'])}"
                     + (" / In3.Cu" if rail["secondary"] else "")
                 ),
-                "Width mm": f"{WIDTH:.2f}",
+                "Width mm": f"{rail['handoff_width']:.2f}",
                 "Vias": "3",
-                "Wide length mm": f"{wide_length:.3f}",
+                "Series vias": "1" if rail["transition_via"] else "0",
+                "Local length mm": f"{local_length:.3f}",
+                "Handoff length mm": f"{handoff_length:.3f}",
+                "Handoff width mm": f"{rail['handoff_width']:.2f}",
                 "Neck length mm": f"{neck_length:.3f}",
-                "Total length mm": f"{wide_length + neck_length:.3f}",
+                "Total length mm": f"{local_length + handoff_length + neck_length:.3f}",
                 "Points mm": " -> ".join(f"{x:.3f}/{y:.3f}" for x, y in route_points),
             }
         )
@@ -406,6 +449,15 @@ def generate() -> tuple[int, int]:
     filler = pcbnew.ZONE_FILLER(saved)
     filler.Fill(saved.Zones())
     pcbnew.SaveBoard(str(OUTPUT), saved)
+    corridor_zones = [
+        zone
+        for zone in saved.Zones()
+        if zone.GetZoneName() == "L4_1V2_REGULATOR_CORRIDOR"
+        and zone.GetNetname() == "+1V2"
+        and zone.GetLayer() == pcbnew.In2_Cu
+    ]
+    if len(corridor_zones) != 1:
+        raise ValueError("+1V2 regulator corridor zone is missing or duplicated")
     saved.BuildConnectivity()
     unconnected_after = saved.GetConnectivity().GetUnconnectedCount(False)
     if unconnected_after >= unconnected_before:
@@ -423,9 +475,10 @@ def generate() -> tuple[int, int]:
         }
         connected_refs.add(rail["inductor"])
         expected = cap_refs[net_name]
-        if expected not in connected_refs:
+        if not expected <= connected_refs:
             raise ValueError(
-                f"{net_name} output does not reach FPGA decoupling reference {expected}"
+                f"{net_name} output misses FPGA decoupling references: "
+                + ", ".join(sorted(expected - connected_refs))
             )
     write_reports(rows, unconnected_before, unconnected_after)
     return len(rows), unconnected_before - unconnected_after

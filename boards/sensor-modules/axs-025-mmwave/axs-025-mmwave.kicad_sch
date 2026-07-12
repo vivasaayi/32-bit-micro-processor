@@ -1950,7 +1950,7 @@
 		)
 		(uuid "29dc7152-628f-5474-a728-b15c21d96c5d")
 	)
-	(text "PMOD PIN MAP (TYPE 4 UART + PIN-1 PRESENCE, HOST VIEWPOINT)\n1 PRESENCE   2 TXD (host out)   3 RXD (host in)   4 NC   5 GND   6 3V3\n7 NC         8 NC               9 NC              10 NC  11 GND  12 3V3\nDefault 256000 baud 8N1. OUT is high while presence is detected."
+	(text "PMOD PIN MAP (TYPE 3 UART + PIN-1 PRESENCE, HOST VIEWPOINT)\n1 PRESENCE   2 TXD (host out)   3 RXD (host in)   4 NC   5 GND   6 3V3\n7 NC         8 NC               9 NC              10 NC  11 GND  12 3V3\nDefault 256000 baud 8N1. OUT is high while presence is detected."
 		(exclude_from_sim no)
 		(at 20.32 149.86 0)
 		(effects

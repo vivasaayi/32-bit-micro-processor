@@ -54,11 +54,11 @@ python3 generate_design.py   # emits .kicad_sch and .kicad_pro
 
 ## Remaining for release
 
-- [ ] Verify PMOD pin-1 orientation against Digilent spec 1.2 and the
-      AruviX ECP5 host socket (current assumption: pin 1 top-right viewed
-      from the front with the plug pointing down)
+- [x] PMOD pin-1 orientation **verified against Digilent spec 1.2.0
+      Figure 2** (pin 1 top-right, pins 1-6 upper row — matches this
+      layout; see `../../pmod-common/PMOD-SPEC-NOTES.md`). Host-socket
+      cross-check remains part of ECP5 rev-A review.
 - [ ] Fab outputs (gerbers/drill/position) and a release-QA run
-- [ ] DRC clean + fab outputs
 - [ ] `hdl/`: I2C master core, SHT31 controller, self-checking testbench,
       ECP5 demo top (Yosys → nextpnr-ecp5 → ecppack)
 - [ ] BOM export and part-availability check

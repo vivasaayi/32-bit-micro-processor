@@ -5,8 +5,8 @@ other PMOD host), designed as a graded curriculum for learning FPGA
 programming. Each module teaches a specific digital interface or signal-
 processing technique, from single-wire GPIO up to parallel video capture.
 
-Status: **Phase 0/1 in progress.** The shared schematic generator lives in
-`common/sensor_module_lib.py`. Directory naming: `axs-<catalog##>-<sensor>`.
+Status: **schematic capture complete for 46/50.** The shared generators
+live in `../pmod-common/`. Directory naming: `axs-<catalog##>-<sensor>`.
 
 **46 of 50 module schematics are generated, ERC clean (0 errors /
 0 warnings with `--severity-all`), and netlist-membership-verified.** Every
@@ -64,17 +64,19 @@ records the nine part substitutions and their rationale.
 | 47 | `axs-047-rfid/` | SPI (carrier) |
 | 50 | `axs-050-camera/` | 8-bit DVP, dual PMOD (carrier) |
 
-Authoring conventions for new modules live in `common/AUTHORING.md`.
+Authoring conventions for new modules live in `../pmod-common/AUTHORING.md`;
+verified Pmod-spec facts (pin-1 orientation, 0.9" dual-socket pitch,
+interface type numbers) are in `../pmod-common/PMOD-SPEC-NOTES.md`.
 Carrier boards that host 5 V plug-ins (#24, #44, #45) take the 5 V from an
 external screw terminal — the PMOD 3.3 V rail is never used for heaters or
 5 V modules, and module-driven lines are clamped or level-safe.
 
-PCB layout: `common/sensor_pcb_lib.py` plus `axs-007-sht31/generate_pcb.py`
-produce the first complete board (20 × 25 mm, 2-layer, DRC clean with
-schematic parity). The J1 placement recipe (rotation 270, body face flush
-with the bottom edge, odd/even pad translation) is the template for every
-module. Open item before any fab: verify the PMOD pin-1 corner against
-Digilent spec 1.2 and the ECP5 host socket.
+PCB layout: `../pmod-common/sensor_pcb_lib.py` plus
+`axs-007-sht31/generate_pcb.py` produce the first complete board (20 × 25 mm,
+2-layer, DRC clean with schematic parity). The J1 placement recipe
+(rotation 270, body face flush with the bottom edge, odd/even pad
+translation) matches Pmod spec 1.2.0 Figure 2 — verified, see
+`../pmod-common/PMOD-SPEC-NOTES.md`.
 
 ## Why this fits the platform
 
@@ -95,7 +97,7 @@ Every module in the line shares the same template so that designing #2 through
 
 - **Connector:** 12-pin right-angle PMOD plug (2×6, 2.54 mm), 3.3 V only.
   Pin mapping follows Pmod spec 1.2 types: GPIO (Type 1/1A), SPI (Type 2/2A),
-  I2C (Type 6), UART (Type 3/4). Dual-row modules may use both rows.
+  I2C (Type 6), UART (Type 3/3A). Dual-row modules may use both rows.
 - **PCB:** shared outline family — 20 × 25 mm single-sensor, 20 × 40 mm for
   larger sensors (camera, particulate, load-cell amp). 2-layer, 0603 passives,
   per the assembly standard in `../README.md`.

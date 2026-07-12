@@ -62,7 +62,7 @@ def main() -> None:
         20, 50, 1.4, "variant-warning", True,
     )
 
-    # PMOD Type 4 (UART) with the presence output in the pin-1 CTS position.
+    # PMOD Type 3 (UART) with the presence output in the pin-1 CTS position.
     sch.pmod_plug("J1", 45.72, 80, {
         1: "PRESENCE",
         2: "TXD",
@@ -123,7 +123,7 @@ def main() -> None:
     sch.power_flag("#FLG02", "GND", 104, 125)
 
     sch.text(
-        "PMOD PIN MAP (TYPE 4 UART + PIN-1 PRESENCE, HOST VIEWPOINT)\n"
+        "PMOD PIN MAP (TYPE 3 UART + PIN-1 PRESENCE, HOST VIEWPOINT)\n"
         "1 PRESENCE   2 TXD (host out)   3 RXD (host in)   4 NC   5 GND   6 3V3\n"
         "7 NC         8 NC               9 NC              10 NC  11 GND  12 3V3\n"
         "Default 256000 baud 8N1. OUT is high while presence is detected.",

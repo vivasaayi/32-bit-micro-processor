@@ -65,7 +65,7 @@ def main() -> None:
         20, 50, 1.4, "5v-warning", True,
     )
 
-    # PMOD Type 4 (UART). TXD/RXD named from the host FPGA's viewpoint.
+    # PMOD Type 3 (UART). TXD/RXD named from the host FPGA's viewpoint.
     sch.pmod_plug("J1", 45.72, 80, {
         1: None,
         2: "TXD",
@@ -134,7 +134,7 @@ def main() -> None:
     sch.power_flag("#FLG03", "EXT_5V", 118, 125)
 
     sch.text(
-        "PMOD PIN MAP (TYPE 4 UART, HOST VIEWPOINT)\n"
+        "PMOD PIN MAP (TYPE 3 UART, HOST VIEWPOINT)\n"
         "1 NC   2 TXD (host out)   3 RXD (host in)   4 NC   5 GND   6 3V3\n"
         "7 NC   8 NC               9 NC              10 NC  11 GND  12 3V3\n"
         "Default 115200 baud 8N1. Lidar power comes from J3 (5 V), never from the PMOD.",

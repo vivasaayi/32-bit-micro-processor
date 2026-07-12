@@ -43,7 +43,7 @@ physical connector, cable, and a purchased PMS5003.
   out of reset if the host leaves pins 1/7 unconfigured); both are optionally
   host-driven on PMOD pins 1 (`PM_SET`) and 7 (`PM_RESET_N`).
 - 100 nF + 10 µF on the `EXT_5V` feed (fan start-up).
-- PMOD Type 4 UART + control extras.
+- PMOD Type 3 UART + control extras.
 
 | PMOD pin | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

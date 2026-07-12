@@ -22,9 +22,9 @@ HOT_TEMPERATURE_C = 85.0
 REFERENCE_TEMPERATURE_C = 20.0
 DROP_BUDGET_FRACTION = 0.02
 LOADS = {
-    "+3V3": (3.3, 1.0, 0),
-    "+1V2": (1.2, 2.0, 1),
-    "+2V5": (2.5, 0.5, 0),
+    "+3V3": (3.3, 1.0),
+    "+1V2": (1.2, 2.0),
+    "+2V5": (2.5, 0.5),
 }
 
 
@@ -63,16 +63,27 @@ def analyze(temperature_c: float) -> list[dict[str, float | str | bool]]:
     results = []
     for row in routes():
         rail = row["Rail"]
-        nominal, current, transition_vias = LOADS[rail]
-        wide_resistance = trace_resistance(
-            float(row["Wide length mm"]), 1.00, temperature_c
+        nominal, current = LOADS[rail]
+        transition_vias = int(row["Series vias"])
+        local_resistance = trace_resistance(
+            float(row["Local length mm"]), 1.00, temperature_c
+        )
+        handoff_resistance = trace_resistance(
+            float(row["Handoff length mm"]),
+            float(row["Handoff width mm"]),
+            temperature_c,
         )
         neck_resistance = trace_resistance(
             float(row["Neck length mm"]), 0.20, temperature_c
         )
         vertical_resistance = via_resistance(temperature_c) / 3
         vertical_resistance += transition_vias * via_resistance(temperature_c)
-        resistance = wide_resistance + neck_resistance + vertical_resistance
+        resistance = (
+            local_resistance
+            + handoff_resistance
+            + neck_resistance
+            + vertical_resistance
+        )
         drop = current * resistance
         budget = nominal * DROP_BUDGET_FRACTION
         results.append(
@@ -102,7 +113,7 @@ def main() -> None:
         "",
         "Assumptions: 35 um copper, 25 um via-barrel plating, 0.40 mm drill,",
         "1.6 mm conservative full-barrel via length, three parallel source vias,",
-        "and one additional series transition via for +1V2. Plane spreading and",
+        "and any series transition vias listed by the route generator. Plane spreading and",
         "the existing +2V5 tree are excluded, so this is handoff-only evidence.",
         "",
         "| Rail | Abstract load | Drop at 20 C | Drop at 85 C | 2% budget | 85 C loss | Result |",

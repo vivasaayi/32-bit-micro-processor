@@ -1476,7 +1476,7 @@
 			)
 		)
 	)
-	(label "SD"
+	(label "WS"
 		(at 40.64 64.77 180)
 		(effects
 			(font (size 1.27 1.27))
@@ -1488,7 +1488,7 @@
 		(at 40.64 67.31)
 		(uuid "cbbaa9d9-42de-5d99-b7a8-1329fc808a12")
 	)
-	(label "SCK"
+	(label "SD"
 		(at 40.64 69.85 180)
 		(effects
 			(font (size 1.27 1.27))
@@ -1496,7 +1496,7 @@
 		)
 		(uuid "185150c9-fe5e-5ace-ab52-b6cc8d9ce569")
 	)
-	(label "WS"
+	(label "SCK"
 		(at 40.64 72.39 180)
 		(effects
 			(font (size 1.27 1.27))
@@ -2176,7 +2176,7 @@
 		)
 		(uuid "53f6ce09-951f-586d-b182-7e478bb56092")
 	)
-	(text "PMOD PIN MAP (I2S, HOST IS CONTROLLER)\n1 SD    2 NC   3 SCK   4 WS    5 GND   6 3V3\n7 NC    8 NC   9 NC    10 NC   11 GND  12 3V3\nSCK 0.5-3.6 MHz for 48 kHz/24-bit stereo framing; WS = SCK/64.\nLayout: microphone port hole on the bottom side, keep it clear of paste and pour."
+	(text "PMOD PIN MAP (TYPE 7 I2S, HOST IS CONTROLLER)\n1 WS (LRCLK)   2 NC (DAC)   3 SD (ADC)   4 SCK (BCLK)   5 GND   6 3V3\n7 NC    8 NC   9 NC    10 NC   11 GND  12 3V3\nSCK 0.5-3.6 MHz for 48 kHz/24-bit stereo framing; WS = SCK/64.\nLayout: microphone port hole on the bottom side, keep it clear of paste and pour."
 		(exclude_from_sim no)
 		(at 20.32 149.86 0)
 		(effects

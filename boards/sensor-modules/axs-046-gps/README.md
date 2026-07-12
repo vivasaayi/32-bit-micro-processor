@@ -23,7 +23,7 @@ against the vendor drawing.
 - 100 Ω series on the module-driven TX and PPS lines.
 - 10 µF reservoir for acquisition current at the socket.
 - TXD/RXD are named from the host FPGA's viewpoint; PPS rides in the PMOD
-  Type 4 CTS position (pin 1).
+  Type 3 CTS position (pin 1).
 
 | PMOD pin | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

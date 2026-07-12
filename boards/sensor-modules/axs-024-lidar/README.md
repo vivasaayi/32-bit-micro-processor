@@ -35,7 +35,7 @@ voltage anyway. This carrier handles it honestly:
   pigtail wire order against the Benewake manual before first power-up.
 - 100 Ω series (R1) on the lidar-driven TX line.
 - 100 nF + 10 µF decoupling on the `EXT_5V` feed at the connector.
-- PMOD Type 4 UART; TXD/RXD named from the host FPGA's viewpoint.
+- PMOD Type 3 UART; TXD/RXD named from the host FPGA's viewpoint.
 
 | PMOD pin | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
