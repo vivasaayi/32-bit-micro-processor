@@ -13,6 +13,8 @@ needed), design notes, BOM, and generated fabrication files.
 | `usb-c-multi-rail-power/` | USB-C PD input with 1.1 V, 1.8 V, 3.3 V, and 5 V outputs | Power targets selected |
 | `aruvix-ecp5/` | Active AruviX computer board using ECP5/ECP5-5G | Active rev-A planning |
 | `aruvix-certuspro-nx/` | Future/commercial AruviX board research using LFCPNX-100-9BBG484C | Parked until paid-tool path is acceptable |
+| `sensor-modules/` | ~50-module PMOD sensor line for FPGA learning | 46/50 schematics ERC-clean; first PCB (AXS-007) DRC-clean |
+| `actuator-modules/` | 12-module PMOD actuator/robot line (motors, servos, BLDC, CAN) + robot power boards | Planning |
 
 ## Directory convention
 
