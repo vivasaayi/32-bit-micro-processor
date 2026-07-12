@@ -81,11 +81,12 @@ filled-zone review, thermal performance, and EMI behavior remain open. KiCad
 DRC, regulator layout review, and worst-case thermal/load testing are
 fabrication release gates.
 
-A separate distribution trial routes a provisional 2.50 mm L4 trunk from a
-U9 pad-20 handoff around the top/right board perimeter and uses obstacle-routed
-1.00 mm branches to C1/C4/C7. It is a corridor proof only. The local
-TPS25751A PPHV capacitors and thermal vias, 3 A current-density calculation,
-output-plane necks, and PG/SEQ_EN routing must close before promotion.
+A combined distribution trial reuses the filled local PPHV plane and six U9
+handoff vias, routes a provisional 2.50 mm L4 trunk around the top/right board
+perimeter, and uses obstacle-routed 1.00 mm branches to C1/C4/C7. Filled-copper
+connectivity is continuous from U9 through C140/C141/C142 to all three
+regulator inputs. It remains a trial pending current-density, thermal, and
+fabricator review; output-plane necks and PG/SEQ_EN routing also remain open.
 The generated DC-loss estimate predicts 40.2-42.2 mV drop at 85 C for the current
 abstract per-channel loads and 110.8 mV for a conservative full-3 A far-branch
 case. This is resistance evidence only and does not close trace heating.

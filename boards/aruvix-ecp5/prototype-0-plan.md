@@ -103,9 +103,9 @@ Exit: a reviewable schematic, PCB, 3D view, and reproducible audit report.
 - The three TPS62A03A channels have a generated, clearance-audited placement
   and local-loop profile promoted into the canonical board. Board-level
   input/output distribution and PG/SEQ_EN routing remain open.
-- A generated +5V_PROTECTED L4 corridor reaches all three regulator input
-  capacitors. It remains a separate trial pending TPS25751A local power-path
-  layout and current-density review.
+- A generated +5V_PROTECTED path is continuous from the filled local PPHV
+  plane through the L4 trunk to all three regulator input capacitors. It
+  remains a separate trial pending current-density and thermal review.
 - A separate U9 thermal trial validates nine GND-pad vias and six isolated
   DRAIN-pad vias; paste, tenting, and bottom-copper review remain open.
 - A filled local PPHV trial connects U9 and all three protected-output

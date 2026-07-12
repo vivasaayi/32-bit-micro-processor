@@ -16,7 +16,7 @@ from generate_placement_manifest import ROOT
 from generate_regulator_layout_trial import distance_to_segment
 
 
-INPUT = ROOT / "layout" / "aruvix-ecp5-reva-working.kicad_pcb"
+INPUT = ROOT / "routing" / "aruvix-ecp5-pd-pphv-plane-trial.kicad_pcb"
 OUTPUT = ROOT / "routing" / "aruvix-ecp5-regulator-distribution-trial.kicad_pcb"
 CSV_REPORT = ROOT / "routing" / "regulator-distribution-trial.csv"
 REPORT = ROOT / "routing" / "regulator-distribution-trial.md"
@@ -243,8 +243,8 @@ def validate_copper(board: pcbnew.BOARD, generated_uuids: set[str]) -> None:
     ]
     new_tracks = [item for item in new_items if not isinstance(item, pcbnew.PCB_VIA)]
     new_vias = [item for item in new_items if isinstance(item, pcbnew.PCB_VIA)]
-    if len(new_vias) != 15:
-        raise ValueError(f"distribution trial has {len(new_vias)} vias, expected 15")
+    if len(new_vias) != 9:
+        raise ValueError(f"distribution trial has {len(new_vias)} vias, expected 9")
     if not new_tracks:
         raise ValueError("distribution trial contains no copper")
 
@@ -300,7 +300,12 @@ def validate_copper(board: pcbnew.BOARD, generated_uuids: set[str]) -> None:
                     )
 
 
-def write_reports(rows: list[dict[str, str]], unconnected_before: int, unconnected_after: int) -> None:
+def write_reports(
+    rows: list[dict[str, str]],
+    unconnected_before: int,
+    unconnected_after: int,
+    connected_refs: set[str],
+) -> None:
     with CSV_REPORT.open("w", newline="", encoding="ascii") as target:
         writer = csv.DictWriter(target, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
@@ -321,14 +326,16 @@ def write_reports(rows: list[dict[str, str]], unconnected_before: int, unconnect
                 f"- L4 branch width: {BRANCH_WIDTH:.2f} mm",
                 f"- Local F.Cu feed width: {LOCAL_WIDTH:.2f} mm",
                 f"- Via geometry: {VIA_DIAMETER:.2f}/{VIA_DRILL:.2f} mm",
-                "- Parallel U9 PPHV handoff vias: 6",
+                "- Reused parallel U9 PPHV handoff vias: 6",
                 "- Parallel vias per regulator transition: 3",
                 f"- Longest regulator branch: {max(branch_lengths):.3f} mm",
                 f"- Unfilled-zone ratsnest: {unconnected_before} -> {unconnected_after}",
                 f"- Ratsnest edges closed: {unconnected_before - unconnected_after}",
+                "- End-to-end references: U9, C140, C141, C142, C1, C4, C7 PASS",
+                f"- Total connected protected-output references: {len(connected_refs)}",
                 "",
-                "The provisional handoff leaves U9 pad 20 on F.Cu, uses six",
-                "parallel vias to move to L4,",
+                "The trial reuses the filled local PPHV plane and its six U9",
+                "handoff vias,",
                 "runs around the top and right perimeter, and feeds C1/C4/C7 through",
                 "obstacle-routed branches with three vias at each destination. Both",
                 "solid ground planes remain untouched.",
@@ -339,9 +346,7 @@ def write_reports(rows: list[dict[str, str]], unconnected_before: int, unconnect
                 "",
                 "## Blocking review",
                 "",
-                "- This does not close the TPS25751A PPHV capacitor or thermal-via layout.",
-                "- The U9 escape uses traces for corridor testing; TI requires a PPHV plane.",
-                "- C140/C141/C142 remain unrouted in this trial.",
+                "- The local PPHV and thermal geometry remains trial-only and unpromoted.",
                 "- The 2.50/1.00 mm geometry is an assumption, not a 3 A current-density proof.",
                 "- Output-rail plane necks and PG/SEQ_EN routing remain open.",
                 "- KiCad DRC, filled-zone review, and human power-layout review remain required.",
@@ -363,20 +368,17 @@ def generate() -> tuple[int, int]:
 
     if pad(footprints["U9"], "20").GetNetname() != NET_NAME:
         raise ValueError("U9 pad 20 is not the protected 5 V output")
-    u9_pad = pad_position(footprints["U9"], "20")
-    neck_end = (115.6, u9_pad[1])
-    handoff_hub = (117.2, 94.6)
-    add_path(board, [u9_pad, neck_end], PIN_NECK_WIDTH, "u9-neck", pcbnew.F_Cu)
-    add_path(board, [neck_end, handoff_hub], LOCAL_WIDTH, "u9-handoff-hub", pcbnew.F_Cu)
-    for index, handoff in enumerate(HANDOFF_VIAS):
-        add_path(
-            board,
-            [handoff_hub, handoff],
-            LOCAL_WIDTH,
-            f"u9-handoff-{index}",
-            pcbnew.F_Cu,
+    existing_handoff_sites = {
+        (
+            round(pcbnew.ToMM(item.GetPosition().x), 3),
+            round(pcbnew.ToMM(item.GetPosition().y), 3),
         )
-        add_via(board, handoff, f"u9-handoff-{index}")
+        for item in board.GetTracks()
+        if isinstance(item, pcbnew.PCB_VIA) and item.GetNetname() == NET_NAME
+    }
+    if not set(HANDOFF_VIAS) <= existing_handoff_sites:
+        raise ValueError("distribution input is missing the six PPHV handoff vias")
+    for index, handoff in enumerate(HANDOFF_VIAS):
         add_path(
             board,
             [handoff, TRUNK_ENTRY],
@@ -472,7 +474,23 @@ def generate() -> tuple[int, int]:
     unconnected_after = saved.GetConnectivity().GetUnconnectedCount(False)
     if unconnected_after >= unconnected_before:
         raise ValueError("distribution trial did not reduce the canonical ratsnest")
-    write_reports(rows, unconnected_before, unconnected_after)
+    saved_footprints = {
+        footprint.GetReference(): footprint for footprint in saved.GetFootprints()
+    }
+    u9_pad = pad(saved_footprints["U9"], "20")
+    connected_refs = {
+        item.GetParentFootprint().GetReference()
+        for item in saved.GetConnectivity().GetConnectedItems(u9_pad)
+        if isinstance(item, pcbnew.PAD) and item.GetNetname() == NET_NAME
+    }
+    connected_refs.add("U9")
+    required_refs = {"U9", "C140", "C141", "C142", "C1", "C4", "C7"}
+    if not required_refs <= connected_refs:
+        raise ValueError(
+            "distribution trial lacks end-to-end protected-output connectivity: "
+            + ", ".join(sorted(required_refs - connected_refs))
+        )
+    write_reports(rows, unconnected_before, unconnected_after, connected_refs)
     return len(rows), unconnected_before - unconnected_after
 
 
