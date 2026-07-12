@@ -6,7 +6,8 @@ platform into a mechatronics curriculum. The sensor line teaches *reading* the
 world; this line teaches *moving* it — PWM generation, closed-loop control,
 motion profiles, and field-oriented control in FPGA fabric.
 
-Status: **Planning.** Directory naming: `axa-<catalog##>-<function>`
+Status: **Phase A schematics generated** (axa-001 dc-motor, axa-003 encoder,
+axa-005 servo-bank, axa-008 lowside - all ERC 0/0, netlist-verified). Directory naming: `axa-<catalog##>-<function>`
 (AXA = AruviX Actuator). All part picks below are verified present in the
 stock KiCad 9 symbol libraries per the platform stock-assets-only rule;
 exceptions are listed in the deferred section.

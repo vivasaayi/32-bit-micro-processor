@@ -14,8 +14,11 @@ needed), design notes, BOM, and generated fabrication files.
 | `aruvix-ecp5/` | Active AruviX computer board using ECP5/ECP5-5G | Active rev-A planning |
 | `aruvix-certuspro-nx/` | Future/commercial AruviX board research using LFCPNX-100-9BBG484C | Parked until paid-tool path is acceptable |
 | `sensor-modules/` | ~50-module PMOD sensor line for FPGA learning | 46/50 schematics ERC-clean; first PCB (AXS-007) DRC-clean |
-| `actuator-modules/` | 12-module PMOD actuator/robot line (motors, servos, BLDC, CAN) + robot power boards | Planning |
-| `io-modules/` | 19-module output & human-interface line (displays, VGA, audio, keyboard, microSD) | Planning |
+| `actuator-modules/` | 12-module PMOD actuator/robot line (motors, servos, BLDC, CAN) + robot power boards | Phase A: 4 schematics ERC-clean |
+| `io-modules/` | 19-module output & human-interface line (displays, VGA, audio, keyboard, microSD) | Phase A: 3 schematics ERC-clean |
+| `comms-modules/` | 8-module connectivity line (Ethernet, WiFi, LoRa, nRF24, crypto, USB console) | Planning |
+| `lab-modules/` | 9-module instrument & classroom-adapter line (logic analyzer, scope, Grove/Arduino adapters) | Planning |
+| `pmod-common/` | Shared PMOD module generator libraries and authoring guide | Live |
 | `comms-modules/` | 8-module connectivity line (Ethernet, WiFi/BLE, LoRa, nRF24, crypto, USB console) | Planning |
 | `lab-modules/` | 9-module instruments & classroom adapters (logic analyzer, scope AFE, Arduino/Grove/Qwiic adapters) | Planning |
 

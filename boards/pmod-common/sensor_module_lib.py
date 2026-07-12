@@ -66,6 +66,37 @@ def extract_symbol_block(path: Path, name: str) -> str:
     raise ValueError(f"could not extract {name} from {path}")
 
 
+def _property_blocks(block: str) -> dict[str, str]:
+    """Map property name -> full balanced '(property ...)' s-expr text."""
+    result: dict[str, str] = {}
+    for match in re.finditer(r'\t\t\(property "([^"]+)"', block):
+        start = match.start() + 2  # skip the leading tabs for balance scan
+        depth = 0
+        quoted = False
+        escaped = False
+        for index in range(start, len(block)):
+            char = block[index]
+            if escaped:
+                escaped = False
+                continue
+            if char == "\\" and quoted:
+                escaped = True
+                continue
+            if char == '"':
+                quoted = not quoted
+                continue
+            if quoted:
+                continue
+            if char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+                if depth == 0:
+                    result[match.group(1)] = block[match.start():index + 1]
+                    break
+    return result
+
+
 def embedded_symbol(library: str, name: str, lib_id: str | None = None) -> str:
     path = SYMBOLS / f"{library}.kicad_sym"
     lib_id = lib_id or f"{library}:{name}"
@@ -73,17 +104,24 @@ def embedded_symbol(library: str, name: str, lib_id: str | None = None) -> str:
     extends = re.search(r'\(extends "([^"]+)"\)', block)
     if extends:
         # Derived symbol: flatten it the way eeschema does when embedding -
-        # parent body and pins, child property values.
-        parent = extract_symbol_block(path, extends.group(1))
-        for prop in re.finditer(r'\(property "([^"]+)"\s+"((?:[^"\\]|\\.)*)"', block):
-            prop_name, prop_value = prop.group(1), prop.group(2)
-            parent = re.sub(
-                r'(\(property "' + re.escape(prop_name) + r'"\s+")(?:[^"\\]|\\.)*(")',
-                lambda m: m.group(1) + prop_value.replace("\\", "\\\\") + m.group(2),
-                parent,
-                count=1,
-            )
-        parent = parent.replace(f'"{extends.group(1)}', f'"{name}')
+        # parent body and pins, child property blocks (value, position,
+        # visibility), plus child-only properties appended before the first
+        # unit sub-symbol so the copy matches the library's flattened form.
+        parent_name = extends.group(1)
+        parent = extract_symbol_block(path, parent_name)
+        # Rename BEFORE transplanting: transplanted child blocks already
+        # carry the child name, and renaming them again corrupts values when
+        # the child name starts with the parent's (ULN2003 -> "ULN2003AA").
+        parent = parent.replace(f'"{parent_name}', f'"{name}')
+        parent_props = _property_blocks(parent)
+        child_props = _property_blocks(block)
+        for prop_name, prop_block in child_props.items():
+            if prop_name in parent_props:
+                parent = parent.replace(parent_props[prop_name], prop_block, 1)
+        extras = [pb for pn, pb in child_props.items() if pn not in parent_props]
+        if extras:
+            insert_at = parent.index(f'\t\t(symbol "{name}_')
+            parent = parent[:insert_at] + "\n".join(extras) + "\n" + parent[insert_at:]
         block = parent
     target_name = lib_id.rsplit(":", 1)[-1]
     if target_name != name:

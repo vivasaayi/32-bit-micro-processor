@@ -7,7 +7,8 @@ line (`../sensor-modules/`) teaches *reading* the world and the actuator line
 classic Arduino "37-in-1" kits offer on the output/interaction side, done
 properly at 3.3 V PMOD with mandatory HDL.
 
-Status: **Planning.** Directory naming: `axo-<catalog##>-<function>`
+Status: **Phase A schematics generated** (axo-001 led-bar, axo-002 7seg
+dual-PMOD, axo-009 buzzer - all ERC 0/0, netlist-verified). Directory naming: `axo-<catalog##>-<function>`
 (AXO = AruviX Output/interaction). All part picks verified against the stock
 KiCad 9 libraries per the platform rule; exceptions are in the deferred
 section.
