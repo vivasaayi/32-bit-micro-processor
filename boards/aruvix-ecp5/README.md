@@ -82,6 +82,7 @@ KICAD_PYTHON=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/
 "$KICAD_PYTHON" tools/audit_pd_pphv_escape.py
 "$KICAD_PYTHON" tools/generate_pd_pphv_plane_trial.py
 "$KICAD_PYTHON" tools/generate_regulator_distribution_trial.py
+"$KICAD_PYTHON" tools/generate_regulator_sequencing_trial.py
 python3 tools/analyze_regulator_distribution.py
 "$KICAD_PYTHON" tools/audit_prototype0.py
 python3 tools/audit_p0_decoupling_planes.py
@@ -205,6 +206,11 @@ provide cleaner power distribution and routing margin.
   `routing/regulator-distribution-trial.csv` and
   `routing/regulator-distribution-trial.md`; the corresponding resistance and
   voltage-drop estimate is in `routing/regulator-distribution-dc-loss.md`
+- Generated regulator power-good and enable routing trial:
+  `routing/aruvix-ecp5-regulator-sequencing-trial.kicad_pcb`, with clearance,
+  route, and end-to-end connectivity evidence in
+  `routing/regulator-sequencing-trial.csv` and
+  `routing/regulator-sequencing-trial.md`
 - Generated TPS25751A exposed-pad thermal-via feasibility trial:
   `routing/aruvix-ecp5-pd-thermal-via-trial.kicad_pcb`, with geometry evidence
   in `routing/pd-thermal-via-trial.csv` and

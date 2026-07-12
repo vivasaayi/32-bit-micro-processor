@@ -102,10 +102,14 @@ Exit: a reviewable schematic, PCB, 3D view, and reproducible audit report.
   while filled-zone and PDN review remain open.
 - The three TPS62A03A channels have a generated, clearance-audited placement
   and local-loop profile promoted into the canonical board. Board-level
-  input/output distribution and PG/SEQ_EN routing remain open.
+  output distribution remains open.
 - A generated +5V_PROTECTED path is continuous from the filled local PPHV
   plane through the L4 trunk to all three regulator input capacitors. It
   remains a separate trial pending current-density and thermal review.
+- A generated PG/SEQ_EN trial connects U2, U3, U4, R7, and TP5 on a dedicated
+  In2.Cu spine and closes four ratsnest edges. R7's +5V_PROTECTED feed,
+  canonical promotion, DRC, startup simulation, and bench validation remain
+  open.
 - A separate U9 thermal trial validates nine GND-pad vias and six isolated
   DRAIN-pad vias; paste, tenting, and bottom-copper review remain open.
 - A filled local PPHV trial connects U9 and all three protected-output

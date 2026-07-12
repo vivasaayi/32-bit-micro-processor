@@ -76,20 +76,25 @@ of the IC. The trial passes its generated body-overlap and 0.10 mm different-net
 copper audits. The same generated geometry is promoted into the canonical
 working board by `tools/generate_working_layout.py`.
 
-Board-level `+5V_PROTECTED` distribution, output-plane necks, sequencing,
-filled-zone review, thermal performance, and EMI behavior remain open. KiCad
-DRC, regulator layout review, and worst-case thermal/load testing are
-fabrication release gates.
+Output-plane necks, the R7 pull-up feed, filled-zone review, thermal
+performance, and EMI behavior remain open. KiCad DRC, regulator layout review,
+and worst-case thermal/load testing are fabrication release gates.
 
 A combined distribution trial reuses the filled local PPHV plane and six U9
 handoff vias, routes a provisional 2.50 mm L4 trunk around the top/right board
 perimeter, and uses obstacle-routed 1.00 mm branches to C1/C4/C7. Filled-copper
 connectivity is continuous from U9 through C140/C141/C142 to all three
 regulator inputs. It remains a trial pending current-density, thermal, and
-fabricator review; output-plane necks and PG/SEQ_EN routing also remain open.
+fabricator review; output-plane necks and the R7 pull-up feed remain open.
 The generated DC-loss estimate predicts 40.2-42.2 mV drop at 85 C for the current
 abstract per-channel loads and 110.8 mV for a conservative full-3 A far-branch
 case. This is resistance evidence only and does not close trace heating.
+
+A generated sequencing trial routes U2 power-good to U3/U4 enable, the R7
+pull-up node, and TP5 with short front-copper stubs and a 0.20 mm In2.Cu spine.
+Its clearance audit passes and it closes all four expected SEQ_EN ratsnest
+edges. The route remains separate from the canonical board pending visual
+review, R7 pad-1 feed completion, DRC, startup simulation, and bench testing.
 
 The U9 exposed-pad trial places nine 0.45/0.25 mm GND vias and six
 0.45/0.25 mm `PD_INTERNAL_DRAIN` vias fully inside their respective pads.
