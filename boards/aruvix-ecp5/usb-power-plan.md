@@ -107,6 +107,9 @@ keeps the protected sink path off while the EEPROM is empty or invalid.
 - Use at least six parallel vias at every PPHV layer change. The generated
   exposed-pad trial keeps nine GND vias and six DRAIN vias inside their
   respective U9 pads and maintains separate bottom copper regions.
+- The current C140/C141/C142 placement has six selected off-pad PPHV escape
+  sites after excluding component envelopes, thermal regions, and different-net
+  pad/via conflicts. This is feasibility evidence; the PPHV plane remains open.
 - Coordinate C135 and every part directly on `USB_VBUS_RAW` with the selected
   surge requirement and the TVS2200 maximum clamping voltage. C135 is presently
   specified as 4.7 uF, 25 V; select its final voltage rating and MPN during the

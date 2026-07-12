@@ -81,6 +81,7 @@ KICAD_PYTHON=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/
 "$KICAD_PYTHON" tools/generate_regulator_distribution_trial.py
 python3 tools/analyze_regulator_distribution.py
 "$KICAD_PYTHON" tools/generate_pd_thermal_via_trial.py
+"$KICAD_PYTHON" tools/audit_pd_pphv_escape.py
 "$KICAD_PYTHON" tools/audit_prototype0.py
 python3 tools/audit_p0_decoupling_planes.py
 python3 tools/generate_prototype0_variants.py
@@ -207,6 +208,9 @@ provide cleaner power distribution and routing margin.
   `routing/aruvix-ecp5-pd-thermal-via-trial.kicad_pcb`, with geometry evidence
   in `routing/pd-thermal-via-trial.csv` and
   `routing/pd-thermal-via-trial.md`
+- TPS25751A PPHV off-pad escape feasibility search:
+  `placement/pd-pphv-via-candidates.csv` and
+  `placement/pd-pphv-escape-feasibility.md`
 - FPGA ball map: `pinout/u1-ball-map.csv`
 - SERDES/SFP+ contract: `serdes-plan.md`
 - Boot and recovery contract: `configuration-plan.md`
