@@ -108,6 +108,9 @@ Exit: a reviewable schematic, PCB, 3D view, and reproducible audit report.
   layout and current-density review.
 - A separate U9 thermal trial validates nine GND-pad vias and six isolated
   DRAIN-pad vias; paste, tenting, and bottom-copper review remain open.
+- A filled local PPHV trial connects U9 and all three protected-output
+  capacitors with six vias per layer change; promotion and thermal review remain
+  open.
 - Place and route USB-C/PD, regulator distribution and sequencing, clocks,
   flash, JTAG, reset, and one LED before optional features.
 - Fill and inspect ground/power planes and check every FPGA supply path.

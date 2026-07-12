@@ -96,6 +96,12 @@ Separate bottom copper regions preserve the required DRAIN/GND isolation.
 Assembler approval of paste windows, tenting, and bottom thermal spreading is
 required before this geometry can be promoted.
 
+The filled local PPHV trial connects U9 pad 20 and C140/C141/C142 through
+three bottom capacitor islands, six capacitor escape vias, a local L4 plane,
+six U9 handoff vias, and a top handoff region. Connectivity passes while GND
+and `PD_INTERNAL_DRAIN` remain separate. The geometry is more distributed than
+TI's reference layout and still requires visual, thermal, and fabricator review.
+
 ## Frozen SERDES disposition
 
 CABGA554 exposes two DCUs and 24 associated supply balls. Rev A uses this
