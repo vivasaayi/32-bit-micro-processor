@@ -16,6 +16,10 @@ The nominal LED current is approximately 3-4 mA depending on forward voltage.
 Do not reduce the resistor value without checking the selected LED bin, FPGA
 bank current, simultaneous-switching load, and brightness requirement.
 
+The generated minimum-boot phase-1 trial completes LED0 from U1 ball A14
+through R73 and D15. Its clearance and connectivity checks pass; the other
+seven LED routes and canonical-layout promotion remain open.
+
 ## Buttons
 
 - SW2: active-low runtime `RESET_N`, FPGA ball A4.

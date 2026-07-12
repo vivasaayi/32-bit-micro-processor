@@ -69,6 +69,12 @@ write a small parser). An ERC pass alone is NOT sufficient — a label
 placed off-pin produces a silent open, and a wrong net name produces a
 silent split. Fix and re-verify until the dump matches the spec exactly.
 
+## HDL cores
+
+Reusable protocol/timing cores live in `hdl/` (see `hdl/README.md`); module
+`hdl/` directories should instantiate those rather than reimplementing them.
+A core merges only when `hdl/run_tests.sh` is fully green.
+
 ## README
 
 Follow the structure of `../sensor-modules/axs-016-adxl343/README.md`: what it teaches,

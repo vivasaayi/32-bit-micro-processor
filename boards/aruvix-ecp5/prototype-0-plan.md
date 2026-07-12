@@ -114,6 +114,10 @@ Exit: a reviewable schematic, PCB, 3D view, and reproducible audit report.
   B.Cu spine and includes R7's low-current +5V_PROTECTED feed on In3.Cu.
   Canonical promotion, DRC, startup simulation, and bench validation remain
   open.
+- A generated minimum-boot phase-1 trial closes the complete Y3-to-R62-to-U1
+  25 MHz clock path and the U1-to-R73-to-D15 LED0 path. All generated copper is
+  clearance-audited and closes exactly four ratsnest edges; SPI flash,
+  recovery JTAG, PROGRAMN, INITN, DONE, and canonical promotion remain open.
 - A separate U9 thermal trial validates nine GND-pad vias and six isolated
   DRAIN-pad vias; paste, tenting, and bottom-copper review remain open.
 - A filled local PPHV trial connects U9 and all three protected-output

@@ -17,6 +17,11 @@ Place R62 beside Y3. Route from R62 directly to A2 without a test point,
 branch, or long via stub. The generated LPF assigns `clk_25mhz` to A2 as
 LVCMOS33 with a 25 MHz frequency constraint.
 
+The generated minimum-boot phase-1 trial completes the Y3-to-R62 and
+R62-to-A2 connections using 0.20 mm traces and two layer transitions. Its
+clearance and connectivity checks pass; return-path, edge-rate, and canonical
+layout review remain sign-off gates.
+
 ## SERDES reference
 
 - Y1: SiTime `SIT9121AI-2B3-25S125.000000`, 125 MHz, 2.5 V LVDS.
