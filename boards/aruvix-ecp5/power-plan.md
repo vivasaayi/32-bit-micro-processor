@@ -76,7 +76,7 @@ of the IC. The trial passes its generated body-overlap and 0.10 mm different-net
 copper audits. The same generated geometry is promoted into the canonical
 working board by `tools/generate_working_layout.py`.
 
-Output-plane necks, filled-zone review, thermal performance, and EMI behavior
+Canonical promotion, filled-zone review, thermal performance, and EMI behavior
 remain open. KiCad DRC, regulator layout review, and worst-case thermal/load
 testing are fabrication release gates.
 
@@ -95,9 +95,18 @@ pull-up node, and TP5 with short front-copper stubs and a 0.20 mm In2.Cu spine.
 Its clearance audit passes and it closes all four expected SEQ_EN ratsnest
 edges plus the R7 pull-up feed edge. The route remains separate from the
 canonical board pending visual review, DRC, startup simulation, and bench
-testing. R7 pad 1 reaches an
-existing regulator-input +5V_PROTECTED via through a separate low-current
-In3.Cu feed in the same trial.
+testing. R7 pad 1 reaches an existing regulator-input +5V_PROTECTED via
+through a separate low-current B.Cu feed in the same trial, leaving In3.Cu
+available for output-rail handoff.
+
+A generated output-handoff trial gives each post-inductor rail three dedicated
+0.80/0.40 mm vias and a provisional 1.00 mm load-current route. +3V3 enters its
+L4 region directly, +1V2 crosses the protected-input branch on In2.Cu before
+returning to its L4 region, and +2V5 reaches the existing routed tree. All three
+rails pass generated all-layer clearance and end-to-end connectivity checks.
+Short 0.20 mm entries into the dense FPGA plane/tree geometry remain explicit
+current-density and PDN review constraints; the trial does not prove 3 A rail
+capacity.
 
 The U9 exposed-pad trial places nine 0.45/0.25 mm GND vias and six
 0.45/0.25 mm `PD_INTERNAL_DRAIN` vias fully inside their respective pads.

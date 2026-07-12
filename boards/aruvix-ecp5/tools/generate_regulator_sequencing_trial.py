@@ -35,12 +35,12 @@ ENDPOINTS = (
     ("U4 EN", "U4", "4", (176.90, 122.40)),
 )
 TEST_VIA = (177.50, 135.50)
-PULLUP_FEED_VIA = (171.675, 135.50)
 PULLUP_TARGET_VIA = (177.20, 121.55)
 PULLUP_FEED_PATH = (
-    PULLUP_FEED_VIA,
-    (170.50, 136.00),
-    (170.50, 121.55),
+    (171.675, 134.50),
+    (170.50, 133.50),
+    (181.00, 133.50),
+    (181.00, 121.55),
     PULLUP_TARGET_VIA,
 )
 
@@ -270,8 +270,8 @@ def validate_clearance(board: pcbnew.BOARD, generated_uuids: set[str]) -> None:
     ]
     new_tracks = [item for item in generated if not isinstance(item, pcbnew.PCB_VIA)]
     new_vias = [item for item in generated if isinstance(item, pcbnew.PCB_VIA)]
-    if len(new_vias) != 5:
-        raise ValueError(f"sequencing trial has {len(new_vias)} vias, expected 5")
+    if len(new_vias) != 4:
+        raise ValueError(f"sequencing trial has {len(new_vias)} vias, expected 4")
     if not new_tracks:
         raise ValueError("sequencing trial contains no copper")
     clearance = pcbnew.FromMM(CLEARANCE)
@@ -297,8 +297,12 @@ def validate_clearance(board: pcbnew.BOARD, generated_uuids: set[str]) -> None:
                     f"{candidate.GetParentFootprint().GetReference()} pad "
                     f"{candidate.GetNumber()} ({candidate.GetNetname()})"
                 )
-        for other in existing:
-            if other.GetNetname() == track.GetNetname() or not other.IsOnLayer(layer):
+        for other in existing + generated:
+            if (
+                other.m_Uuid.AsString() == track.m_Uuid.AsString()
+                or other.GetNetname() == track.GetNetname()
+                or not other.IsOnLayer(layer)
+            ):
                 continue
             if shape.Collide(other.GetEffectiveShape(layer), clearance):
                 track_start = track.GetStart()
@@ -332,8 +336,12 @@ def validate_clearance(board: pcbnew.BOARD, generated_uuids: set[str]) -> None:
                         f"{candidate.GetParentFootprint().GetReference()} pad "
                         f"{candidate.GetNumber()} ({candidate.GetNetname()})"
                     )
-            for other in existing:
-                if other.GetNetname() == via.GetNetname() or not other.IsOnLayer(layer):
+            for other in existing + generated:
+                if (
+                    other.m_Uuid.AsString() == via.m_Uuid.AsString()
+                    or other.GetNetname() == via.GetNetname()
+                    or not other.IsOnLayer(layer)
+                ):
                     continue
                 if shape.Collide(other.GetEffectiveShape(layer), clearance):
                     if isinstance(other, pcbnew.PCB_VIA):
@@ -434,6 +442,8 @@ def generate() -> tuple[int, int]:
     pullup = pad(footprints["R7"], "1")
     if pullup.GetNetname() != "+5V_PROTECTED":
         raise ValueError("R7 pad 1 is not on +5V_PROTECTED")
+    if item_position(pullup) != PULLUP_FEED_PATH[0]:
+        raise ValueError("R7 pull-up feed start no longer matches pad 1")
     protected_sites = {
         (round(item_position(item)[0], 3), round(item_position(item)[1], 3))
         for item in board.GetTracks()
@@ -441,30 +451,19 @@ def generate() -> tuple[int, int]:
     }
     if PULLUP_TARGET_VIA not in protected_sites:
         raise ValueError("regulator distribution is missing the R7 pull-up target via")
-    pullup_at = item_position(pullup)
-    add_path(
-        board,
-        [pullup_at, PULLUP_FEED_VIA],
-        "pullup-feed-bottom",
-        pcbnew.B_Cu,
-        "+5V_PROTECTED",
-    )
-    add_via(board, PULLUP_FEED_VIA, "pullup-feed-via", "+5V_PROTECTED")
     add_path(
         board,
         list(PULLUP_FEED_PATH),
-        "pullup-feed-inner",
-        pcbnew.In3_Cu,
+        "pullup-feed-bottom",
+        pcbnew.B_Cu,
         "+5V_PROTECTED",
     )
     rows.append(
         {
             "Section": "R7 pull-up feed",
-            "Layer": "B.Cu / In3.Cu",
-            "Length mm": f"{math.dist(pullup_at, PULLUP_FEED_VIA) + sum(math.dist(a, b) for a, b in zip(PULLUP_FEED_PATH, PULLUP_FEED_PATH[1:])):.3f}",
-            "Points mm": " -> ".join(
-                f"{x:.3f}/{y:.3f}" for x, y in (pullup_at,) + PULLUP_FEED_PATH
-            ),
+            "Layer": "B.Cu",
+            "Length mm": f"{sum(math.dist(a, b) for a, b in zip(PULLUP_FEED_PATH, PULLUP_FEED_PATH[1:])):.3f}",
+            "Points mm": " -> ".join(f"{x:.3f}/{y:.3f}" for x, y in PULLUP_FEED_PATH),
         }
     )
 
