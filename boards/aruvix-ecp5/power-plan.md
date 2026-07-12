@@ -81,6 +81,12 @@ filled-zone review, thermal performance, and EMI behavior remain open. KiCad
 DRC, regulator layout review, and worst-case thermal/load testing are
 fabrication release gates.
 
+A separate distribution trial routes a provisional 2.50 mm L4 trunk from a
+U9 pad-20 handoff around the top/right board perimeter and uses obstacle-routed
+1.00 mm branches to C1/C4/C7. It is a corridor proof only. The local
+TPS25751A PPHV capacitors and thermal vias, 3 A current-density calculation,
+output-plane necks, and PG/SEQ_EN routing must close before promotion.
+
 ## Frozen SERDES disposition
 
 CABGA554 exposes two DCUs and 24 associated supply balls. Rev A uses this

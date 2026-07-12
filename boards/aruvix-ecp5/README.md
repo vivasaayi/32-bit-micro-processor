@@ -78,6 +78,7 @@ KICAD_PYTHON=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/
 "$KICAD_PYTHON" tools/generate_power_escape_trial.py
 "$KICAD_PYTHON" tools/generate_regulator_layout_trial.py
 "$KICAD_PYTHON" tools/generate_working_layout.py
+"$KICAD_PYTHON" tools/generate_regulator_distribution_trial.py
 "$KICAD_PYTHON" tools/audit_prototype0.py
 python3 tools/audit_p0_decoupling_planes.py
 python3 tools/generate_prototype0_variants.py
@@ -194,6 +195,11 @@ provide cleaner power distribution and routing margin.
   route evidence in `placement/regulator-layout-trial.csv`,
   `routing/regulator-layout-trial.csv`, and
   `routing/regulator-layout-trial.md`
+- Generated protected-5 V trunk and regulator-input corridor trial:
+  `routing/aruvix-ecp5-regulator-distribution-trial.kicad_pcb`, with route
+  evidence and open current-density gates in
+  `routing/regulator-distribution-trial.csv` and
+  `routing/regulator-distribution-trial.md`
 - FPGA ball map: `pinout/u1-ball-map.csv`
 - SERDES/SFP+ contract: `serdes-plan.md`
 - Boot and recovery contract: `configuration-plan.md`
