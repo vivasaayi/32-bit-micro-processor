@@ -128,12 +128,20 @@ bypass layout. A localized 0201 filled/capped or stacked-microvia comparison
 is required before deciding whether to extend the L4 regions to the
 perimeter clusters.
 
+The localized advanced-via study compares a filled/capped assigned rail
+through-via plus blind GND microvia against a fully stacked B.Cu-L5-L4
+power microvia. Direct geometry is individually available for 55/57
+capacitors, while stacked geometry is individually available for all 57.
+The combined global search nevertheless reaches only 27/57 before its
+250,000-node bound, with the current +1V2/+3V3 L4 partition limiting clean
+slot capacity. No HDI topology is promoted to the canonical board.
+
 ## Next routing gates
 
 - Fill and visually inspect the provisional zones in KiCad after each
   routing or placement change.
-- Compare localized 0201 filled/capped/stacked-microvia geometry with the
-  perimeter cluster's 9-29 mm spreading distances.
+- Redesign the local L4 +1V2/+3V3 region partition, then repeat the
+  localized 0201 advanced-via packing search.
 - Do not promote the perimeter cluster or an advanced-via process before
   PDN, assembly, and fabricator review.
 - Route regulator switch loops before board-level signal routing.
