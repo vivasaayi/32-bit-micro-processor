@@ -31,14 +31,15 @@ PIN_NECK_WIDTH = 0.20
 CLEARANCE = 0.20
 VIA_DIAMETER = 0.80
 VIA_DRILL = 0.40
-HANDOFF = (118.5, 94.662)
+HANDOFF_VIAS = ((118.5, 93.8), (119.3, 94.6), (118.5, 95.4))
+TRUNK_ENTRY = (120.0, 94.6)
 TRUNK_X = 191.0
 TRUNK_Y = 90.0
 BRANCH_BOUNDS = (175.0, 96.5, 191.0, 124.5)
 DESTINATIONS = (
-    ("3.3 V regulator", "C1", (176.5, 100.75)),
-    ("1.2 V regulator", "C4", (176.5, 110.75)),
-    ("2.5 V regulator", "C7", (176.5, 120.75)),
+    ("3.3 V regulator", "C1", (176.8, 100.75)),
+    ("1.2 V regulator", "C4", (176.8, 110.75)),
+    ("2.5 V regulator", "C7", (176.8, 120.75)),
 )
 
 
@@ -235,8 +236,8 @@ def validate_copper(board: pcbnew.BOARD, generated_uuids: set[str]) -> None:
     ]
     new_tracks = [item for item in new_items if not isinstance(item, pcbnew.PCB_VIA)]
     new_vias = [item for item in new_items if isinstance(item, pcbnew.PCB_VIA)]
-    if len(new_vias) != 4:
-        raise ValueError(f"distribution trial has {len(new_vias)} vias, expected 4")
+    if len(new_vias) != 12:
+        raise ValueError(f"distribution trial has {len(new_vias)} vias, expected 12")
     if not new_tracks:
         raise ValueError("distribution trial contains no copper")
 
@@ -313,13 +314,19 @@ def write_reports(rows: list[dict[str, str]], unconnected_before: int, unconnect
                 f"- L4 branch width: {BRANCH_WIDTH:.2f} mm",
                 f"- Local F.Cu feed width: {LOCAL_WIDTH:.2f} mm",
                 f"- Via geometry: {VIA_DIAMETER:.2f}/{VIA_DRILL:.2f} mm",
+                "- Parallel vias per 3 A transition: 3",
                 f"- Longest regulator branch: {max(branch_lengths):.3f} mm",
                 f"- Unfilled-zone ratsnest: {unconnected_before} -> {unconnected_after}",
                 f"- Ratsnest edges closed: {unconnected_before - unconnected_after}",
                 "",
-                "The provisional handoff leaves U9 pad 20 on F.Cu, moves to L4,",
+                "The provisional handoff leaves U9 pad 20 on F.Cu, uses three",
+                "parallel vias to move to L4,",
                 "runs around the top and right perimeter, and feeds C1/C4/C7 through",
-                "obstacle-routed branches. Both solid ground planes remain untouched.",
+                "obstacle-routed branches with three vias at each destination. Both",
+                "solid ground planes remain untouched.",
+                "The via count follows TI's May-2026 TPS25751A guidance that one",
+                "recommended 16/8 mil via is capable of approximately 1 A, subject",
+                "to confirmation with the PCB fabricator.",
                 "",
                 "## Blocking review",
                 "",
@@ -328,6 +335,8 @@ def write_reports(rows: list[dict[str, str]], unconnected_before: int, unconnect
                 "- The 2.50/1.00 mm geometry is an assumption, not a 3 A current-density proof.",
                 "- Output-rail plane necks and PG/SEQ_EN routing remain open.",
                 "- KiCad DRC, filled-zone review, and human power-layout review remain required.",
+                "",
+                "Primary reference: https://www.ti.com/lit/ds/symlink/tps25751a.pdf",
                 "",
             ]
         ),
@@ -346,12 +355,32 @@ def generate() -> tuple[int, int]:
         raise ValueError("U9 pad 20 is not the protected 5 V output")
     u9_pad = pad_position(footprints["U9"], "20")
     neck_end = (115.6, u9_pad[1])
+    handoff_hub = (117.2, 94.6)
     add_path(board, [u9_pad, neck_end], PIN_NECK_WIDTH, "u9-neck", pcbnew.F_Cu)
-    add_path(board, [neck_end, HANDOFF], LOCAL_WIDTH, "u9-handoff", pcbnew.F_Cu)
-    add_via(board, HANDOFF, "u9-handoff")
+    add_path(board, [neck_end, handoff_hub], LOCAL_WIDTH, "u9-handoff-hub", pcbnew.F_Cu)
+    for index, handoff in enumerate(HANDOFF_VIAS):
+        add_path(
+            board,
+            [handoff_hub, handoff],
+            LOCAL_WIDTH,
+            f"u9-handoff-{index}",
+            pcbnew.F_Cu,
+        )
+        add_via(board, handoff, f"u9-handoff-{index}")
+        add_path(
+            board,
+            [handoff, TRUNK_ENTRY],
+            BRANCH_WIDTH,
+            f"u9-l4-entry-{index}",
+        )
 
     rows = []
-    trunk_points = [HANDOFF, (HANDOFF[0], TRUNK_Y), (TRUNK_X, TRUNK_Y), (TRUNK_X, 120.75)]
+    trunk_points = [
+        TRUNK_ENTRY,
+        (TRUNK_ENTRY[0], TRUNK_Y),
+        (TRUNK_X, TRUNK_Y),
+        (TRUNK_X, 120.75),
+    ]
     add_path(board, trunk_points, TRUNK_WIDTH, "main-trunk")
     rows.append(
         {
@@ -368,10 +397,35 @@ def generate() -> tuple[int, int]:
         source = (TRUNK_X, destination[1])
         path = route_branch(source, destination, blocked)
         add_path(board, path, BRANCH_WIDTH, f"branch-{reference}")
-        add_via(board, destination, f"{reference}-input")
+        destination_vias = (
+            (destination[0], destination[1] - 0.8),
+            destination,
+            (destination[0], destination[1] + 0.8),
+        )
+        add_path(
+            board,
+            list(destination_vias),
+            BRANCH_WIDTH,
+            f"{reference}-via-array-l4",
+        )
+        for index, via_at in enumerate(destination_vias):
+            add_via(board, via_at, f"{reference}-input-{index}")
         cap_pad = pad_position(footprints[reference], "1")
-        local_path = [cap_pad, destination]
-        add_path(board, local_path, LOCAL_WIDTH, f"local-{reference}", pcbnew.F_Cu)
+        local_length = 0.0
+        local_points = []
+        for index, via_at in enumerate(destination_vias):
+            local_path = [cap_pad, via_at]
+            add_path(
+                board,
+                local_path,
+                LOCAL_WIDTH,
+                f"local-{reference}-{index}",
+                pcbnew.F_Cu,
+            )
+            local_length += math.dist(*local_path)
+            local_points.append(
+                " -> ".join(f"{x:.3f}/{y:.3f}" for x, y in local_path)
+            )
         rows.append(
             {
                 "Section": f"Branch {label}",
@@ -386,8 +440,8 @@ def generate() -> tuple[int, int]:
                 "Section": f"Local {reference}",
                 "Layer": "F.Cu",
                 "Width mm": f"{LOCAL_WIDTH:.2f}",
-                "Length mm": f"{math.dist(*local_path):.3f}",
-                "Points mm": " -> ".join(f"{x:.3f}/{y:.3f}" for x, y in local_path),
+                "Length mm": f"{local_length:.3f}",
+                "Points mm": " | ".join(local_points),
             }
         )
 

@@ -52,7 +52,7 @@ def via_resistance(temperature_c: float) -> float:
     return resistivity(temperature_c) * BOARD_THICKNESS_M / barrel_area
 
 
-def load_routes() -> dict[str, float]:
+def load_routes() -> tuple[dict[str, float], dict[str, float]]:
     with ROUTES.open(newline="", encoding="ascii") as source:
         rows = list(csv.DictReader(source))
     lengths = {
@@ -72,8 +72,8 @@ def load_routes() -> dict[str, float]:
     }
     if set(lengths) != set(reference_by_channel):
         raise ValueError("distribution branch set drifted")
-    return {
-        channel: lengths[channel] + local[reference]
+    return lengths, {
+        channel: local[reference]
         for channel, reference in reference_by_channel.items()
     }
 
@@ -86,13 +86,13 @@ def abstract_input_currents() -> dict[str, float]:
 
 
 def analyze_temperature(temperature_c: float) -> list[dict]:
-    branch_lengths = load_routes()
+    branch_lengths, local_lengths = load_routes()
     currents = abstract_input_currents()
     common_current = sum(currents.values())
     common_drop = common_current * trace_resistance(
         COMMON_TRUNK_MM, 2.50, temperature_c
     )
-    common_drop += common_current * via_resistance(temperature_c)
+    common_drop += common_current * via_resistance(temperature_c) / 3
 
     rows = []
     vertical_drop = 0.0
@@ -104,10 +104,12 @@ def analyze_temperature(temperature_c: float) -> list[dict]:
         channel = downstream[0]
         current = currents[channel]
         branch_resistance = trace_resistance(
-            branch_lengths[channel] - 1.5, 1.00, temperature_c
+            branch_lengths[channel], 1.00, temperature_c
         )
-        branch_resistance += trace_resistance(1.5, 0.80, temperature_c)
-        branch_resistance += via_resistance(temperature_c)
+        branch_resistance += trace_resistance(
+            local_lengths[channel] / 9, 0.80, temperature_c
+        )
+        branch_resistance += via_resistance(temperature_c) / 3
         total_drop = common_drop + vertical_drop + current * branch_resistance
         total_loss = common_current * common_drop
         total_loss += sum(
@@ -130,14 +132,20 @@ def analyze_temperature(temperature_c: float) -> list[dict]:
 
 def worst_case_far_branch(temperature_c: float) -> dict[str, float]:
     current = 3.0
+    branch_lengths, local_lengths = load_routes()
+    far_channel = "2.5 V regulator"
     trunk_resistance = trace_resistance(
         COMMON_TRUNK_MM + sum(length for length, _ in VERTICAL_SEGMENTS_MM),
         2.50,
         temperature_c,
     )
-    branch_resistance = trace_resistance(15.328, 1.00, temperature_c)
-    local_resistance = trace_resistance(1.5, 0.80, temperature_c)
-    vias_resistance = 2 * via_resistance(temperature_c)
+    branch_resistance = trace_resistance(
+        branch_lengths[far_channel], 1.00, temperature_c
+    )
+    local_resistance = trace_resistance(
+        local_lengths[far_channel] / 9, 0.80, temperature_c
+    )
+    vias_resistance = 2 * via_resistance(temperature_c) / 3
     total_resistance = (
         trunk_resistance + branch_resistance + local_resistance + vias_resistance
     )
@@ -150,9 +158,11 @@ def worst_case_far_branch(temperature_c: float) -> dict[str, float]:
 
 
 def main() -> None:
-    branch_lengths = load_routes()
+    branch_lengths, local_lengths = load_routes()
     if any(length <= 0 for length in branch_lengths.values()):
         raise ValueError("distribution route contains a non-positive length")
+    if any(length <= 0 for length in local_lengths.values()):
+        raise ValueError("distribution local feed contains a non-positive length")
     rows_20 = analyze_temperature(20.0)
     rows_85 = analyze_temperature(HOT_TEMPERATURE_C)
     worst_20 = worst_case_far_branch(20.0)
@@ -164,7 +174,9 @@ def main() -> None:
         "Status: resistance/voltage-drop estimate only; not thermal or current-density proof.",
         "",
         "Assumptions: 35 um copper, 1.6 mm board, 25 um via-barrel plating,",
-        "0.40 mm via drill, and 88% regulator efficiency for the abstract loads.",
+        "0.40 mm via drill, three parallel vias per transition, and 88% regulator",
+        "efficiency for the abstract loads. Parallel local traces are treated as",
+        "equal-current paths using their average length.",
         "",
         "| Channel | Abstract input current | Drop at 20 C | Drop at 85 C | Regulator input at 85 C |",
         "| --- | ---: | ---: | ---: | ---: |",
