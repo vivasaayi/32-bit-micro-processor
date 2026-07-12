@@ -76,8 +76,8 @@ KICAD_PYTHON=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/
 "$KICAD_PYTHON" tools/generate_provisional_placement.py
 "$KICAD_PYTHON" tools/generate_bga_escape_trial.py
 "$KICAD_PYTHON" tools/generate_power_escape_trial.py
-"$KICAD_PYTHON" tools/generate_working_layout.py
 "$KICAD_PYTHON" tools/generate_regulator_layout_trial.py
+"$KICAD_PYTHON" tools/generate_working_layout.py
 "$KICAD_PYTHON" tools/audit_prototype0.py
 python3 tools/audit_p0_decoupling_planes.py
 python3 tools/generate_prototype0_variants.py

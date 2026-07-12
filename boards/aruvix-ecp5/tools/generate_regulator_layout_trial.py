@@ -12,10 +12,9 @@ import pcbnew
 from generate_bga_escape_trial import write_project
 from generate_placement_board import point, set_uuid
 from generate_placement_manifest import ROOT
-from generate_working_layout import distance_to_segment, footprint_box
 
 
-INPUT = ROOT / "layout" / "aruvix-ecp5-reva-working.kicad_pcb"
+INPUT = ROOT / "routing" / "aruvix-ecp5-power-escape-trial.kicad_pcb"
 OUTPUT = ROOT / "routing" / "aruvix-ecp5-regulator-layout-trial.kicad_pcb"
 PLACEMENT_REPORT = ROOT / "placement" / "regulator-layout-trial.csv"
 ROUTE_REPORT = ROOT / "routing" / "regulator-layout-trial.csv"
@@ -68,6 +67,40 @@ CHANNELS = (
         "y": 123.0,
     },
 )
+
+
+def footprint_box(
+    footprint: pcbnew.FOOTPRINT,
+) -> tuple[float, float, float, float]:
+    box = footprint.GetBoundingBox(False, False)
+    return (
+        pcbnew.ToMM(box.GetX()),
+        pcbnew.ToMM(box.GetY()),
+        pcbnew.ToMM(box.GetRight()),
+        pcbnew.ToMM(box.GetBottom()),
+    )
+
+
+def distance_to_segment(
+    position: tuple[float, float],
+    start: tuple[float, float],
+    end: tuple[float, float],
+) -> float:
+    delta_x = end[0] - start[0]
+    delta_y = end[1] - start[1]
+    length_squared = delta_x * delta_x + delta_y * delta_y
+    if length_squared <= 1e-12:
+        return math.dist(position, start)
+    fraction = (
+        (position[0] - start[0]) * delta_x
+        + (position[1] - start[1]) * delta_y
+    ) / length_squared
+    fraction = min(1.0, max(0.0, fraction))
+    projection = (
+        start[0] + fraction * delta_x,
+        start[1] + fraction * delta_y,
+    )
+    return math.dist(position, projection)
 
 
 def position(footprint: pcbnew.FOOTPRINT) -> tuple[float, float]:
@@ -672,26 +705,41 @@ def write_report(
     )
 
 
-def generate() -> tuple[int, int]:
-    board = pcbnew.LoadBoard(str(INPUT))
-    board.BuildConnectivity()
-    unconnected_before = board.GetConnectivity().GetUnconnectedCount(False)
+def apply_regulator_layout(
+    board: pcbnew.BOARD,
+) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
     footprints = {footprint.GetReference(): footprint for footprint in board.GetFootprints()}
     placement_rows = apply_placement(footprints)
     moved_references = {row["Reference"] for row in placement_rows}
     validate_placement(board, moved_references)
-
     route_rows = []
     for channel in CHANNELS:
         route_rows.extend(route_channel(board, footprints, channel))
+    validate_routes(board, route_rows)
+    return placement_rows, route_rows
+
+
+def validate_regulator_layout(
+    board: pcbnew.BOARD,
+    placement_rows: list[dict[str, str]],
+    route_rows: list[dict[str, str]],
+) -> None:
+    validate_placement(board, {row["Reference"] for row in placement_rows})
+    validate_routes(board, route_rows)
+
+
+def generate() -> tuple[int, int]:
+    board = pcbnew.LoadBoard(str(INPUT))
+    board.BuildConnectivity()
+    unconnected_before = board.GetConnectivity().GetUnconnectedCount(False)
+    placement_rows, route_rows = apply_regulator_layout(board)
 
     board.GetTitleBlock().SetRevision("1.7-regulator-layout-trial")
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     pcbnew.SaveBoard(str(OUTPUT), board)
     write_project(OUTPUT)
     saved = pcbnew.LoadBoard(str(OUTPUT))
-    validate_placement(saved, moved_references)
-    validate_routes(saved, route_rows)
+    validate_regulator_layout(saved, placement_rows, route_rows)
     saved.BuildConnectivity()
     unconnected_after = saved.GetConnectivity().GetUnconnectedCount(False)
     if unconnected_after >= unconnected_before:

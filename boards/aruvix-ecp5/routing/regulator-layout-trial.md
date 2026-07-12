@@ -14,7 +14,7 @@ Status: generated and geometry-validated layout trial; not fabrication approved.
 - Feedback trace width: 0.20 mm
 - Local via geometry: 0.60/0.30 mm
 - SOT-563 pin neck width: 0.20 mm
-- Unfilled-zone ratsnest: 916 -> 887
+- Unfilled-zone ratsnest: 961 -> 932
 - Ratsnest edges closed by local routing: 29
 - Different-net copper audit clearance: 0.10 mm
 

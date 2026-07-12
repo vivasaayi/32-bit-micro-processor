@@ -5,8 +5,8 @@ approved for fabrication**.
 
 - Footprints: 296
 - Nets: 445
-- Through vias: 427
-- Routed copper segments: 634
+- Through vias: 448
+- Routed copper segments: 698
 - Assigned low-speed/configuration dogbones: 56
 - Required power/ground dogbones: 229
 - Controlled-pair dogbones: 10 across 5 pairs
@@ -25,13 +25,17 @@ approved for fabrication**.
 - Shared via sites: 0
 - Bottom-pad conflicts: 0
 - Provisional plane regions: 6
-- L2/L5 ground-plane coverage: 219 GND entries per layer
+- L2/L5 ground-plane coverage: 234 GND entries per layer
 - L4 local plane coverage: 104 power entries
 - L4 entries requiring routed feeds: 11
 - FPGA decouplers meeting 2.0 mm via target: 57/69
 - FPGA decouplers within 3.0 mm review limit: 0
 - FPGA decouplers requiring replacement: 12
 - +2V5/VCCAUX L4 routed-feed segments: 80
+- Placed regulator local-loop components: 24
+- Regulator local route groups: 43
+- Regulator local copper segments: 64
+- Regulator local vias: 21
 
 ## Current controlled-pair decision
 
@@ -45,8 +49,8 @@ reaches J1 through a single paired transition near the connector.
 L2 and L5 remain uninterrupted GND reference planes. L4 extends the
 +3V3 region north/east and the higher-priority +1V2 region south to
 cover all 48 matching P0 cluster rail vias. Separate DCU0 VCCA and
-VCCAUX islands remain local to the BGA. Regulator feeds and final neck
-widths remain outstanding.
+VCCAUX islands remain local to the BGA. Board-level regulator feeds
+and final plane neck widths remain outstanding.
 
 The nine interleaved +2V5 entries use the generated L4 tree rather
 than a misleading central plane island. The individual DCU0 TX/RX
@@ -97,8 +101,8 @@ L2 and L5 as solid ground references. Conductor tuning leaves at most
 P0 promotes all 57 per-ball bypass parts to Lattice's preferred 0201
 package and materializes the standard-through-via plane-coupled profile
 on B.Cu. Each capacitor has separate 0.55 mm rail and GND stubs into
-0.45/0.20 mm ordinary through vias. The 12 bulk capacitors remain in
-their provisional positions and still require power-tree placement.
+0.45/0.20 mm ordinary through vias. The regulator input/output and
+feed-forward capacitors now use the promoted local-loop placement.
 
 This closes local pad-to-via geometry only. Assigned ball-dogbone to
 rail-via spreading distances remain about 9-29 mm, so the profile is a
@@ -108,6 +112,15 @@ to all nine interleaved VCCAUX BGA vias through an 80-segment, 0.10 mm
 L4 tree that leaves both GND planes untouched. Assembler acceptance of
 0201 placement and 0.10/0.10 mm fabrication are required before release.
 
+## Regulator local loops
+
+All three TPS62A03A channels use the clearance-audited trial geometry.
+SW faces the inductor, high-current copper widens to 0.80 mm after
+0.20 mm SOT-563 pin necks, and the feedback networks remain opposite
+the switching nodes. Fifteen new ground-return vias enter both solid
+ground planes. Board-level +5V_PROTECTED distribution, output-plane
+necks, and SEQ_EN/PG routing remain open.
+
 ## Next routing gates
 
 - Fill and visually inspect the provisional zones in KiCad after each
@@ -116,7 +129,8 @@ L4 tree that leaves both GND planes untouched. Assembler acceptance of
   confirm the +2V5 tree remains connected and does not isolate zones.
 - Run a spreading-inductance/PDN estimate and obtain assembler approval
   for 0201 placement before fabrication release.
-- Route regulator switch loops before board-level signal routing.
+- Route regulator input/output distribution and PG/SEQ_EN before
+  board-level signal routing.
 
 Per-ball paired-via geometry is recorded in `controlled-pair-egress.csv`.
 Plane coverage is recorded in `plane-region-coverage.csv`.
@@ -138,3 +152,6 @@ SFP TX routing and combined skew are recorded in
 `sfp-tx-route.csv` and `sfp-tx-lengths.csv`.
 The FPGA decoupling local-via audit is recorded in
 `fpga-decoupling-via-audit.csv`.
+Regulator placement and local-loop evidence is recorded in
+`../placement/regulator-layout-trial.csv` and
+`../routing/regulator-layout-trial.csv`.

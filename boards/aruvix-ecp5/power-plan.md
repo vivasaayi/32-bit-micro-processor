@@ -73,7 +73,8 @@ generated three-channel placement and local-loop routing trial is available in
 converter so SW faces the inductor, uses short 0.20 mm SOT-563 pin necks before
 widening the power copper, and keeps the feedback divider on the opposite side
 of the IC. The trial passes its generated body-overlap and 0.10 mm different-net
-copper audits, but is not yet promoted into the canonical board.
+copper audits. The same generated geometry is promoted into the canonical
+working board by `tools/generate_working_layout.py`.
 
 Board-level `+5V_PROTECTED` distribution, output-plane necks, sequencing,
 filled-zone review, thermal performance, and EMI behavior remain open. KiCad

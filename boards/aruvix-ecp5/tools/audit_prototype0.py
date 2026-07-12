@@ -197,7 +197,7 @@ def main() -> None:
             "## Next blocking work",
             "",
             "1. Complete PDN/current-density review of the 57 connected P0 bypass sites.",
-            "2. Place and route USB-C/PD, regulator loops, and minimum FPGA boot path.",
+            "2. Route USB-C/PD, regulator distribution/sequencing, and the minimum FPGA boot path.",
             "3. Run PCB DRC, add the FPGA logic testbench, and add TI-model power cases.",
             "4. Obtain and enter a fabricator-reviewed stackup before impedance routing is released.",
             "",

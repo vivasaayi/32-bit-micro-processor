@@ -101,10 +101,10 @@ Exit: a reviewable schematic, PCB, 3D view, and reproducible audit report.
   board; +1V2/+3V3 L4 coverage and the nine-site +2V5 routed tree are generated,
   while filled-zone and PDN review remain open.
 - The three TPS62A03A channels have a generated, clearance-audited placement
-  and local-loop trial. Promotion plus board-level input/output distribution
-  remain open.
-- Place and route USB-C/PD, all regulator switch loops, feedback networks,
-  sequencing, clocks, flash, JTAG, reset, and one LED before optional features.
+  and local-loop profile promoted into the canonical board. Board-level
+  input/output distribution and PG/SEQ_EN routing remain open.
+- Place and route USB-C/PD, regulator distribution and sequencing, clocks,
+  flash, JTAG, reset, and one LED before optional features.
 - Fill and inspect ground/power planes and check every FPGA supply path.
 - Run ERC, DRC, clearance, return-path, and manufacturability audits.
 

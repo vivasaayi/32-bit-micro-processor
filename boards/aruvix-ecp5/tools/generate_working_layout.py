@@ -21,6 +21,10 @@ from generate_bga_escape_trial import (
 )
 from generate_placement_board import point, set_uuid
 from generate_placement_manifest import ROOT
+from generate_regulator_layout_trial import (
+    apply_regulator_layout,
+    validate_regulator_layout,
+)
 from generate_provisional_placement import (
     BALL_MAP,
     CONTROLLED_PAIR_EGRESS,
@@ -78,6 +82,8 @@ P0_DECOUPLING_COUNT = 57
 P0_DECOUPLING_TRACK_WIDTH = 0.20
 P0_DECOUPLING_VIA_DIAMETER = 0.45
 P0_DECOUPLING_VIA_DRILL = 0.20
+REGULATOR_LOCAL_TRACK_COUNT = 64
+REGULATOR_LOCAL_VIA_COUNT = 21
 U1_ENVELOPE_3D_MODEL = (
     "${KICAD10_3DMODEL_DIR}/Package_BGA.3dshapes/"
     "FCPBGA-780_23x23mm_Layout28x28_P0.8mm.step"
@@ -2055,6 +2061,7 @@ def validate_working_layout(
         + len(hdmi_layer_vias)
         + len(sfp_transition_vias)
         + P0_DECOUPLING_COUNT * 2
+        + REGULATOR_LOCAL_VIA_COUNT
     )
     if len(vias) != expected_vias:
         raise ValueError(
@@ -2071,6 +2078,7 @@ def validate_working_layout(
         + len(sfp_segments)
         + P0_DECOUPLING_COUNT * 2
         + len(p0_vccaaux_feed_profile())
+        + REGULATOR_LOCAL_TRACK_COUNT
     )
     if len(segments) != expected_segments:
         raise ValueError(
@@ -2155,6 +2163,10 @@ def write_reports(
     hdmi_fpga_route_rows: list[dict[str, str]],
     sfp_tx_route_rows: list[dict[str, str]],
     decoupling_rows: list[dict[str, str]],
+    regulator_placement_rows: list[dict[str, str]],
+    regulator_route_rows: list[dict[str, str]],
+    regulator_track_count: int,
+    regulator_via_count: int,
 ) -> None:
     fieldnames = [
         "Pair",
@@ -2503,6 +2515,13 @@ def write_reports(
         decoupling_counts[row["Disposition"]] = (
             decoupling_counts.get(row["Disposition"], 0) + 1
         )
+    ground_plane_coverage = {
+        row["Region"]: int(row["Covered vias"])
+        for row in plane_rows
+        if row["Region"] in {"L2_GND", "L5_GND"}
+    }
+    if set(ground_plane_coverage.values()) != {234}:
+        raise ValueError("regulator promotion did not add 15 entries to both GND planes")
     REPORT.write_text(
         "\n".join(
             [
@@ -2513,8 +2532,8 @@ def write_reports(
                 "",
                 "- Footprints: 296",
                 "- Nets: 445",
-                f"- Through vias: {EXPECTED_INPUT_VIAS + len(rows) + len(hdmi_transition_rows) + hdmi_layer_via_count + sfp_transition_via_count + P0_DECOUPLING_COUNT * 2}",
-                f"- Routed copper segments: {EXPECTED_INPUT_SEGMENTS + len(rows) + len(local_route_rows) + len(hdmi_route_rows) + len(hdmi_transition_rows) + len(hdmi_fpga_route_rows) + len(sfp_tx_route_rows) + P0_DECOUPLING_COUNT * 2 + len(p0_vccaaux_feed_profile())}",
+                f"- Through vias: {EXPECTED_INPUT_VIAS + len(rows) + len(hdmi_transition_rows) + hdmi_layer_via_count + sfp_transition_via_count + P0_DECOUPLING_COUNT * 2 + regulator_via_count}",
+                f"- Routed copper segments: {EXPECTED_INPUT_SEGMENTS + len(rows) + len(local_route_rows) + len(hdmi_route_rows) + len(hdmi_transition_rows) + len(hdmi_fpga_route_rows) + len(sfp_tx_route_rows) + P0_DECOUPLING_COUNT * 2 + len(p0_vccaaux_feed_profile()) + regulator_track_count}",
                 "- Assigned low-speed/configuration dogbones: 56",
                 "- Required power/ground dogbones: 229",
                 f"- Controlled-pair dogbones: {len(rows)} across {len(pair_definitions())} pairs",
@@ -2533,13 +2552,17 @@ def write_reports(
                 "- Shared via sites: 0",
                 "- Bottom-pad conflicts: 0",
                 f"- Provisional plane regions: {len(plane_rows)}",
-                "- L2/L5 ground-plane coverage: 219 GND entries per layer",
+                f"- L2/L5 ground-plane coverage: {ground_plane_coverage['L2_GND']} GND entries per layer",
                 "- L4 local plane coverage: 104 power entries",
                 f"- L4 entries requiring routed feeds: {routed_feed_count}",
                 f"- FPGA decouplers meeting {DECOUPLING_TARGET_MAX_MM:.1f} mm via target: {decoupling_counts.get('ROUTE_CANDIDATE', 0)}/69",
                 f"- FPGA decouplers within {DECOUPLING_REVIEW_MAX_MM:.1f} mm review limit: {decoupling_counts.get('PLACEMENT_REVIEW', 0)}",
                 f"- FPGA decouplers requiring replacement: {decoupling_counts.get('REPLACE_REQUIRED', 0)}",
                 f"- +2V5/VCCAUX L4 routed-feed segments: {len(p0_vccaaux_feed_profile())}",
+                f"- Placed regulator local-loop components: {len(regulator_placement_rows)}",
+                f"- Regulator local route groups: {len(regulator_route_rows)}",
+                f"- Regulator local copper segments: {regulator_track_count}",
+                f"- Regulator local vias: {regulator_via_count}",
                 "",
                 "## Current controlled-pair decision",
                 "",
@@ -2553,8 +2576,8 @@ def write_reports(
                 "L2 and L5 remain uninterrupted GND reference planes. L4 extends the",
                 "+3V3 region north/east and the higher-priority +1V2 region south to",
                 "cover all 48 matching P0 cluster rail vias. Separate DCU0 VCCA and",
-                "VCCAUX islands remain local to the BGA. Regulator feeds and final neck",
-                "widths remain outstanding.",
+                "VCCAUX islands remain local to the BGA. Board-level regulator feeds",
+                "and final plane neck widths remain outstanding.",
                 "",
                 "The nine interleaved +2V5 entries use the generated L4 tree rather",
                 "than a misleading central plane island. The individual DCU0 TX/RX",
@@ -2605,8 +2628,8 @@ def write_reports(
                 "P0 promotes all 57 per-ball bypass parts to Lattice's preferred 0201",
                 "package and materializes the standard-through-via plane-coupled profile",
                 "on B.Cu. Each capacitor has separate 0.55 mm rail and GND stubs into",
-                "0.45/0.20 mm ordinary through vias. The 12 bulk capacitors remain in",
-                "their provisional positions and still require power-tree placement.",
+                "0.45/0.20 mm ordinary through vias. The regulator input/output and",
+                "feed-forward capacitors now use the promoted local-loop placement.",
                 "",
                 "This closes local pad-to-via geometry only. Assigned ball-dogbone to",
                 "rail-via spreading distances remain about 9-29 mm, so the profile is a",
@@ -2616,6 +2639,15 @@ def write_reports(
                 "L4 tree that leaves both GND planes untouched. Assembler acceptance of",
                 "0201 placement and 0.10/0.10 mm fabrication are required before release.",
                 "",
+                "## Regulator local loops",
+                "",
+                "All three TPS62A03A channels use the clearance-audited trial geometry.",
+                "SW faces the inductor, high-current copper widens to 0.80 mm after",
+                "0.20 mm SOT-563 pin necks, and the feedback networks remain opposite",
+                "the switching nodes. Fifteen new ground-return vias enter both solid",
+                "ground planes. Board-level +5V_PROTECTED distribution, output-plane",
+                "necks, and SEQ_EN/PG routing remain open.",
+                "",
                 "## Next routing gates",
                 "",
                 "- Fill and visually inspect the provisional zones in KiCad after each",
@@ -2624,7 +2656,8 @@ def write_reports(
                 "  confirm the +2V5 tree remains connected and does not isolate zones.",
                 "- Run a spreading-inductance/PDN estimate and obtain assembler approval",
                 "  for 0201 placement before fabrication release.",
-                "- Route regulator switch loops before board-level signal routing.",
+                "- Route regulator input/output distribution and PG/SEQ_EN before",
+                "  board-level signal routing.",
                 "",
                 "Per-ball paired-via geometry is recorded in `controlled-pair-egress.csv`.",
                 "Plane coverage is recorded in `plane-region-coverage.csv`.",
@@ -2646,6 +2679,9 @@ def write_reports(
                 "`sfp-tx-route.csv` and `sfp-tx-lengths.csv`.",
                 "The FPGA decoupling local-via audit is recorded in",
                 "`fpga-decoupling-via-audit.csv`.",
+                "Regulator placement and local-loop evidence is recorded in",
+                "`../placement/regulator-layout-trial.csv` and",
+                "`../routing/regulator-layout-trial.csv`.",
                 "",
             ]
         ),
@@ -2699,11 +2735,34 @@ def generate() -> int:
     if len(p0_decoupling_rows) != P0_DECOUPLING_COUNT:
         raise ValueError("P0 decoupling profile did not fully materialize")
     p0_vccaaux_rows = add_p0_vccaaux_feed(board)
+    regulator_track_start = sum(
+        isinstance(item, pcbnew.PCB_TRACK) and not isinstance(item, pcbnew.PCB_VIA)
+        for item in board.GetTracks()
+    )
+    regulator_via_start = sum(
+        isinstance(item, pcbnew.PCB_VIA) for item in board.GetTracks()
+    )
+    regulator_placement_rows, regulator_route_rows = apply_regulator_layout(board)
+    regulator_track_count = sum(
+        isinstance(item, pcbnew.PCB_TRACK) and not isinstance(item, pcbnew.PCB_VIA)
+        for item in board.GetTracks()
+    ) - regulator_track_start
+    regulator_via_count = sum(
+        isinstance(item, pcbnew.PCB_VIA) for item in board.GetTracks()
+    ) - regulator_via_start
+    if (regulator_track_count, regulator_via_count) != (
+        REGULATOR_LOCAL_TRACK_COUNT,
+        REGULATOR_LOCAL_VIA_COUNT,
+    ):
+        raise ValueError(
+            "regulator promotion geometry drifted: "
+            f"{regulator_track_count} tracks, {regulator_via_count} vias"
+        )
     decoupling_rows = decoupling_via_audit(board)
     plane_rows = add_plane_regions(board)
     corridor_rows = controlled_pair_corridor_audit(board)
 
-    board.GetTitleBlock().SetRevision("1.6-p0-vccaaux-feed")
+    board.GetTitleBlock().SetRevision("1.7-regulator-local-loops")
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     pcbnew.SaveBoard(str(OUTPUT), board)
     write_project(OUTPUT)
@@ -2718,9 +2777,18 @@ def generate() -> int:
         hdmi_fpga_route_rows,
         sfp_tx_route_rows,
         decoupling_rows,
+        regulator_placement_rows,
+        regulator_route_rows,
+        regulator_track_count,
+        regulator_via_count,
     )
     saved = pcbnew.LoadBoard(str(OUTPUT))
     validate_working_layout(saved, sites)
+    validate_regulator_layout(
+        saved,
+        regulator_placement_rows,
+        regulator_route_rows,
+    )
     return len(rows)
 
 
