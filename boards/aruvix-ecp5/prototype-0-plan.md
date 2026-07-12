@@ -107,8 +107,8 @@ Exit: a reviewable schematic, PCB, 3D view, and reproducible audit report.
   plane through the L4 trunk to all three regulator input capacitors. It
   remains a separate trial pending current-density and thermal review.
 - A generated PG/SEQ_EN trial connects U2, U3, U4, R7, and TP5 on a dedicated
-  In2.Cu spine and closes four ratsnest edges. R7's +5V_PROTECTED feed,
-  canonical promotion, DRC, startup simulation, and bench validation remain
+  In2.Cu spine and includes R7's low-current +5V_PROTECTED feed on In3.Cu.
+  Canonical promotion, DRC, startup simulation, and bench validation remain
   open.
 - A separate U9 thermal trial validates nine GND-pad vias and six isolated
   DRAIN-pad vias; paste, tenting, and bottom-copper review remain open.

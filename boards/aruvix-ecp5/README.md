@@ -208,7 +208,7 @@ provide cleaner power distribution and routing margin.
   voltage-drop estimate is in `routing/regulator-distribution-dc-loss.md`
 - Generated regulator power-good and enable routing trial:
   `routing/aruvix-ecp5-regulator-sequencing-trial.kicad_pcb`, with clearance,
-  route, and end-to-end connectivity evidence in
+  route, R7 protected-5-V pull-up feed, and end-to-end connectivity evidence in
   `routing/regulator-sequencing-trial.csv` and
   `routing/regulator-sequencing-trial.md`
 - Generated TPS25751A exposed-pad thermal-via feasibility trial:

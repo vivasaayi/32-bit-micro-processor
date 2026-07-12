@@ -45,8 +45,8 @@ TRUNK_Y = 90.0
 BRANCH_BOUNDS = (175.0, 96.5, 191.0, 124.5)
 DESTINATIONS = (
     ("3.3 V regulator", "C1", (176.8, 100.75)),
-    ("1.2 V regulator", "C4", (176.8, 110.75)),
-    ("2.5 V regulator", "C7", (176.8, 120.75)),
+    ("1.2 V regulator", "C4", (177.2, 110.75)),
+    ("2.5 V regulator", "C7", (177.2, 120.75)),
 )
 
 
