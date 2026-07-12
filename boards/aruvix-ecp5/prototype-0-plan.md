@@ -97,7 +97,9 @@ Exit: a reviewable schematic, PCB, 3D view, and reproducible audit report.
 
 ### M1 - Power and minimum-boot layout
 
-- Promote the standard-stackup decoupling fallback into the canonical board.
+- The standard-stackup 0201 decoupling fallback is promoted into the canonical
+  board; +1V2/+3V3 L4 coverage and the nine-site +2V5 routed tree are generated,
+  while filled-zone and PDN review remain open.
 - Place and route USB-C/PD, all regulator switch loops, feedback networks,
   sequencing, clocks, flash, JTAG, reset, and one LED before optional features.
 - Fill and inspect ground/power planes and check every FPGA supply path.
@@ -168,7 +170,7 @@ The following inputs cannot be manufactured into truth by a generator:
 
 1. Close the current ERC findings and update the unused-DCU population table.
 2. Complete U1 and connector 3D-model coverage and export a board STEP preview.
-3. Promote the 0201 plane-coupled P0 decoupling fallback, then place the power
-   tree and minimum-boot components around it.
+3. Complete the promoted 0201 plane-coupled P0 decoupling PDN review, then place
+   the power tree and minimum-boot components around it.
 4. Route the regulator loops and minimum boot path before optional interfaces.
 5. Create executable simulation and release-audit commands.

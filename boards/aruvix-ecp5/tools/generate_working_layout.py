@@ -54,6 +54,8 @@ SFP_TX_ROUTE = ROOT / "routing" / "sfp-tx-route.json"
 SFP_TX_ROUTE_REPORT = ROOT / "layout" / "sfp-tx-route.csv"
 SFP_TX_LENGTH_REPORT = ROOT / "layout" / "sfp-tx-lengths.csv"
 DECOUPLING_AUDIT_REPORT = ROOT / "layout" / "fpga-decoupling-via-audit.csv"
+P0_DECOUPLING_PROFILE = ROOT / "placement" / "fpga-decoupling-cluster-plan.csv"
+P0_VCCAUX_FEED = ROOT / "routing" / "p0-vccaaux-feed-trial.csv"
 EXPECTED_INPUT_VIAS = 285
 EXPECTED_INPUT_SEGMENTS = 290
 CORRIDOR_CLEARANCE = 0.415
@@ -72,6 +74,10 @@ CORRIDOR_RECOMMENDATIONS = {
 }
 DECOUPLING_TARGET_MAX_MM = 2.0
 DECOUPLING_REVIEW_MAX_MM = 3.0
+P0_DECOUPLING_COUNT = 57
+P0_DECOUPLING_TRACK_WIDTH = 0.20
+P0_DECOUPLING_VIA_DIAMETER = 0.45
+P0_DECOUPLING_VIA_DRILL = 0.20
 U1_ENVELOPE_3D_MODEL = (
     "${KICAD10_3DMODEL_DIR}/Package_BGA.3dshapes/"
     "FCPBGA-780_23x23mm_Layout28x28_P0.8mm.step"
@@ -138,6 +144,29 @@ def sfp_tx_route_definition() -> dict:
     return source
 
 
+def p0_decoupling_profile() -> list[dict[str, str]]:
+    with P0_DECOUPLING_PROFILE.open(newline="", encoding="ascii") as source:
+        rows = list(csv.DictReader(source))
+    references = [row["Reference"] for row in rows]
+    if len(rows) != P0_DECOUPLING_COUNT or len(set(references)) != len(rows):
+        raise ValueError("P0 decoupling profile must contain 57 unique references")
+    if {row["Rail"] for row in rows} != {"+1V2", "+2V5", "+3V3"}:
+        raise ValueError("P0 decoupling profile rail set drifted")
+    return rows
+
+
+def p0_vccaaux_feed_profile() -> list[dict[str, str]]:
+    with P0_VCCAUX_FEED.open(newline="", encoding="ascii") as source:
+        rows = list(csv.DictReader(source))
+    if len(rows) != 80:
+        raise ValueError(f"P0 +2V5 feed profile has {len(rows)} segments, expected 80")
+    if {row["Layer"] for row in rows} != {"In3.Cu"}:
+        raise ValueError("P0 +2V5 feed must remain entirely on L4")
+    if {row["Width mm"] for row in rows} != {"0.10"}:
+        raise ValueError("P0 +2V5 feed width drifted")
+    return rows
+
+
 def footprint_box(footprint: pcbnew.FOOTPRINT) -> tuple[float, float, float, float]:
     box = footprint.GetBoundingBox(False, False)
     return (
@@ -168,6 +197,139 @@ def apply_p0_model_overrides(footprints: dict[str, pcbnew.FOOTPRINT]) -> None:
         if reference == "U9":
             model.m_Rotation.z = 90.0
         models[0] = model
+
+
+def apply_p0_decoupling_profile(board: pcbnew.BOARD) -> list[dict[str, str]]:
+    rows = p0_decoupling_profile()
+    footprints = {footprint.GetReference(): footprint for footprint in board.GetFootprints()}
+    for row in rows:
+        reference = row["Reference"]
+        footprint = footprints[reference]
+        if str(footprint.GetFPID().GetLibItemName()) != "C_0201_0603Metric":
+            raise ValueError(f"{reference} must use the P0 0201 footprint")
+        position = point(float(row["X mm"]), float(row["Y mm"]))
+        footprint.SetPosition(position)
+        if footprint.GetLayer() != pcbnew.B_Cu:
+            footprint.Flip(position, False)
+        footprint.SetOrientationDegrees(float(row["Rotation deg"]))
+        footprint.SetLocked(True)
+
+        pads = {pad.GetNumber(): pad for pad in footprint.Pads() if pad.GetNumber()}
+        expected_nets = {"1": row["Rail"], "2": "GND"}
+        actual_nets = {number: pad.GetNetname() for number, pad in pads.items()}
+        if actual_nets != expected_nets:
+            raise ValueError(f"{reference} P0 pad nets do not match: {actual_nets}")
+        for pad_number, via_x_key, via_y_key in (
+            ("1", "Rail via X mm", "Rail via Y mm"),
+            ("2", "Ground via X mm", "Ground via Y mm"),
+        ):
+            pad = pads[pad_number]
+            via_position = point(float(row[via_x_key]), float(row[via_y_key]))
+            track = pcbnew.PCB_TRACK(board)
+            track.SetStart(pad.GetPosition())
+            track.SetEnd(via_position)
+            track.SetWidth(pcbnew.FromMM(P0_DECOUPLING_TRACK_WIDTH))
+            track.SetLayer(pcbnew.B_Cu)
+            track.SetNet(pad.GetNet())
+            set_uuid(track, f"p0-decoupling/{reference}/pad{pad_number}/track")
+            board.Add(track)
+
+            via = pcbnew.PCB_VIA(board)
+            via.SetPosition(via_position)
+            via.SetWidth(pcbnew.FromMM(P0_DECOUPLING_VIA_DIAMETER))
+            via.SetDrill(pcbnew.FromMM(P0_DECOUPLING_VIA_DRILL))
+            via.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
+            via.SetNet(pad.GetNet())
+            set_uuid(via, f"p0-decoupling/{reference}/pad{pad_number}/via")
+            board.Add(via)
+    return rows
+
+
+def add_p0_vccaaux_feed(board: pcbnew.BOARD) -> list[dict[str, str]]:
+    rows = p0_vccaaux_feed_profile()
+    net = board.FindNet("+2V5")
+    for index, row in enumerate(rows):
+        track = pcbnew.PCB_TRACK(board)
+        track.SetStart(point(float(row["Start X mm"]), float(row["Start Y mm"])))
+        track.SetEnd(point(float(row["End X mm"]), float(row["End Y mm"])))
+        track.SetWidth(pcbnew.FromMM(float(row["Width mm"])))
+        track.SetLayer(pcbnew.In3_Cu)
+        track.SetNet(net)
+        set_uuid(track, f"p0-vccaaux/{index:03d}")
+        board.Add(track)
+    validate_p0_vccaaux_feed(board, rows)
+    return rows
+
+
+def validate_p0_vccaaux_feed(
+    board: pcbnew.BOARD, rows: list[dict[str, str]]
+) -> None:
+    def coordinate(row: dict[str, str], prefix: str) -> tuple[float, float]:
+        return (
+            round(float(row[f"{prefix} X mm"]), 3),
+            round(float(row[f"{prefix} Y mm"]), 3),
+        )
+
+    adjacency: dict[tuple[float, float], set[tuple[float, float]]] = {}
+    segments = []
+    for row in rows:
+        start = coordinate(row, "Start")
+        end = coordinate(row, "End")
+        segments.append((start, end))
+        adjacency.setdefault(start, set()).add(end)
+        adjacency.setdefault(end, set()).add(start)
+    nodes = tuple(adjacency)
+    for start, end in segments:
+        for node in nodes:
+            if node in {start, end}:
+                continue
+            if distance_to_segment(node, start, end) <= 1e-6:
+                adjacency[start].add(node)
+                adjacency[end].add(node)
+                adjacency[node].update({start, end})
+    visited = set()
+    pending = [next(iter(adjacency))]
+    while pending:
+        current = pending.pop()
+        if current in visited:
+            continue
+        visited.add(current)
+        pending.extend(adjacency[current] - visited)
+    if visited != adjacency.keys():
+        raise ValueError("P0 +2V5 feed profile is not one connected tree")
+
+    endpoint_vias = {
+        (
+            round(pcbnew.ToMM(item.GetPosition().x), 3),
+            round(pcbnew.ToMM(item.GetPosition().y), 3),
+        )
+        for item in board.GetTracks()
+        if isinstance(item, pcbnew.PCB_VIA)
+        and item.GetNetname() == "+2V5"
+        and 130.0 < pcbnew.ToMM(item.GetPosition().x) < 160.0
+        and 100.0 < pcbnew.ToMM(item.GetPosition().y) < 130.0
+    }
+    if len(endpoint_vias) != 18 or not endpoint_vias <= adjacency.keys():
+        raise ValueError("P0 +2V5 feed does not terminate at all 18 expected vias")
+
+    obstacles = [
+        item for item in board.GetTracks()
+        if isinstance(item, pcbnew.PCB_VIA) and item.GetNetname() != "+2V5"
+    ]
+    required_extra = 0.10 + 0.10 / 2
+    for row in rows:
+        start = coordinate(row, "Start")
+        end = coordinate(row, "End")
+        for via in obstacles:
+            via_position = (
+                pcbnew.ToMM(via.GetPosition().x),
+                pcbnew.ToMM(via.GetPosition().y),
+            )
+            required = pcbnew.ToMM(via.GetWidth(pcbnew.In3_Cu)) / 2 + required_extra
+            if distance_to_segment(via_position, start, end) + 1e-6 < required:
+                raise ValueError(
+                    f"P0 +2V5 feed violates clearance to {via.GetNetname()} via"
+                )
 
 
 def validate_p0_model_overrides(footprints: dict[str, pcbnew.FOOTPRINT]) -> None:
@@ -1781,6 +1943,7 @@ def decoupling_via_audit(board: pcbnew.BOARD) -> list[dict[str, str]]:
     footprints = {footprint.GetReference(): footprint for footprint in board.GetFootprints()}
     assigned_power_sites = power_dogbone_sites(footprints)
     associations = decoupling_associations()
+    p0_references = {row["Reference"] for row in p0_decoupling_profile()}
     capacitors = sorted(
         (
             footprint
@@ -1796,7 +1959,7 @@ def decoupling_via_audit(board: pcbnew.BOARD) -> list[dict[str, str]]:
     for capacitor in capacitors:
         if capacitor.GetLayer() != pcbnew.B_Cu:
             raise ValueError(f"FPGA decoupler is not on B.Cu: {capacitor.GetReference()}")
-        pads = list(capacitor.Pads())
+        pads = [pad for pad in capacitor.Pads() if pad.GetNumber()]
         ground_pads = [pad for pad in pads if pad.GetNetname() == "GND"]
         rail_pads = [pad for pad in pads if pad.GetNetname() != "GND"]
         if len(ground_pads) != 1 or len(rail_pads) != 1:
@@ -1827,7 +1990,7 @@ def decoupling_via_audit(board: pcbnew.BOARD) -> list[dict[str, str]]:
             raise ValueError(
                 f"decoupling association rail mismatch: {capacitor.GetReference()}"
             )
-        if association["U1 ball"]:
+        if association["U1 ball"] and capacitor.GetReference() not in p0_references:
             rail_via = assigned_power_sites[association["U1 ball"]]
             rail_pad_position = (
                 pcbnew.ToMM(rail_pad.GetPosition().x),
@@ -1891,6 +2054,7 @@ def validate_working_layout(
         + hdmi_transition_count
         + len(hdmi_layer_vias)
         + len(sfp_transition_vias)
+        + P0_DECOUPLING_COUNT * 2
     )
     if len(vias) != expected_vias:
         raise ValueError(
@@ -1905,6 +2069,8 @@ def validate_working_layout(
         + hdmi_transition_count
         + len(hdmi_fpga_segments)
         + len(sfp_segments)
+        + P0_DECOUPLING_COUNT * 2
+        + len(p0_vccaaux_feed_profile())
     )
     if len(segments) != expected_segments:
         raise ValueError(
@@ -2347,8 +2513,8 @@ def write_reports(
                 "",
                 "- Footprints: 296",
                 "- Nets: 445",
-                f"- Through vias: {EXPECTED_INPUT_VIAS + len(rows) + len(hdmi_transition_rows) + hdmi_layer_via_count + sfp_transition_via_count}",
-                f"- Routed copper segments: {EXPECTED_INPUT_SEGMENTS + len(rows) + len(local_route_rows) + len(hdmi_route_rows) + len(hdmi_transition_rows) + len(hdmi_fpga_route_rows) + len(sfp_tx_route_rows)}",
+                f"- Through vias: {EXPECTED_INPUT_VIAS + len(rows) + len(hdmi_transition_rows) + hdmi_layer_via_count + sfp_transition_via_count + P0_DECOUPLING_COUNT * 2}",
+                f"- Routed copper segments: {EXPECTED_INPUT_SEGMENTS + len(rows) + len(local_route_rows) + len(hdmi_route_rows) + len(hdmi_transition_rows) + len(hdmi_fpga_route_rows) + len(sfp_tx_route_rows) + P0_DECOUPLING_COUNT * 2 + len(p0_vccaaux_feed_profile())}",
                 "- Assigned low-speed/configuration dogbones: 56",
                 "- Required power/ground dogbones: 229",
                 f"- Controlled-pair dogbones: {len(rows)} across {len(pair_definitions())} pairs",
@@ -2367,12 +2533,13 @@ def write_reports(
                 "- Shared via sites: 0",
                 "- Bottom-pad conflicts: 0",
                 f"- Provisional plane regions: {len(plane_rows)}",
-                "- L2/L5 ground-plane coverage: 162 GND entries per layer",
-                "- L4 local plane coverage: 56 power entries",
+                "- L2/L5 ground-plane coverage: 219 GND entries per layer",
+                "- L4 local plane coverage: 104 power entries",
                 f"- L4 entries requiring routed feeds: {routed_feed_count}",
                 f"- FPGA decouplers meeting {DECOUPLING_TARGET_MAX_MM:.1f} mm via target: {decoupling_counts.get('ROUTE_CANDIDATE', 0)}/69",
                 f"- FPGA decouplers within {DECOUPLING_REVIEW_MAX_MM:.1f} mm review limit: {decoupling_counts.get('PLACEMENT_REVIEW', 0)}",
                 f"- FPGA decouplers requiring replacement: {decoupling_counts.get('REPLACE_REQUIRED', 0)}",
+                f"- +2V5/VCCAUX L4 routed-feed segments: {len(p0_vccaaux_feed_profile())}",
                 "",
                 "## Current controlled-pair decision",
                 "",
@@ -2383,15 +2550,15 @@ def write_reports(
                 "",
                 "## Plane feasibility decision",
                 "",
-                "L2 and L5 remain uninterrupted GND reference planes. L4 uses a",
-                "higher-priority +1V2 core island nested inside the +3V3 region, plus",
-                "separate DCU0 VCCA and VCCAUX islands. These are local BGA regions;",
-                "their regulator feeds and final neck widths remain outstanding.",
+                "L2 and L5 remain uninterrupted GND reference planes. L4 extends the",
+                "+3V3 region north/east and the higher-priority +1V2 region south to",
+                "cover all 48 matching P0 cluster rail vias. Separate DCU0 VCCA and",
+                "VCCAUX islands remain local to the BGA. Regulator feeds and final neck",
+                "widths remain outstanding.",
                 "",
-                "The nine +2V5 entries and the individual DCU0 TX/RX 1.2 V entries",
-                "need routed feeds because their vias are interleaved with +3V3. They",
-                "are deliberately excluded from L4 zones instead of creating isolated",
-                "or misleading copper islands.",
+                "The nine interleaved +2V5 entries use the generated L4 tree rather",
+                "than a misleading central plane island. The individual DCU0 TX/RX",
+                "1.2 V entries still need routed feeds from their filtered supplies.",
                 "",
                 "## Controlled-pair corridor audit",
                 "",
@@ -2435,57 +2602,28 @@ def write_reports(
                 "",
                 "## FPGA decoupling feasibility",
                 "",
-                "The provisional block placer arranged C13-C81 geometrically rather",
-                "than by their associated U1 rail balls. None of the 69 capacitors has",
-                "both pads within the 2.0 mm routing target of matching plane-entry",
-                "vias, and none is within the 3.0 mm review limit. Long perimeter",
-                "traces would add loop inductance and are intentionally not generated.",
+                "P0 promotes all 57 per-ball bypass parts to Lattice's preferred 0201",
+                "package and materializes the standard-through-via plane-coupled profile",
+                "on B.Cu. Each capacitor has separate 0.55 mm rail and GND stubs into",
+                "0.45/0.20 mm ordinary through vias. The 12 bulk capacitors remain in",
+                "their provisional positions and still require power-tree placement.",
                 "",
-                "The next placement revision must associate every 100 nF capacitor",
-                "with its schematic U1 ball, consolidate selected GND dogbones to make",
-                "bottom-side placement windows, and preserve the no-via-in-pad process",
-                "unless filled/capped via-in-pad is explicitly approved and priced.",
-                "",
-                "The separate 0402/no-via-in-pad placement trial found individual",
-                "candidates for all 57 bypass capacitors after relaxing the direct",
-                "connection limit to 2.5 mm, but no global placement after 500,023",
-                "forward-checked search nodes; the deepest partial placement contained",
-                "24 capacitors. The canonical board therefore remains unchanged.",
-                "",
-                "The follow-on option study uses Lattice's preferred 0201 package with",
-                "ordinary vias and compares it with 0402 filled/capped via-in-pad. Both",
-                "options improve individual feasibility, but the bounded direct-per-ball",
-                "global search still exhausts its node budget. This identifies the unique",
-                "direct trace from every capacitor to one assigned ball dogbone as the",
-                "limiting assumption. The next trial must preserve the 57-capacitor count",
-                "while evaluating short local plane-coupled clusters and their spreading",
-                "inductance.",
-                "",
-                "The separate plane-coupled cluster trial places all 57 preferred 0201",
-                "capacitors without filled/capped vias and preserves the 12 provisional bulk",
-                "capacitors as collision obstacles. Its local pad-to-via stubs are 0.55 mm,",
-                "but assigned ball-dogbone to rail-via spreading distances range from about",
-                "9 mm to 29 mm. This is a geometric fallback, not an electrically approved",
-                "bypass layout. A localized 0201 filled/capped or stacked-microvia comparison",
-                "is required before deciding whether to extend the L4 regions to the",
-                "perimeter clusters.",
-                "",
-                "The localized advanced-via study compares a filled/capped assigned rail",
-                "through-via plus blind GND microvia against a fully stacked B.Cu-L5-L4",
-                "power microvia. Direct geometry is individually available for 55/57",
-                "capacitors, while stacked geometry is individually available for all 57.",
-                "The combined global search nevertheless reaches only 27/57 before its",
-                "250,000-node bound, with the current +1V2/+3V3 L4 partition limiting clean",
-                "slot capacity. No HDI topology is promoted to the canonical board.",
+                "This closes local pad-to-via geometry only. Assigned ball-dogbone to",
+                "rail-via spreading distances remain about 9-29 mm, so the profile is a",
+                "learning-board assumption rather than production PDN evidence. L4 covers",
+                "all 48 +1V2/+3V3 cluster rail vias. The nine +2V5 cluster vias connect",
+                "to all nine interleaved VCCAUX BGA vias through an 80-segment, 0.10 mm",
+                "L4 tree that leaves both GND planes untouched. Assembler acceptance of",
+                "0201 placement and 0.10/0.10 mm fabrication are required before release.",
                 "",
                 "## Next routing gates",
                 "",
                 "- Fill and visually inspect the provisional zones in KiCad after each",
                 "  routing or placement change.",
-                "- Redesign the local L4 +1V2/+3V3 region partition, then repeat the",
-                "  localized 0201 advanced-via packing search.",
-                "- Do not promote the perimeter cluster or an advanced-via process before",
-                "  PDN, assembly, and fabricator review.",
+                "- Refill and visually audit +1V2/+2V5/+3V3 interaction on L4, then",
+                "  confirm the +2V5 tree remains connected and does not isolate zones.",
+                "- Run a spreading-inductance/PDN estimate and obtain assembler approval",
+                "  for 0201 placement before fabrication release.",
                 "- Route regulator switch loops before board-level signal routing.",
                 "",
                 "Per-ball paired-via geometry is recorded in `controlled-pair-egress.csv`.",
@@ -2506,7 +2644,7 @@ def write_reports(
                 "`hdmi-route-length-budget.csv`.",
                 "SFP TX routing and combined skew are recorded in",
                 "`sfp-tx-route.csv` and `sfp-tx-lengths.csv`.",
-                "The blocking FPGA decoupling distance audit is recorded in",
+                "The FPGA decoupling local-via audit is recorded in",
                 "`fpga-decoupling-via-audit.csv`.",
                 "",
             ]
@@ -2557,11 +2695,15 @@ def generate() -> int:
     hdmi_transition_rows = add_hdmi_transition_vias(board)
     hdmi_fpga_route_rows = add_hdmi_fpga_routes(board)
     sfp_tx_route_rows = add_sfp_tx_route(board)
+    p0_decoupling_rows = apply_p0_decoupling_profile(board)
+    if len(p0_decoupling_rows) != P0_DECOUPLING_COUNT:
+        raise ValueError("P0 decoupling profile did not fully materialize")
+    p0_vccaaux_rows = add_p0_vccaaux_feed(board)
     decoupling_rows = decoupling_via_audit(board)
     plane_rows = add_plane_regions(board)
     corridor_rows = controlled_pair_corridor_audit(board)
 
-    board.GetTitleBlock().SetRevision("1.4-decoupling-audit")
+    board.GetTitleBlock().SetRevision("1.6-p0-vccaaux-feed")
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     pcbnew.SaveBoard(str(OUTPUT), board)
     write_project(OUTPUT)

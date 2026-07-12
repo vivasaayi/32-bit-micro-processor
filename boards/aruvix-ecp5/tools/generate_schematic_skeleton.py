@@ -42,6 +42,7 @@ TPS_DATASHEET = "https://www.ti.com/lit/ds/symlink/tps62a03a.pdf"
 INPUT_CAP_MPN = "GRM21BR71A475KA73L"
 OUTPUT_CAP_MPN = "GRM21BZ71A226KE15L"
 FPGA_BYPASS_MPN = "GRM155R71A104KA01D"
+FPGA_LOCAL_BYPASS_MPN = "GRM033Z71A104KE14D"
 FPGA_BULK_MPN = "GRM21BR71A106KE51L"
 SERDES_BEAD_MPN = "BLM21PG121SZ1D"
 TPS25751A_MPN = "TPS25751ADREFR"
@@ -823,7 +824,7 @@ def fpga_decoupling(rows: list[dict[str, str]], sheet_key: str) -> list[str]:
     entries: list[tuple[str, str, str, str, str]] = []
     for group_name, net, balls, bulk_count in groups:
         for ball in balls:
-            entries.append((f"C{cap_index}", net, "100nF 10V X7R", FPGA_BYPASS_MPN, f"U1 {ball} {group_name} bypass"))
+            entries.append((f"C{cap_index}", net, "100nF 10V X7R", FPGA_LOCAL_BYPASS_MPN, f"U1 {ball} {group_name} bypass"))
             cap_index += 1
         for number in range(1, bulk_count + 1):
             entries.append((f"C{cap_index}", net, "10uF 10V X7R", FPGA_BULK_MPN, f"U1 {group_name} bulk {number}/{bulk_count}"))
@@ -837,7 +838,7 @@ def fpga_decoupling(rows: list[dict[str, str]], sheet_key: str) -> list[str]:
         448, 32, 1.1, "power/decoupling-notes",
     ))
     cap_footprints = {
-        "100nF 10V X7R": "Capacitor_SMD:C_0402_1005Metric",
+        "100nF 10V X7R": "Capacitor_SMD:C_0201_0603Metric",
         "10uF 10V X7R": "Capacitor_SMD:C_0805_2012Metric",
     }
     for index, (reference, net, value, mpn, description) in enumerate(entries):

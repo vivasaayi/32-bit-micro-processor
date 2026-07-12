@@ -12,19 +12,19 @@ channel 1 and all of DCU1 are unused.
 | VCCIO0-4, VCCIO6-8 | 3.3 V | 24 | One common 3.3 V rail; 10 uF per bank plus one 100 nF capacitor per pin |
 | GND | 0 V | 162 | Connect every ball directly to the ground plane with short via paths |
 
-The schematic instantiates 57 Murata `GRM155R71A104KA01D` 100 nF, 10 V,
-X7R capacitors, one for every VCC, VCCAUX, and VCCIO ball. It also instantiates
+The P0 schematic instantiates 57 Murata `GRM033Z71A104KE14D` 0201 100 nF,
+10 V, X7R capacitors, one for every VCC, VCCAUX, and VCCIO ball. It also instantiates
 12 Murata `GRM21BR71A106KE51L` 10 uF, 10 V, X7R capacitors: three for VCC,
 one for VCCAUX, and one for each of the eight populated VCCIO banks. Each
 capacitor includes its FPGA ball or supply-group association in the BOM.
 
 Lattice hardware checklist `FPGA-TN-02038-2.1` lists 0201 as the preferred
-package for 100 nF bypass capacitors and 0402 as the next-best package. The
-current 0402 BOM is therefore not frozen for layout. A generated comparison
-study evaluates 0201 with ordinary vias and 0402 with filled/capped
-via-in-pad, but neither option is promoted until assembly/fabricator DFM and
-PDN review are complete. The count remains one 100 nF capacitor per supply
-ball regardless of package.
+package for 100 nF bypass capacitors and 0402 as the next-best package. P0
+therefore freezes the per-ball bypass parts as 0201 while retaining 0402 for
+less-constrained support circuits. The standard-through-via, plane-coupled
+placement is a learning-board assumption; spreading inductance and assembler
+capability remain explicit review gates. The count remains one 100 nF
+capacitor per supply ball.
 
 This is an ECP5-5G part. Its VCC rail is **1.2 V**, unlike the 1.1 V ECP5
 rail on the ULX3S reference. VCCIO8 is monitored during power-up and must be

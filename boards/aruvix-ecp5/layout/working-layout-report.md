@@ -5,8 +5,8 @@ approved for fabrication**.
 
 - Footprints: 296
 - Nets: 445
-- Through vias: 313
-- Routed copper segments: 440
+- Through vias: 427
+- Routed copper segments: 634
 - Assigned low-speed/configuration dogbones: 56
 - Required power/ground dogbones: 229
 - Controlled-pair dogbones: 10 across 5 pairs
@@ -25,12 +25,13 @@ approved for fabrication**.
 - Shared via sites: 0
 - Bottom-pad conflicts: 0
 - Provisional plane regions: 6
-- L2/L5 ground-plane coverage: 162 GND entries per layer
-- L4 local plane coverage: 56 power entries
+- L2/L5 ground-plane coverage: 219 GND entries per layer
+- L4 local plane coverage: 104 power entries
 - L4 entries requiring routed feeds: 11
-- FPGA decouplers meeting 2.0 mm via target: 0/69
+- FPGA decouplers meeting 2.0 mm via target: 57/69
 - FPGA decouplers within 3.0 mm review limit: 0
-- FPGA decouplers requiring replacement: 69
+- FPGA decouplers requiring replacement: 12
+- +2V5/VCCAUX L4 routed-feed segments: 80
 
 ## Current controlled-pair decision
 
@@ -41,15 +42,15 @@ reaches J1 through a single paired transition near the connector.
 
 ## Plane feasibility decision
 
-L2 and L5 remain uninterrupted GND reference planes. L4 uses a
-higher-priority +1V2 core island nested inside the +3V3 region, plus
-separate DCU0 VCCA and VCCAUX islands. These are local BGA regions;
-their regulator feeds and final neck widths remain outstanding.
+L2 and L5 remain uninterrupted GND reference planes. L4 extends the
++3V3 region north/east and the higher-priority +1V2 region south to
+cover all 48 matching P0 cluster rail vias. Separate DCU0 VCCA and
+VCCAUX islands remain local to the BGA. Regulator feeds and final neck
+widths remain outstanding.
 
-The nine +2V5 entries and the individual DCU0 TX/RX 1.2 V entries
-need routed feeds because their vias are interleaved with +3V3. They
-are deliberately excluded from L4 zones instead of creating isolated
-or misleading copper islands.
+The nine interleaved +2V5 entries use the generated L4 tree rather
+than a misleading central plane island. The individual DCU0 TX/RX
+1.2 V entries still need routed feeds from their filtered supplies.
 
 ## Controlled-pair corridor audit
 
@@ -93,57 +94,28 @@ L2 and L5 as solid ground references. Conductor tuning leaves at most
 
 ## FPGA decoupling feasibility
 
-The provisional block placer arranged C13-C81 geometrically rather
-than by their associated U1 rail balls. None of the 69 capacitors has
-both pads within the 2.0 mm routing target of matching plane-entry
-vias, and none is within the 3.0 mm review limit. Long perimeter
-traces would add loop inductance and are intentionally not generated.
+P0 promotes all 57 per-ball bypass parts to Lattice's preferred 0201
+package and materializes the standard-through-via plane-coupled profile
+on B.Cu. Each capacitor has separate 0.55 mm rail and GND stubs into
+0.45/0.20 mm ordinary through vias. The 12 bulk capacitors remain in
+their provisional positions and still require power-tree placement.
 
-The next placement revision must associate every 100 nF capacitor
-with its schematic U1 ball, consolidate selected GND dogbones to make
-bottom-side placement windows, and preserve the no-via-in-pad process
-unless filled/capped via-in-pad is explicitly approved and priced.
-
-The separate 0402/no-via-in-pad placement trial found individual
-candidates for all 57 bypass capacitors after relaxing the direct
-connection limit to 2.5 mm, but no global placement after 500,023
-forward-checked search nodes; the deepest partial placement contained
-24 capacitors. The canonical board therefore remains unchanged.
-
-The follow-on option study uses Lattice's preferred 0201 package with
-ordinary vias and compares it with 0402 filled/capped via-in-pad. Both
-options improve individual feasibility, but the bounded direct-per-ball
-global search still exhausts its node budget. This identifies the unique
-direct trace from every capacitor to one assigned ball dogbone as the
-limiting assumption. The next trial must preserve the 57-capacitor count
-while evaluating short local plane-coupled clusters and their spreading
-inductance.
-
-The separate plane-coupled cluster trial places all 57 preferred 0201
-capacitors without filled/capped vias and preserves the 12 provisional bulk
-capacitors as collision obstacles. Its local pad-to-via stubs are 0.55 mm,
-but assigned ball-dogbone to rail-via spreading distances range from about
-9 mm to 29 mm. This is a geometric fallback, not an electrically approved
-bypass layout. A localized 0201 filled/capped or stacked-microvia comparison
-is required before deciding whether to extend the L4 regions to the
-perimeter clusters.
-
-The localized advanced-via study compares a filled/capped assigned rail
-through-via plus blind GND microvia against a fully stacked B.Cu-L5-L4
-power microvia. Direct geometry is individually available for 55/57
-capacitors, while stacked geometry is individually available for all 57.
-The combined global search nevertheless reaches only 27/57 before its
-250,000-node bound, with the current +1V2/+3V3 L4 partition limiting clean
-slot capacity. No HDI topology is promoted to the canonical board.
+This closes local pad-to-via geometry only. Assigned ball-dogbone to
+rail-via spreading distances remain about 9-29 mm, so the profile is a
+learning-board assumption rather than production PDN evidence. L4 covers
+all 48 +1V2/+3V3 cluster rail vias. The nine +2V5 cluster vias connect
+to all nine interleaved VCCAUX BGA vias through an 80-segment, 0.10 mm
+L4 tree that leaves both GND planes untouched. Assembler acceptance of
+0201 placement and 0.10/0.10 mm fabrication are required before release.
 
 ## Next routing gates
 
 - Fill and visually inspect the provisional zones in KiCad after each
   routing or placement change.
-- Redesign the local L4 +1V2/+3V3 region partition, then repeat the
-  localized 0201 advanced-via packing search.
-- Do not promote the perimeter cluster or an advanced-via process before
-  PDN, assembly, and fabricator review.
+- Refill and visually audit +1V2/+2V5/+3V3 interaction on L4, then
+  confirm the +2V5 tree remains connected and does not isolate zones.
+- Run a spreading-inductance/PDN estimate and obtain assembler approval
+  for 0201 placement before fabrication release.
 - Route regulator switch loops before board-level signal routing.
 
 Per-ball paired-via geometry is recorded in `controlled-pair-egress.csv`.
@@ -164,5 +136,5 @@ Combined routed HDMI skew is recorded in
 `hdmi-route-length-budget.csv`.
 SFP TX routing and combined skew are recorded in
 `sfp-tx-route.csv` and `sfp-tx-lengths.csv`.
-The blocking FPGA decoupling distance audit is recorded in
+The FPGA decoupling local-via audit is recorded in
 `fpga-decoupling-via-audit.csv`.

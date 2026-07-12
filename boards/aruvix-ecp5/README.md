@@ -78,6 +78,7 @@ KICAD_PYTHON=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/
 "$KICAD_PYTHON" tools/generate_power_escape_trial.py
 "$KICAD_PYTHON" tools/generate_working_layout.py
 "$KICAD_PYTHON" tools/audit_prototype0.py
+python3 tools/audit_p0_decoupling_planes.py
 python3 tools/generate_prototype0_variants.py
 python3 simulation/run_power_tree_smoke.py
 make -C ../../fpga board-reva
@@ -158,9 +159,13 @@ provide cleaner power distribution and routing margin.
   `layout/hdmi-fpga-side-routes.csv` and `layout/hdmi-fpga-side-lengths.csv`,
   with combined routed mismatch in `layout/hdmi-route-length-budget.csv`;
   SFP TX routing is sourced from `routing/sfp-tx-route.json` and reported in
-  `layout/sfp-tx-route.csv` and `layout/sfp-tx-lengths.csv`; the current
-  bottom-side FPGA decoupling placement is blocked by the generated distance
-  evidence in `layout/fpga-decoupling-via-audit.csv`; the separate strict
+  `layout/sfp-tx-route.csv` and `layout/sfp-tx-lengths.csv`; the P0 canonical
+  board materializes 57 plane-coupled 0201 FPGA bypass parts with ordinary
+  through-via stubs, audited in `layout/fpga-decoupling-via-audit.csv`; 48 rail
+  vias use matching L4 regions and nine +2V5 sites use a validated L4 tree.
+  Filled-zone, spreading-inductance, and assembler reviews remain blocking and
+  are tracked per capacitor in
+  `layout/fpga-decoupling-plane-coverage.csv`; the separate strict
   0402/no-via-in-pad feasibility search is implemented by
   `tools/generate_decoupling_placement_trial.py` and recorded in
   `placement/fpga-decoupling-placement-candidates.csv`,
@@ -244,6 +249,9 @@ provide cleaner power distribution and routing margin.
       sequencing, feedback networks, DNP feed-forward options, and test points.
 - [x] Connect all U1 digital supply and ground balls and capture 57 per-ball
       100 nF bypass capacitors plus 12 rail/bank bulk capacitors.
+- [x] Promote the P0 0201 plane-coupled bypass placement, local ordinary-via
+      stubs, matching +1V2/+3V3 L4 regions, and routed +2V5 tree into the
+      canonical PCB; filled-zone and PDN review remain open.
 - [ ] Run the Lattice Power Calculator and confirm the 15 W USB-C input budget
       before board layout; change the power architecture if it is insufficient.
 - [x] Capture separate populated DCU0 channel-0 filters and mutually exclusive

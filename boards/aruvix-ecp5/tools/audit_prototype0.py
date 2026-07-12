@@ -150,6 +150,14 @@ def main() -> None:
     connectivity = board.GetConnectivity()
     connectivity.RecalculateRatsnest()
     unconnected = connectivity.GetUnconnectedCount(False)
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    connectivity.RecalculateRatsnest()
+    filled_unconnected = connectivity.GetUnconnectedCount(False)
+    check(
+        filled_unconnected <= unconnected,
+        "filled zones increased the unconnected ratsnest count",
+        failures,
+    )
     tracks = list(board.GetTracks())
     vias = sum(isinstance(item, pcbnew.PCB_VIA) for item in tracks)
     segments = len(tracks) - vias
@@ -174,7 +182,7 @@ def main() -> None:
         "- U1: 554-pad CABGA554 ECAD footprint plus envelope-only 23 x 23 mm 3D body.",
         "- Unused DCU: R8/R12 populated; R9-R11 and R13-R23 DNP.",
         f"- Current copper: {segments} track segments, {vias} vias, "
-        f"{unconnected} ratsnest connections remaining.",
+        f"{unconnected} unfilled / {filled_unconnected} filled-zone ratsnest connections.",
         "",
         "## Audit result",
         "",
@@ -188,7 +196,7 @@ def main() -> None:
             "",
             "## Next blocking work",
             "",
-            "1. Promote the selected standard-stackup P0 decoupling placement.",
+            "1. Complete PDN/current-density review of the 57 connected P0 bypass sites.",
             "2. Place and route USB-C/PD, regulator loops, and minimum FPGA boot path.",
             "3. Run PCB DRC, add the FPGA logic testbench, and add TI-model power cases.",
             "4. Obtain and enter a fabricator-reviewed stackup before impedance routing is released.",
