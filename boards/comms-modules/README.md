@@ -98,6 +98,16 @@ golden-model testbenches.
 | KSZ8081 (alternative PHY) | Stock assets exist | LAN8720A chosen for breakout ubiquity and lower price; revisit at layout if supply flips |
 | ESP32-C3-MINI-1 (#3) | No stock symbol | Use ESP32-C3-WROOM-02 (stock, same C3 silicon, mature AT firmware); ESP32-C6-MINI-1 is also stock if WiFi 6 is wanted |
 
+## Footprint verification (2026-07-12)
+
+Every catalog part is now verified to the footprint level in the stock
+libraries: W5500 (LQFP-48), LAN8720A (VQFN-24), ATECC608B (SOIC-8),
+FT232RL (SSOP-28), CP2102N (QFN-28), Hanrun HR911105A MagJack,
+ESP32-C3-WROOM-02, nRF24 socket (PinSocket 2x04), USB-A THT receptacles.
+One note: the RFM95W symbol ships without a default footprint — assign
+`RF_Module:HOPERF_RFM9XW_SMD` explicitly at capture. **Zero blockers: the
+whole line is buildable stock-only.**
+
 ## Open decisions
 
 - Whether #1 and #2 share one MagJack footprint/BOM (same jack, different

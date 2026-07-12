@@ -87,8 +87,19 @@ golden-model testbenches; adapters need only pass-through checks.
   with 3-pin S/V/G sockets the direction is known per socket — use
   74AHCT125 (3.3->5) / 74LVC-class (5->3.3) per bank, or add a direction
   solder-jumper if TXS0108E is kept.
-- **#6: verify the Grove (HY-2.0) socket footprint** — likely not in the
-  stock libraries; the Qwiic JST-SH side is stock.
+- **#6 Grove socket: CONFIRMED not in stock libraries.** Options: a
+  generic `PinHeader_1x04_P2.00mm` footprint is pin-compatible with HY-2.0
+  sockets (no shroud outline — add a courtyard/silk rectangle manually), or
+  make a verified custom footprint. Qwiic side is stock
+  (`JST_SH_SM04B-SRSS-TB` horizontal).
+- **Footprint sweep results:** AD9280ARS has no default footprint on its
+  symbol — assign stock `Package_SO:SSOP-28_5.3x10.2mm_P0.65mm`. All other
+  parts verified to footprint level (74LVC245, TXS0108E, TCA9548A,
+  MCP23017, USB/pin-socket connectors).
+- **#1 part choice validated:** 74LVC245 inputs are 5 V-tolerant at
+  VCC=3.3 V — the right family for a probe pod that must survive 5 V DUTs.
+- **#3 buffer op-amp:** OPA356 (200 MHz CMOS RRIO, stock symbol+footprint)
+  is the recommended R-2R buffer; name it in the schematic spec.
 
 ## Open decisions
 
