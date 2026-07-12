@@ -104,6 +104,9 @@ keeps the protected sink path off while the EEPROM is empty or invalid.
 - Connect DRAIN pins 15 and 30 directly to the DRAIN thermal pad. Use the
   recommended copper area and thermal-via array to a bottom-layer copper pour;
   this copper is electrically `PD_INTERNAL_DRAIN`, not ground.
+- Use at least six parallel vias at every PPHV layer change. The generated
+  exposed-pad trial keeps nine GND vias and six DRAIN vias inside their
+  respective U9 pads and maintains separate bottom copper regions.
 - Coordinate C135 and every part directly on `USB_VBUS_RAW` with the selected
   surge requirement and the TVS2200 maximum clamping voltage. C135 is presently
   specified as 4.7 uF, 25 V; select its final voltage rating and MPN during the

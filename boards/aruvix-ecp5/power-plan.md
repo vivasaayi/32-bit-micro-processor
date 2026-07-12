@@ -86,9 +86,15 @@ U9 pad-20 handoff around the top/right board perimeter and uses obstacle-routed
 1.00 mm branches to C1/C4/C7. It is a corridor proof only. The local
 TPS25751A PPHV capacitors and thermal vias, 3 A current-density calculation,
 output-plane necks, and PG/SEQ_EN routing must close before promotion.
-The generated DC-loss estimate predicts 40.5-42.5 mV drop at 85 C for the current
-abstract per-channel loads and 111.3 mV for a conservative full-3 A far-branch
+The generated DC-loss estimate predicts 40.2-42.2 mV drop at 85 C for the current
+abstract per-channel loads and 110.8 mV for a conservative full-3 A far-branch
 case. This is resistance evidence only and does not close trace heating.
+
+The U9 exposed-pad trial places nine 0.45/0.25 mm GND vias and six
+0.45/0.25 mm `PD_INTERNAL_DRAIN` vias fully inside their respective pads.
+Separate bottom copper regions preserve the required DRAIN/GND isolation.
+Assembler approval of paste windows, tenting, and bottom thermal spreading is
+required before this geometry can be promoted.
 
 ## Frozen SERDES disposition
 

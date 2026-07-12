@@ -106,6 +106,8 @@ Exit: a reviewable schematic, PCB, 3D view, and reproducible audit report.
 - A generated +5V_PROTECTED L4 corridor reaches all three regulator input
   capacitors. It remains a separate trial pending TPS25751A local power-path
   layout and current-density review.
+- A separate U9 thermal trial validates nine GND-pad vias and six isolated
+  DRAIN-pad vias; paste, tenting, and bottom-copper review remain open.
 - Place and route USB-C/PD, regulator distribution and sequencing, clocks,
   flash, JTAG, reset, and one LED before optional features.
 - Fill and inspect ground/power planes and check every FPGA supply path.

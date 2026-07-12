@@ -92,7 +92,7 @@ def analyze_temperature(temperature_c: float) -> list[dict]:
     common_drop = common_current * trace_resistance(
         COMMON_TRUNK_MM, 2.50, temperature_c
     )
-    common_drop += common_current * via_resistance(temperature_c) / 3
+    common_drop += common_current * via_resistance(temperature_c) / 6
 
     rows = []
     vertical_drop = 0.0
@@ -145,7 +145,8 @@ def worst_case_far_branch(temperature_c: float) -> dict[str, float]:
     local_resistance = trace_resistance(
         local_lengths[far_channel] / 9, 0.80, temperature_c
     )
-    vias_resistance = 2 * via_resistance(temperature_c) / 3
+    vias_resistance = via_resistance(temperature_c) / 6
+    vias_resistance += via_resistance(temperature_c) / 3
     total_resistance = (
         trunk_resistance + branch_resistance + local_resistance + vias_resistance
     )
@@ -174,7 +175,8 @@ def main() -> None:
         "Status: resistance/voltage-drop estimate only; not thermal or current-density proof.",
         "",
         "Assumptions: 35 um copper, 1.6 mm board, 25 um via-barrel plating,",
-        "0.40 mm via drill, three parallel vias per transition, and 88% regulator",
+        "0.40 mm via drill, six parallel PPHV handoff vias, three parallel vias",
+        "per regulator transition, and 88% regulator",
         "efficiency for the abstract loads. Parallel local traces are treated as",
         "equal-current paths using their average length.",
         "",
