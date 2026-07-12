@@ -67,13 +67,18 @@ require a worst-case Lattice Power Calculator result for the placed-and-routed
 design. An arbitrary USB-C data host, USB-A adapter, or lower-current Type-C
 source must not be treated as a supported board supply.
 
-The digital regulator and U1 decoupling circuits are schematic-complete but
-the SERDES supply filters and unused-DCU population options remain open. The
-power components are not yet placed or
-routed on the PCB. A clean DRC on the current U1-only placement shell does not
-validate switch-node geometry, feedback routing, thermal performance, or the
-input/output capacitor current loops. Regulator placement and layout review,
-followed by worst-case thermal/load testing, are fabrication release gates.
+The digital regulator and U1 decoupling circuits are schematic-complete. A
+generated three-channel placement and local-loop routing trial is available in
+`routing/aruvix-ecp5-regulator-layout-trial.kicad_pcb`. It rotates each
+converter so SW faces the inductor, uses short 0.20 mm SOT-563 pin necks before
+widening the power copper, and keeps the feedback divider on the opposite side
+of the IC. The trial passes its generated body-overlap and 0.10 mm different-net
+copper audits, but is not yet promoted into the canonical board.
+
+Board-level `+5V_PROTECTED` distribution, output-plane necks, sequencing,
+filled-zone review, thermal performance, and EMI behavior remain open. KiCad
+DRC, regulator layout review, and worst-case thermal/load testing are
+fabrication release gates.
 
 ## Frozen SERDES disposition
 

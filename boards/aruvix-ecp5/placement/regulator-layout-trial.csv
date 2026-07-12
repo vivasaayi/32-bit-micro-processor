@@ -1,0 +1,25 @@
+Channel,Rail,Reference,Role,X mm,Y mm,Rotation deg,Side
+3.3 V,+3V3,U2,converter,178.000,103.000,180.0,F
+3.3 V,+3V3,L1,inductor,182.000,103.000,180.0,F
+3.3 V,+3V3,C1,input capacitor,178.000,99.800,90.0,F
+3.3 V,+3V3,C2,output capacitor,186.300,101.700,0.0,F
+3.3 V,+3V3,C3,output capacitor,186.300,104.300,0.0,F
+3.3 V,+3V3,C10,feed-forward capacitor,174.000,100.600,0.0,F
+3.3 V,+3V3,R1,upper feedback resistor,174.000,102.400,0.0,F
+3.3 V,+3V3,R2,lower feedback resistor,174.000,104.200,180.0,F
+1.2 V,+1V2,U3,converter,178.000,113.000,180.0,F
+1.2 V,+1V2,L2,inductor,182.000,113.000,180.0,F
+1.2 V,+1V2,C4,input capacitor,178.000,109.800,90.0,F
+1.2 V,+1V2,C5,output capacitor,186.300,111.700,0.0,F
+1.2 V,+1V2,C6,output capacitor,186.300,114.300,0.0,F
+1.2 V,+1V2,C11,feed-forward capacitor,174.000,110.600,0.0,F
+1.2 V,+1V2,R3,upper feedback resistor,174.000,112.400,0.0,F
+1.2 V,+1V2,R4,lower feedback resistor,174.000,114.200,180.0,F
+2.5 V,+2V5,U4,converter,178.000,123.000,180.0,F
+2.5 V,+2V5,L3,inductor,182.000,123.000,180.0,F
+2.5 V,+2V5,C7,input capacitor,178.000,119.800,90.0,F
+2.5 V,+2V5,C8,output capacitor,186.300,121.700,0.0,F
+2.5 V,+2V5,C9,output capacitor,186.300,124.300,0.0,F
+2.5 V,+2V5,C12,feed-forward capacitor,174.000,120.600,0.0,F
+2.5 V,+2V5,R5,upper feedback resistor,174.000,122.400,0.0,F
+2.5 V,+2V5,R6,lower feedback resistor,174.000,124.200,180.0,F
