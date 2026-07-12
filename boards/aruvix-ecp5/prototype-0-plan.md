@@ -104,14 +104,14 @@ Exit: a reviewable schematic, PCB, 3D view, and reproducible audit report.
   and local-loop profile promoted into the canonical board. A separate
   output-handoff trial connects all three post-inductor nodes to the FPGA rail
   distribution with three vias per channel; canonical promotion and
-  current-density review remain open. Its DC estimate blocks the current +1V2
-  detour at 102.8 mV drop for the 2 A abstract load, so that corridor must be
-  redesigned before promotion.
+  current-density review remain open. The revised In2.Cu +1V2 corridor ties
+  both L4 +1V2 islands together and estimates 22.7 mV drop for the 2 A abstract
+  load at 85 C, inside the provisional 24 mV allocation.
 - A generated +5V_PROTECTED path is continuous from the filled local PPHV
   plane through the L4 trunk to all three regulator input capacitors. It
   remains a separate trial pending current-density and thermal review.
 - A generated PG/SEQ_EN trial connects U2, U3, U4, R7, and TP5 on a dedicated
-  In2.Cu spine and includes R7's low-current +5V_PROTECTED feed on B.Cu.
+  B.Cu spine and includes R7's low-current +5V_PROTECTED feed on In3.Cu.
   Canonical promotion, DRC, startup simulation, and bench validation remain
   open.
 - A separate U9 thermal trial validates nine GND-pad vias and six isolated

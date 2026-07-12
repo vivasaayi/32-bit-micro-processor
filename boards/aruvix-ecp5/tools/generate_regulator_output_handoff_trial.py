@@ -27,6 +27,10 @@ V1V2_CORRIDOR = (
     (153.0, 111.5),
     (186.0, 111.5),
     (186.0, 121.5),
+    (164.0, 121.5),
+    (164.0, 131.0),
+    (156.0, 131.0),
+    (156.0, 121.5),
     (153.0, 121.5),
 )
 RAILS = (
@@ -48,15 +52,15 @@ RAILS = (
         "net": "+1V2",
         "inductor": "L2",
         "y": 113.0,
-        "path": ((184.8, 113.0), (153.2, 117.4)),
+        "path": ((184.8, 113.0), (159.6, 129.4)),
         "layer": pcbnew.In2_Cu,
         "materialize_path": False,
         "handoff_width": 2.40,
         "secondary": (),
         "neck": (),
         "transition_via": False,
-        "target_via": False,
-        "target": "L4_1V2_REGULATOR_CORRIDOR",
+        "target_via": True,
+        "target": "L3_1V2_REGULATOR_CORRIDOR / L4_1V2_CORE",
     },
     {
         "net": "+2V5",
@@ -194,8 +198,8 @@ def validate_clearance(board: pcbnew.BOARD, generated_uuids: set[str]) -> None:
     ]
     new_tracks = [item for item in generated if not isinstance(item, pcbnew.PCB_VIA)]
     new_vias = [item for item in generated if isinstance(item, pcbnew.PCB_VIA)]
-    if len(new_vias) != 9:
-        raise ValueError(f"output-handoff trial has {len(new_vias)} vias, expected 9")
+    if len(new_vias) != 10:
+        raise ValueError(f"output-handoff trial has {len(new_vias)} vias, expected 10")
     pads = [candidate for footprint in board.GetFootprints() for candidate in footprint.Pads()]
     existing = [
         item
@@ -288,14 +292,17 @@ def write_reports(
                 "",
                 "Status: generated load-current routing trial; not fabrication approved.",
                 "",
-                f"- In2.Cu/In3.Cu handoff width: {WIDTH:.2f} mm",
+                f"- +3V3/+2V5 routed handoff width: {WIDTH:.2f} mm",
+                "- +1V2 modeled effective corridor width: 2.40 mm",
                 "- Plane/tree entry neck width: 0.20 mm",
                 f"- Via geometry: {VIA_DIAMETER:.2f}/{VIA_DRILL:.2f} mm",
                 "- Parallel output vias per regulator: 3",
-                "- +1V2 direct corridor: In2.Cu, 33.0 x 10.0 mm outline",
+                "- +1V2 corridor target vias: 1",
+                "- +1V2 direct corridor: In2.Cu, 33.0 x 19.5 mm L-shaped outline",
                 f"- Unfilled-zone ratsnest: {unconnected_before} -> {unconnected_after}",
                 f"- Ratsnest edges closed: {unconnected_before - unconnected_after}",
                 "- End-to-end rails: +3V3, +1V2, +2V5 PASS",
+                "- FPGA decoupling references: +3V3 24/24, +1V2 24/24, +2V5 9/9",
                 "",
                 "Each post-inductor output node now has a dedicated three-via load",
                 "handoff. The routes do not use the existing 0.20 mm feedback-sense",
@@ -304,7 +311,7 @@ def write_reports(
                 "## Blocking review",
                 "",
                 "- The 1.00/0.20 mm geometry is not a current-density proof.",
-                "- +1V2/+3V3 zone refill and +2V5 tree continuity need visual review.",
+                "- Filled connectivity passes; return paths still need PDN review.",
                 "- Via-in-track assembly, thermal, transient, and PDN review remain open.",
                 "- Canonical promotion and KiCad DRC remain release gates.",
                 "",
@@ -326,7 +333,7 @@ def generate() -> tuple[int, int]:
         "+1V2",
         pcbnew.In2_Cu,
         V1V2_CORRIDOR,
-        "L4_1V2_REGULATOR_CORRIDOR",
+        "L3_1V2_REGULATOR_CORRIDOR",
         2,
     )
 
@@ -403,6 +410,14 @@ def generate() -> tuple[int, int]:
                 target_at,
                 f"{net_name}-plane-target",
             )
+            add_path(
+                board,
+                net_name,
+                (target_at, (target_at[0], target_at[1] + 0.40)),
+                rail["layer"],
+                0.20,
+                f"{net_name}-plane-target-anchor",
+            )
         local_length = 2.215 + 1.2
         handoff_length = sum(
             math.dist(start, end) for start, end in zip(rail["path"], rail["path"][1:])
@@ -426,7 +441,9 @@ def generate() -> tuple[int, int]:
                 ),
                 "Width mm": f"{rail['handoff_width']:.2f}",
                 "Vias": "3",
-                "Series vias": "1" if rail["transition_via"] else "0",
+                "Series vias": str(
+                    int(rail["transition_via"]) + int(rail["target_via"])
+                ),
                 "Local length mm": f"{local_length:.3f}",
                 "Handoff length mm": f"{handoff_length:.3f}",
                 "Handoff width mm": f"{rail['handoff_width']:.2f}",
@@ -452,7 +469,7 @@ def generate() -> tuple[int, int]:
     corridor_zones = [
         zone
         for zone in saved.Zones()
-        if zone.GetZoneName() == "L4_1V2_REGULATOR_CORRIDOR"
+        if zone.GetZoneName() == "L3_1V2_REGULATOR_CORRIDOR"
         and zone.GetNetname() == "+1V2"
         and zone.GetLayer() == pcbnew.In2_Cu
     ]

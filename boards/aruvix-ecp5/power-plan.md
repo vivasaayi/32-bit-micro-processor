@@ -91,28 +91,27 @@ abstract per-channel loads and 109.6 mV for a conservative full-3 A far-branch
 case. This is resistance evidence only and does not close trace heating.
 
 A generated sequencing trial routes U2 power-good to U3/U4 enable, the R7
-pull-up node, and TP5 with short front-copper stubs and a 0.20 mm In2.Cu spine.
+pull-up node, and TP5 with short front-copper stubs and a 0.20 mm B.Cu spine.
 Its clearance audit passes and it closes all four expected SEQ_EN ratsnest
 edges plus the R7 pull-up feed edge. The route remains separate from the
 canonical board pending visual review, DRC, startup simulation, and bench
 testing. R7 pad 1 reaches an existing regulator-input +5V_PROTECTED via
-through a separate low-current B.Cu feed in the same trial, leaving In3.Cu
-available for output-rail handoff.
+through a separate low-current In3.Cu feed routed around the output corridors.
 
 A generated output-handoff trial gives each post-inductor rail three dedicated
-0.80/0.40 mm vias and a provisional 1.00 mm load-current route. +3V3 enters its
-L4 region directly, +1V2 crosses the protected-input branch on In2.Cu before
-returning to its L4 region, and +2V5 reaches the existing routed tree. All three
+0.80/0.40 mm vias and a provisional load-current handoff. +3V3 enters its L4
+region directly, +1V2 uses a broad In2.Cu corridor and one target via to tie
+both L4 +1V2 islands together, and +2V5 reaches the existing routed tree. All three
 rails pass generated all-layer clearance and end-to-end connectivity checks.
 Short 0.20 mm entries into the dense FPGA plane/tree geometry remain explicit
 current-density and PDN review constraints; the trial does not prove 3 A rail
 capacity.
 
 The handoff-only DC estimate passes the provisional 2% route-drop allocation
-for +3V3 (14.4 mV at 1 A, 85 C) and +2V5 (20.6 mV at 0.5 A, 85 C), but blocks
-+1V2 at 102.8 mV for the 2 A abstract load against a 24 mV budget. The long
-+1V2 detour must be replaced by a shorter/wider corridor or direct plane entry
-before this trial can be promoted into the canonical board.
+for +3V3 (14.4 mV at 1 A, 85 C), +1V2 (22.7 mV at 2 A, 85 C), and +2V5
+(20.6 mV at 0.5 A, 85 C). The +1V2 result has only 1.3 mV of modeled margin,
+so fabricator copper data, plane-spreading analysis, and load transients remain
+mandatory before promotion.
 
 The U9 exposed-pad trial places nine 0.45/0.25 mm GND vias and six
 0.45/0.25 mm `PD_INTERNAL_DRAIN` vias fully inside their respective pads.

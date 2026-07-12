@@ -66239,6 +66239,15 @@
 		(uuid "44edcb6e-2556-5dee-b8b2-a282fa4bec4d")
 	)
 	(segment
+		(start 179.5 118)
+		(end 177.2 121.55)
+		(width 0.2)
+		(locked yes)
+		(layer "In3.Cu")
+		(net "+5V_PROTECTED")
+		(uuid "44f83e65-4606-5e79-8df6-7b3795df4b79")
+	)
+	(segment
 		(start 188.75 100.75)
 		(end 188.5 100.5)
 		(width 1)
@@ -66392,6 +66401,15 @@
 		(uuid "a27a2d30-8620-5747-9a15-988d3d8f10a1")
 	)
 	(segment
+		(start 189 118)
+		(end 179.5 118)
+		(width 0.2)
+		(locked yes)
+		(layer "In3.Cu")
+		(net "+5V_PROTECTED")
+		(uuid "a4067a66-e822-5aaa-91c5-0ee544d769b7")
+	)
+	(segment
 		(start 185.75 119.75)
 		(end 179.25 119.75)
 		(width 1)
@@ -66437,8 +66455,8 @@
 		(uuid "aff3d865-109c-5419-8bc3-4156637df70c")
 	)
 	(segment
-		(start 170.5 121.55)
-		(end 177.2 121.55)
+		(start 189 134)
+		(end 189 118)
 		(width 0.2)
 		(locked yes)
 		(layer "In3.Cu")
@@ -66518,8 +66536,8 @@
 		(uuid "d9c48109-4b68-51cd-ab9d-f9063d946ad8")
 	)
 	(segment
-		(start 170.5 136)
-		(end 170.5 121.55)
+		(start 170.5 134)
+		(end 189 134)
 		(width 0.2)
 		(locked yes)
 		(layer "In3.Cu")
@@ -66555,7 +66573,7 @@
 	)
 	(segment
 		(start 171.675 135.5)
-		(end 170.5 136)
+		(end 170.5 134)
 		(width 0.2)
 		(locked yes)
 		(layer "In3.Cu")
