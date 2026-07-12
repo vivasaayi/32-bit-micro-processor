@@ -18,6 +18,14 @@ X7R capacitors, one for every VCC, VCCAUX, and VCCIO ball. It also instantiates
 one for VCCAUX, and one for each of the eight populated VCCIO banks. Each
 capacitor includes its FPGA ball or supply-group association in the BOM.
 
+Lattice hardware checklist `FPGA-TN-02038-2.0` lists 0201 as the preferred
+package for 100 nF bypass capacitors and 0402 as the next-best package. The
+current 0402 BOM is therefore not frozen for layout. A generated comparison
+study evaluates 0201 with ordinary vias and 0402 with filled/capped
+via-in-pad, but neither option is promoted until assembly/fabricator DFM and
+PDN review are complete. The count remains one 100 nF capacitor per supply
+ball regardless of package.
+
 This is an ECP5-5G part. Its VCC rail is **1.2 V**, unlike the 1.1 V ECP5
 rail on the ULX3S reference. VCCIO8 is monitored during power-up and must be
 valid before configuration proceeds. The SPI flash voltage must match VCCIO8,

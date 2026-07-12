@@ -110,13 +110,23 @@ connection limit to 2.5 mm, but no global placement after 500,023
 forward-checked search nodes; the deepest partial placement contained
 24 capacitors. The canonical board therefore remains unchanged.
 
+The follow-on option study uses Lattice's preferred 0201 package with
+ordinary vias and compares it with 0402 filled/capped via-in-pad. Both
+options improve individual feasibility, but the bounded direct-per-ball
+global search still exhausts its node budget. This identifies the unique
+direct trace from every capacitor to one assigned ball dogbone as the
+limiting assumption. The next trial must preserve the 57-capacitor count
+while evaluating short local plane-coupled clusters and their spreading
+inductance.
+
 ## Next routing gates
 
 - Fill and visually inspect the provisional zones in KiCad after each
   routing or placement change.
-- Compare a filled/capped capacitor-pad via trial against selective
-  0201 substitution for the constrained bypass sites; do not promote
-  either option before assembly and fabricator review.
+- Generate a plane-coupled 0201 cluster placement trial, then compare its
+  loop and spreading-inductance assumptions with the direct-per-ball study.
+- Retain filled/capped 0402 via-in-pad only as a DFM-approved fallback; do
+  not promote either process before assembly and fabricator review.
 - Route regulator switch loops before board-level signal routing.
 
 Per-ball paired-via geometry is recorded in `controlled-pair-egress.csv`.

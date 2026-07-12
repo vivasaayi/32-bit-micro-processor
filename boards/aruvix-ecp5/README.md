@@ -162,7 +162,12 @@ provide cleaner power distribution and routing margin.
   `tools/generate_decoupling_placement_trial.py` and recorded in
   `placement/fpga-decoupling-placement-candidates.csv`,
   `placement/fpga-decoupling-placement-plan.csv`, and
-  `placement/fpga-decoupling-placement-trial.md`
+  `placement/fpga-decoupling-placement-trial.md`; the follow-on 0201 versus
+  filled/capped 0402 via-in-pad comparison is implemented by
+  `tools/generate_decoupling_option_study.py` and recorded in
+  `placement/fpga-decoupling-option-candidates.csv`,
+  `placement/fpga-decoupling-option-plan.csv`, and
+  `placement/fpga-decoupling-option-study.md`
 - FPGA ball map: `pinout/u1-ball-map.csv`
 - SERDES/SFP+ contract: `serdes-plan.md`
 - Boot and recovery contract: `configuration-plan.md`
