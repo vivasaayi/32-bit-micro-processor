@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "status": "provisional 1.25 Gb/s topology and length proof; not impedance or fabrication approved",
+  "width_mm": 0.13,
+  "clearance_mm": 0.10,
+  "pair_gap_mm": 0.15,
+  "transition_via_diameter_mm": 0.5,
+  "transition_via_drill_mm": 0.2,
+  "maximum_pair_mismatch_mm": 0.005,
+  "conductors": [
+    {
+      "polarity": "P",
+      "net": "SFP_TX_P",
+      "sections": [
+        {
+          "layer": "In2.Cu",
+          "points_mm": [[144.66, 128.5], [144.66, 130.0], [129.0, 130.0], [128.0, 136.86], [126.0, 136.86], [122.2, 142.0], [122.2, 143.0]]
+        },
+        {
+          "layer": "F.Cu",
+          "points_mm": [[122.2, 143.0], [122.2, 146.9]]
+        }
+      ]
+    },
+    {
+      "polarity": "N",
+      "net": "SFP_TX_N",
+      "sections": [
+        {
+          "layer": "In2.Cu",
+          "points_mm": [[144.94, 128.5], [144.94, 130.5], [129.28, 130.5], [128.28, 137.14], [126.28, 137.14], [123.0, 142.0], [123.0, 143.0]]
+        },
+        {
+          "layer": "F.Cu",
+          "points_mm": [[123.0, 143.0], [123.0, 146.9]]
+        }
+      ]
+    }
+  ]
+}

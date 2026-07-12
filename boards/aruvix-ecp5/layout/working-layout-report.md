@@ -5,13 +5,22 @@ approved for fabrication**.
 
 - Footprints: 296
 - Nets: 445
-- Through vias: 295
-- Routed local segments: 332
+- Through vias: 313
+- Routed copper segments: 440
 - Assigned low-speed/configuration dogbones: 56
 - Required power/ground dogbones: 229
 - Controlled-pair dogbones: 10 across 5 pairs
 - Controlled-pair local exit segments: 32 on L3
 - Maximum uncompensated local pair mismatch: 0.833 mm
+- Lane-ordered HDMI support components: 16
+- Routed HDMI connector-side segments: 32 on L1
+- HDMI FPGA-side transition vias: 8
+- Routed HDMI FPGA-side segments: 54 on L3/L6
+- HDMI L3/L6 layer-change vias: 8
+- Maximum routed HDMI pair mismatch: 0.003 mm
+- Routed SFP TX segments: 14 on L3/L1
+- SFP TX transition vias: 2
+- Routed SFP TX pair mismatch: 0.001 mm
 - Controlled-pair via separation: 0.80 mm
 - Shared via sites: 0
 - Bottom-pad conflicts: 0
@@ -19,14 +28,16 @@ approved for fabrication**.
 - L2/L5 ground-plane coverage: 162 GND entries per layer
 - L4 local plane coverage: 56 power entries
 - L4 entries requiring routed feeds: 11
+- FPGA decouplers meeting 2.0 mm via target: 0/69
+- FPGA decouplers within 3.0 mm review limit: 0
+- FPGA decouplers requiring replacement: 69
 
 ## Current controlled-pair decision
 
 HDMI D0/D1/D2/clock and SFP TX use adjacent paired through vias because
 a symmetric straight F.Cu escape was not available for both members of
-each pair. Validated L3 routes now leave the BGA field; routing from
-those endpoints to the HDMI support bank and SFP connector remains
-outstanding.
+each pair. Validated HDMI routing reaches the support bank, and SFP TX
+reaches J1 through a single paired transition near the connector.
 
 ## Plane feasibility decision
 
@@ -59,15 +70,53 @@ The local fans intentionally stop before length compensation. HDMI
 D0/D2/clock each carry 0.833 mm local skew and SFP TX carries
 0.248 mm; downstream pair routing must compensate these values.
 
+## HDMI support-bank placement
+
+C125/C124 through C119/C118 and D8/D7 through D2/D1 form eight
+monotonic lanes ordered clock, D0, D1, and D2, using 1.55 mm
+intra-pair and 2.00 mm inter-pair pitch. The ESD
+devices occupy two staggered side-shunt rows nearest J4, with each
+signal pad aligned to its lane and each GND pad offset laterally. The
+AC-coupling row is nearest U1. F2 moved to the bottom side behind J4
+so it no longer blocks the signal lanes or their transition vias.
+
+J4 now fans into the eight connector-side lanes on F.Cu, passes
+through each ESD signal pad without a test-point stub, and terminates
+at capacitor pad 2. Each FPGA-side capacitor pad connects to a
+dedicated 0.50/0.20 mm through via at y=100.0 mm. The transition
+row has no conflicts with pads, existing vias, or routed copper.
+Clock remains on L3. D0 and D1 change to L6; D2 uses a short L6
+crossover west of the BGA and returns to L3 above the bottom-side
+component field. Eight validated 0.50/0.20 mm layer-change vias keep
+L2 and L5 as solid ground references. Conductor tuning leaves at most
+0.003 mm routed mismatch.
+
+## FPGA decoupling feasibility
+
+The provisional block placer arranged C13-C81 geometrically rather
+than by their associated U1 rail balls. None of the 69 capacitors has
+both pads within the 2.0 mm routing target of matching plane-entry
+vias, and none is within the 3.0 mm review limit. Long perimeter
+traces would add loop inductance and are intentionally not generated.
+
+The next placement revision must associate every 100 nF capacitor
+with its schematic U1 ball, consolidate selected GND dogbones to make
+bottom-side placement windows, and preserve the no-via-in-pad process
+unless filled/capped via-in-pad is explicitly approved and priced.
+
+The separate 0402/no-via-in-pad placement trial found individual
+candidates for all 57 bypass capacitors after relaxing the direct
+connection limit to 2.5 mm, but no global placement after 500,023
+forward-checked search nodes; the deepest partial placement contained
+24 capacitors. The canonical board therefore remains unchanged.
+
 ## Next routing gates
 
-- Re-place the HDMI coupling/ESD bank into lane order, then route from
-  the L3 exit endpoints to the support bank and connector.
-- Extend SFP TX from its L3 endpoint to J1 and compensate the recorded
-  0.248 mm local skew without adding a test-point stub.
 - Fill and visually inspect the provisional zones in KiCad after each
   routing or placement change.
-- Connect bottom-side decoupling capacitors to the assigned plane-entry vias.
+- Compare a filled/capped capacitor-pad via trial against selective
+  0201 substitution for the constrained bypass sites; do not promote
+  either option before assembly and fabricator review.
 - Route regulator switch loops before board-level signal routing.
 
 Per-ball paired-via geometry is recorded in `controlled-pair-egress.csv`.
@@ -78,3 +127,15 @@ Per-segment local escape geometry is recorded in
 `controlled-pair-local-routes.csv`.
 Local conductor lengths and required compensation are recorded in
 `controlled-pair-local-lengths.csv`.
+The HDMI lane order is recorded in `hdmi-lane-bank.csv`.
+Connector-side HDMI copper is recorded in `hdmi-connector-routes.csv`.
+FPGA-side HDMI transition geometry is recorded in
+`hdmi-transition-vias.csv`.
+FPGA-side HDMI routing and tuning are recorded in
+`hdmi-fpga-side-routes.csv` and `hdmi-fpga-side-lengths.csv`.
+Combined routed HDMI skew is recorded in
+`hdmi-route-length-budget.csv`.
+SFP TX routing and combined skew are recorded in
+`sfp-tx-route.csv` and `sfp-tx-lengths.csv`.
+The blocking FPGA decoupling distance audit is recorded in
+`fpga-decoupling-via-audit.csv`.

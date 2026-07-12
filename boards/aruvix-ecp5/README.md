@@ -145,7 +145,24 @@ provide cleaner power distribution and routing margin.
   `layout/controlled-pair-corridor-audit.csv`; local escape geometry is sourced
   from `routing/controlled-pair-local-routes.json` and reported in
   `layout/controlled-pair-local-routes.csv`, with compensation requirements in
-  `layout/controlled-pair-local-lengths.csv`
+  `layout/controlled-pair-local-lengths.csv`; the lane-ordered HDMI support bank
+  is sourced from `placement/hdmi-lane-bank.json` and reported in
+  `layout/hdmi-lane-bank.csv`; connector-side routing is sourced from
+  `routing/hdmi-connector-route-profile.json` and reported in
+  `layout/hdmi-connector-routes.csv`; the FPGA-side transition row is reported
+  in `layout/hdmi-transition-vias.csv`; tuned FPGA-side L3/L6 routing is sourced
+  from `routing/hdmi-fpga-side-routes.json` and reported in
+  `layout/hdmi-fpga-side-routes.csv` and `layout/hdmi-fpga-side-lengths.csv`,
+  with combined routed mismatch in `layout/hdmi-route-length-budget.csv`;
+  SFP TX routing is sourced from `routing/sfp-tx-route.json` and reported in
+  `layout/sfp-tx-route.csv` and `layout/sfp-tx-lengths.csv`; the current
+  bottom-side FPGA decoupling placement is blocked by the generated distance
+  evidence in `layout/fpga-decoupling-via-audit.csv`; the separate strict
+  0402/no-via-in-pad feasibility search is implemented by
+  `tools/generate_decoupling_placement_trial.py` and recorded in
+  `placement/fpga-decoupling-placement-candidates.csv`,
+  `placement/fpga-decoupling-placement-plan.csv`, and
+  `placement/fpga-decoupling-placement-trial.md`
 - FPGA ball map: `pinout/u1-ball-map.csv`
 - SERDES/SFP+ contract: `serdes-plan.md`
 - Boot and recovery contract: `configuration-plan.md`
