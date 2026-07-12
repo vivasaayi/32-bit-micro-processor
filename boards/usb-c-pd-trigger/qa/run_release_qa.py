@@ -575,12 +575,18 @@ def build_results() -> tuple[list[TestResult], list[BenchProcedure], dict]:
     )
     efuse_typ_w = 3.0**2 * 0.0282
     efuse_max_w = 3.0**2 * 0.045
-    pmos_max_w = 3.0**2 * 0.011
+    # DMP4015SSS is specified at 15 mOhm max for VGS=-4.5 V. That is the
+    # applicable worst case at a 5 V contract because R6=100 kOhm and R5=10
+    # kOhm divide the open-drain gate drive to about -4.5 V. The lower 11 mOhm
+    # limit applies at VGS=-10 V, reached only at higher contracts after D3
+    # clamps the gate-source voltage.
+    pmos_max_w = 3.0**2 * 0.015
     fixed(
         "ELE-008", "Electrical analysis", "3 A conduction-loss estimate",
         "CONDITIONAL", "Estimate room-temperature switch dissipation and reserve physical thermal closure.",
         f"eFuse={efuse_typ_w:.3f} W typ/{efuse_max_w:.3f} W max; "
-        f"PMOS≤{pmos_max_w:.3f} W; combined maximum estimate={efuse_max_w + pmos_max_w:.3f} W.",
+        f"PMOS≤{pmos_max_w:.3f} W at the 5 V / approximately -4.5 V VGS corner; "
+        f"combined maximum estimate={efuse_max_w + pmos_max_w:.3f} W.",
         "The arithmetic passes plausibility review, but hot RDS(on), enclosure, airflow, copper, and "
         "ambient require a 3 A thermal soak before product use.", ("efuse", "pmos"),
     )
@@ -1171,7 +1177,7 @@ def write_evidence(results: list[TestResult], metadata: dict) -> None:
         json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     with (EVIDENCE / "calculations.csv").open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(["Metric", "Value"])
         writer.writerows(metadata["calculations"].items())
 

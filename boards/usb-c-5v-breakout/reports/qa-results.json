@@ -1,10 +1,11 @@
 {
-  "generated_at": "2026-07-10T14:39:56-04:00",
-  "disposition": "AUTOMATED PREFLIGHT PASS",
+  "generated_at": "2026-07-12T12:15:53-04:00",
+  "disposition": "AUTOMATED PREFLIGHT PASS \u2014 OPEN PHYSICAL GATES",
   "certification": "NOT CERTIFIED \u2014 prototype release is conditional on bench and laboratory evidence",
   "counts": {
-    "pass": 24,
-    "warn": 4,
+    "pass": 29,
+    "conditional": 6,
+    "open": 14,
     "fail": 0
   },
   "calculations": {
@@ -31,20 +32,73 @@
     "efuse_loss_w": [
       0.25379999999999997,
       0.40499999999999997
-    ]
+    ],
+    "c1_nominal_uf": 4.7,
+    "c1_max_tolerance_uf": 5.170000000000001,
+    "c1_required_bias_retention": 0.2781254345709915
   },
   "simulations": {
     "hotplug_vout": 4.445,
-    "hotplug_usb_peak": 5.34703,
-    "hotplug_efuse_peak": 3.42007,
-    "hotplug_power_peak": 1.1056,
+    "hotplug_usb_peak": 10.2313,
+    "hotplug_efuse_peak": 3.39015,
+    "hotplug_power_peak": 1.1053,
     "step_vout": 4.445,
-    "step_vout_min": 4.2262,
+    "step_vout_min": 4.26767,
     "short_vout": 0.0672271,
     "short_current": 3.42,
-    "short_power": 16.2591,
-    "backfeed_vbus": 4.63119e-07,
+    "short_power": 15.7072,
+    "backfeed_vbus": 2.57214e-07,
     "backfeed_current": -1e-06
+  },
+  "python_simulations": {
+    "hotplug_3a_load_py": {
+      "i_efuse_min": -9.999999895232703e-07,
+      "i_efuse_peak": 3.4152852975390267,
+      "i_usb_peak": 10.97470692571675,
+      "p_efuse_peak": 1.1080841799831378,
+      "vbus_final": 4.550000000000007,
+      "vbus_max": 6.710111251539304,
+      "vbus_min": 0.0,
+      "vout_final": 4.444997916666674,
+      "vout_max": 5.008393194741003,
+      "vout_min": 0.0
+    },
+    "load_step_0p1_to_3a_py": {
+      "i_efuse_min": 0.0,
+      "i_efuse_peak": 3.4019146397830604,
+      "i_usb_peak": 10.97470692571675,
+      "p_efuse_peak": 1.403967142092596,
+      "vbus_final": 4.550000000000007,
+      "vbus_max": 6.710111251539304,
+      "vbus_min": 0.0,
+      "vout_final": 4.444997916666673,
+      "vout_max": 4.981502041474027,
+      "vout_min": 0.0
+    },
+    "reverse_backfeed_py": {
+      "i_efuse_min": -1.0000000010279564e-06,
+      "i_efuse_peak": 0.0,
+      "i_usb_peak": 0.0,
+      "p_efuse_peak": 4.9999997425777185e-06,
+      "vbus_final": 1.4999999962128749e-07,
+      "vbus_max": 3.630110998476532e-07,
+      "vbus_min": 0.0,
+      "vout_final": 4.999999899999992,
+      "vout_max": 4.999999899999992,
+      "vout_min": 0.0
+    },
+    "short_circuit_py": {
+      "i_efuse_min": 0.0,
+      "i_efuse_peak": 3.419999811288946,
+      "i_usb_peak": 10.97470692571675,
+      "p_efuse_peak": 16.26695127432683,
+      "vbus_final": 4.487000030522739,
+      "vbus_max": 6.710111251539304,
+      "vbus_min": 0.0,
+      "vout_final": 0.06722705302890766,
+      "vout_max": 4.981502041474027,
+      "vout_min": 0.0
+    }
   },
   "checks": [
     {
@@ -74,7 +128,7 @@
     {
       "group": "CAD",
       "name": "Custom U2 library synchronization",
-      "status": "WARN",
+      "status": "CONDITIONAL",
       "evidence": "1 local-copy warning retained; land pattern and pin map are independently reviewed"
     },
     {
@@ -94,6 +148,12 @@
       "name": "3 A low-corner current-limit resistor",
       "status": "PASS",
       "evidence": "976R 1% (3.4A nominal)"
+    },
+    {
+      "group": "Design contract",
+      "name": "USB-C sink input capacitor",
+      "status": "PASS",
+      "evidence": "4.7uF 50V X7R"
     },
     {
       "group": "Design contract",
@@ -138,33 +198,57 @@
       "evidence": "0.2538 W typ, 0.405 W max; conservative no-via junction rise about 30.17 \u00b0C before board/cable losses"
     },
     {
+      "group": "Electrical corners",
+      "name": "USB-C sink input-capacitance nominal window",
+      "status": "PASS",
+      "evidence": "C1 is 4.7 uF nominal and 5.17 uF at +10% tolerance, within the 1 uF to 10 uF UFP window"
+    },
+    {
+      "group": "Electrical corners",
+      "name": "C1 DC-bias retention evidence",
+      "status": "CONDITIONAL",
+      "evidence": "The exact-part Murata typical curve retains well above 90% at 5.25 V versus the 27.8% minimum needed after -10% tolerance and -15% X7R temperature corner; the chart is explicitly typical-only, so obtain a current approval sheet or guaranteed lot data before production"
+    },
+    {
+      "group": "Safety architecture",
+      "name": "Connector-side CC transient protection",
+      "status": "CONDITIONAL",
+      "evidence": "CC1/CC2 route directly to TUSB320LAI without a dedicated IEC-rated external protector; keep traces short and close the connector-immunity test before product use"
+    },
+    {
       "group": "Simulation",
       "name": "3 A hot-plug steady state",
       "status": "PASS",
-      "evidence": "VOUT 4.445 V; startup eFuse peak 1.106 W; raw 1 uF plug-in pulse 5.347 A"
+      "evidence": "VOUT 4.445 V; startup eFuse peak 1.105 W; raw 4.7 uF plug-in pulse 10.23 A"
     },
     {
       "group": "Simulation",
       "name": "0.1 A to 3 A load step",
       "status": "PASS",
-      "evidence": "settled 4.445 V; transient minimum 4.226 V"
+      "evidence": "settled 4.445 V; transient minimum 4.268 V"
     },
     {
       "group": "Simulation",
       "name": "Output short current limiting",
       "status": "PASS",
-      "evidence": "VOUT 0.06723 V; model current 3.42 A; instantaneous package stress 16.26 W"
+      "evidence": "VOUT 0.06723 V; model current 3.42 A; instantaneous package stress 15.71 W"
     },
     {
       "group": "Simulation",
       "name": "Reverse backfeed blocking",
       "status": "PASS",
-      "evidence": "raw VBUS 0.4631 uV; reverse current -1 uA"
+      "evidence": "raw VBUS 0.2572 uV; reverse current -1 uA"
+    },
+    {
+      "group": "Simulation",
+      "name": "Independent Python/ngspice agreement",
+      "status": "PASS",
+      "evidence": "hot-plug VOUT 4.445/4.445 V and eFuse peak 1.108/1.105 W; short VOUT 0.0672/0.0672 V (Python/ngspice)"
     },
     {
       "group": "Simulation",
       "name": "Model coverage limitation",
-      "status": "WARN",
+      "status": "CONDITIONAL",
       "evidence": "Behavioral model omits TPS259470A foldback, ITIMER shutdown/retry, thermal shutdown, and TUSB320 state-machine behavior; bench validation remains mandatory"
     },
     {
@@ -178,6 +262,12 @@
       "name": "Test points excluded from assembly",
       "status": "PASS",
       "evidence": "TP1-TP5 and mounting holes are not purchasable/PnP line items"
+    },
+    {
+      "group": "Manufacturing",
+      "name": "C1 BOM/PnP synchronization",
+      "status": "PASS",
+      "evidence": "BOM value/footprint=4.7uF 50V X7R/Capacitor_SMD:C_1206_3216Metric; PnP value/package=4.7uF 50V X7R/C_1206_3216Metric"
     },
     {
       "group": "Manufacturing",
@@ -199,15 +289,105 @@
     },
     {
       "group": "Manufacturing",
+      "name": "C1 exact AVL identity",
+      "status": "PASS",
+      "evidence": "Murata GRM31CR71H475KA12L in 1206"
+    },
+    {
+      "group": "Manufacturing",
       "name": "Orderable BOM",
-      "status": "WARN",
+      "status": "CONDITIONAL",
       "evidence": "critical IC/connector MPNs verified; 17 passive/header line(s) remain supplier-AVL provisional"
     },
     {
       "group": "Manufacturing",
       "name": "Assembly process",
-      "status": "WARN",
+      "status": "CONDITIONAL",
       "evidence": "Core_SMT is reflow-ready with J2/J3/J4 DNP; Full_Mixed_Tech requires wave/selective/manual THT soldering"
+    },
+    {
+      "group": "Physical validation",
+      "name": "Attach/current decode",
+      "status": "OPEN",
+      "evidence": "Test Default, 1.5 A, and 3 A sources in both orientations; verify the truth table, no CC oscillation, and no more than 500 mA load in Default mode."
+    },
+    {
+      "group": "Physical validation",
+      "name": "3 A thermal soak",
+      "status": "OPEN",
+      "evidence": "Run 3 A for 60 minutes at room and worst intended ambient; record connector, eFuse, terminal, copper, and estimated junction temperatures."
+    },
+    {
+      "group": "Physical validation",
+      "name": "Hot-plug and inrush",
+      "status": "OPEN",
+      "evidence": "Capture VBUS, VOUT, and input current with cable/source/load corners; verify no source reset and operation inside the TPS25947 SOA."
+    },
+    {
+      "group": "Physical validation",
+      "name": "Overcurrent and hard short",
+      "status": "OPEN",
+      "evidence": "Capture current, FLT, timer/retry behavior, and temperature; verify no sustained unsafe heating or connector damage."
+    },
+    {
+      "group": "Physical validation",
+      "name": "Reverse backfeed",
+      "status": "OPEN",
+      "evidence": "Apply 5.25 V to VOUT with USB absent; verify leakage and raw VBUS remain inside TPS25947 limits."
+    },
+    {
+      "group": "Physical validation",
+      "name": "UVLO/OVLO ramps",
+      "status": "OPEN",
+      "evidence": "Sweep a programmable source with load; verify trip/recovery inside calculated bands without chatter."
+    },
+    {
+      "group": "Physical validation",
+      "name": "VBUS transient clamp",
+      "status": "OPEN",
+      "evidence": "Probe connector VBUS and eFuse IN during the applicable surge/ESD tests; verify the eFuse absolute maximum is never exceeded."
+    },
+    {
+      "group": "Physical validation",
+      "name": "CC1/CC2 connector immunity",
+      "status": "OPEN",
+      "evidence": "Apply the applicable contact/air ESD and short-to-VBUS fault tests on each CC pin in both orientations; verify safe recovery and no latent damage."
+    },
+    {
+      "group": "Physical validation",
+      "name": "Assembly inspection",
+      "status": "OPEN",
+      "evidence": "Use AOI plus X-ray or a cross-section sample for U1/U2 and inspect connector stakes/wetting; accept only to the assembler workmanship standard."
+    },
+    {
+      "group": "Certification gap",
+      "name": "USB Type-C functional compliance",
+      "status": "OPEN",
+      "evidence": "No USB-IF authorized test report is present; do not use USB logos or claim certification."
+    },
+    {
+      "group": "Certification gap",
+      "name": "EMC / FCC / CE",
+      "status": "OPEN",
+      "evidence": "End-product classification and emissions/immunity testing in the final enclosure and cable configuration remain open."
+    },
+    {
+      "group": "Certification gap",
+      "name": "Safety / UL / NRTL",
+      "status": "OPEN",
+      "evidence": "This SELV-side module is not independently listed; the end-product safety scope remains open."
+    },
+    {
+      "group": "Certification gap",
+      "name": "RoHS / REACH",
+      "status": "OPEN",
+      "evidence": "Supplier declarations for the frozen AVL, PCB finish, and production lot traceability remain open."
+    },
+    {
+      "group": "Certification gap",
+      "name": "Production release",
+      "status": "OPEN",
+      "evidence": "Bench closure, AVL freeze, assembler DFM, and a signed engineering release record remain open."
     },
     {
       "group": "Traceability",
@@ -217,34 +397,34 @@
     }
   ],
   "manifest": {
-    "usb-c-5v-breakout.kicad_sch": "ca88362c5e87977641acfa2de7d0552bdeee3dab75a3ad754033db72a767f14c",
-    "usb-c-5v-breakout.kicad_pcb": "1468caec3b92cd599121ed94b348b6e691976e7162608ebf1340358f011f02cb",
-    "bom/qualified-bom.csv": "ca06833fe0742521475003b1af65c9c778f7ecb5892c98f4e91352cb6fc9da8c",
-    "fab/assembly/usb-c-5v-breakout-bom.csv": "c18cec3389e3e2ce9003a06b6afcdff7e7b9f3332bcbbce89cb25b5d0f1db7a3",
-    "fab/assembly/usb-c-5v-breakout-pos.csv": "ee4d7eb5b4d9ecf9a9cb0e7d460df2855b1d7ea50e91df1a40823af6a3006810",
-    "fab/board-statistics.rpt": "52558c54236f63d83e6a69b6021f6c4322b4bf304a19de22907244c68d7f3300",
-    "fab/usb-c-5v-breakout.d356": "8eff323f8dc82ba2db3c31c73439add5a583bc0d844289fd4e0b0a3f2f6e963f",
-    "fab/gerbers/usb-c-5v-breakout-B_Cu.gbr": "e0a4c7885ab003ad668c942b19fd7fa145a785217df73d5efa1718733a358dc7",
-    "fab/gerbers/usb-c-5v-breakout-B_Mask.gbr": "91346960ca576929a6a8496085fbf7ebd5bc1690ede08a9e625d67df07db28b8",
-    "fab/gerbers/usb-c-5v-breakout-B_Paste.gbr": "747bdcc010a5f3e35dc3860b79bd2395bd4409046028b86e09f043e50a0440b6",
-    "fab/gerbers/usb-c-5v-breakout-B_Silkscreen.gbr": "c4bf6cbf096c11c016e006141d10a439d8f0f284436dc0cf4e58307332bea4bf",
-    "fab/gerbers/usb-c-5v-breakout-Edge_Cuts.gbr": "fbae3b19da316903fc64896d74d24cb22563f618b0bf7c3f1a55836f2ff073d4",
-    "fab/gerbers/usb-c-5v-breakout-F_Cu.gbr": "9a81b480df95ec2d154e744fbfa29307c0893782e4b4ab2128468fb9f8a73b84",
-    "fab/gerbers/usb-c-5v-breakout-F_Mask.gbr": "255961f9afce95d870f284045026112e031a52a14f8b0490717cefb32492076f",
-    "fab/gerbers/usb-c-5v-breakout-F_Paste.gbr": "52e8300da1fac30c7d20abb82b4eeb4973c179e33785b535a1af1122c2c6f2bf",
-    "fab/gerbers/usb-c-5v-breakout-F_Silkscreen.gbr": "7e6859b0d64881798dbed39f73bc736c5f5f2b341ac6707714f02b785b5eaf32",
-    "fab/gerbers/usb-c-5v-breakout-In1_Cu.gbr": "244eb7f2f1ceabad5036a1e05bacd95e913282d7c170e52de21c34ffb556a7fd",
-    "fab/gerbers/usb-c-5v-breakout-In2_Cu.gbr": "6ef1102669bbf824f147ca6ab400195829b9bdb5e8c46ec3d59aa55a8bd22dd3",
-    "fab/gerbers/usb-c-5v-breakout-job.gbrjob": "41f176f583d4627a94ba8e4a2ca21a1aac08962bcec54b2237aa3e2f9d777f57",
-    "fab/drill/usb-c-5v-breakout-NPTH-drl_map.svg": "bb184a73d1da13c8e5fe7d47a6c0fab0796ae724d923533c5b14fe86e8250dd6",
-    "fab/drill/usb-c-5v-breakout-NPTH.drl": "6d246b037574dc0fe74b8656e2ed6d1149aacb5462923e8cccbeee0ff22482cb",
-    "fab/drill/usb-c-5v-breakout-PTH-drl_map.svg": "09c563f9e9c9f8e71f3d60a739d5b8bb04d6ea2c6c9a6f41c7949682dd531459",
-    "fab/drill/usb-c-5v-breakout-PTH.drl": "45a53ebf42aa5ee1922dab96ed4df2e26d0706a2f427485201dab10a0082c080",
-    "fab/drill/usb-c-5v-breakout-drill.rpt": "bf456799d0e39402d875550128a1e47cd6afb5952e4d8427b64a615ad135007a"
+    "usb-c-5v-breakout.kicad_sch": "2b288cc35e9cb779a8022fedbd07c5f03226fb8a2b712a67742a4ce39677dab7",
+    "usb-c-5v-breakout.kicad_pcb": "9fc6d23353f90123ad2e26cea0ae283e536d009df35e6fc510f8e8b44d57af63",
+    "bom/qualified-bom.csv": "53598c57e9964432d7540dc949a3c786001cc2bbc75709c90f1210698d431e3b",
+    "fab/assembly/usb-c-5v-breakout-bom.csv": "8f865e98d708eb67adcf06c927d7a9624bb3760bc7e0ca0b8894a57fc0558c5e",
+    "fab/assembly/usb-c-5v-breakout-pos.csv": "e5c33f8fd0af132c7f9f2b94589c8555d755a081ca9ac31584affef07160063b",
+    "fab/board-statistics.rpt": "8f96f35e9667b54af71b7efdf8deb5cdc044aac6cb243d0d6fabadfe2ca6a14e",
+    "fab/usb-c-5v-breakout.d356": "4918660e78712003a1ba0858f72e4514debaa0fcc8c9ae4e71cd9c817b5b759e",
+    "fab/gerbers/usb-c-5v-breakout-B_Cu.gbr": "c0b0b963ccf8c25c4d8033003bde7bc68075cc32bb77861fca228c47e38a2157",
+    "fab/gerbers/usb-c-5v-breakout-B_Mask.gbr": "458d1fa87a851e9f7956730d096e1cf5876ed893fba7e9b440f0a60a654768d6",
+    "fab/gerbers/usb-c-5v-breakout-B_Paste.gbr": "a22b62fb66a54a6565942a06f85d64db2811511cf0e94fb40464f454b567554d",
+    "fab/gerbers/usb-c-5v-breakout-B_Silkscreen.gbr": "f71ba18def4a01edc5079f6a2fc7218d92ac42bcbbc646de8dcf1cb8cc3333e0",
+    "fab/gerbers/usb-c-5v-breakout-Edge_Cuts.gbr": "e0d49bf221b467039321ef80b1339ea69699b9c48fdbd3965d69933cf384951f",
+    "fab/gerbers/usb-c-5v-breakout-F_Cu.gbr": "a153a69beef25e4162b5a81ec2b04507c1d215be828330642244ea8d1111a22e",
+    "fab/gerbers/usb-c-5v-breakout-F_Mask.gbr": "46a76da038af424c7fc6b6c33079f5b973907cfc35502ee2f6ff1f11f8795c5a",
+    "fab/gerbers/usb-c-5v-breakout-F_Paste.gbr": "5d1a19674627a9da035ff2da12ed3b8aa7ad7dec5700bacc75b88d96db1b9da5",
+    "fab/gerbers/usb-c-5v-breakout-F_Silkscreen.gbr": "5c82c204d0e291ed4a2e1facae65e8b309db5fdfe9d53b94c6347e8c5ec62988",
+    "fab/gerbers/usb-c-5v-breakout-In1_Cu.gbr": "5310d958e2f4d5e0f5a86ca3c1e4747e9ece797ad16c6997b511448185501a48",
+    "fab/gerbers/usb-c-5v-breakout-In2_Cu.gbr": "5493151ee0aec850cce7d95d7bc279c2b8593b40fe013e0de80acd6862132648",
+    "fab/gerbers/usb-c-5v-breakout-job.gbrjob": "c3fc6589dd3d7b931ad53fd88e153cbe3f417455342f9b84cec9f157e3fe3dd9",
+    "fab/drill/usb-c-5v-breakout-NPTH-drl_map.svg": "b42ce7be7c6ab2cbf66380bc54558d024c3b98e740d37502feeb22c552c45227",
+    "fab/drill/usb-c-5v-breakout-NPTH.drl": "883a2585ec81e83842b9ebbe63988157a60303403d6e3b981931ba8c11a78b97",
+    "fab/drill/usb-c-5v-breakout-PTH-drl_map.svg": "ce1d9dd7acf24dd8b9b87b2fc880a046ee2a2ae89e0e9248711d2ec953085164",
+    "fab/drill/usb-c-5v-breakout-PTH.drl": "000df02da0c218ebca3445cfd68a65b1beddfade61680e9086527a40ac300179",
+    "fab/drill/usb-c-5v-breakout-drill.rpt": "60faf2ca9f0747ba91290997d629e883030370c5c3d294cf78e8f4cc0ca0162f"
   },
   "tool_output": {
-    "erc": "Found 0 violations\nSaved ERC Report to /Users/rajanpanneerselvam/work/AruviXPlatform/boards/usb-c-5v-breakout/reports/erc.json\nFound 0 violations\nSaved ERC Report to /Users/rajanpanneerselvam/work/AruviXPlatform/boards/usb-c-5v-breakout/reports/erc.rpt\n",
-    "drc": "",
-    "ngspice": "Running hotplug_3a_load.cir\nRunning load_step_0p1_to_3a.cir\nRunning short_circuit.cir\nRunning reverse_backfeed.cir\nResults written to /Users/rajanpanneerselvam/work/AruviXPlatform/boards/usb-c-5v-breakout/sim/results\n"
+    "erc": "Found 0 violations\nSaved ERC Report to /Users/rajanpanneerselvam/work/AruviXPlatform/boards/usb-c-5v-breakout/reports/erc.json\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 19: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 20: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 23: invalid constant used : monospace\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 42: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 43: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 46: invalid constant used : sans-serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 68: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 69: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 72: invalid constant used : serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 88: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 89: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 92: invalid constant used : emoji\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 108: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 109: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 112: invalid constant used : math\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 120: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 121: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 124: invalid constant used : system-ui\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 132: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 133: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 136: invalid constant used : cursive\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 144: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 145: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 148: invalid constant used : fantasy\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 156: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 157: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 160: invalid constant used : ui-sans-serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 168: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 169: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 172: invalid constant used : ui-serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 180: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 181: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 184: invalid constant used : ui-monospace\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 192: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 193: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 196: invalid constant used : ui-rounded\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 204: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 205: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 208: invalid constant used : fangsong\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-spacing.conf\", line 14: invalid constant used : monospace\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/49-sansserif.conf\", line 10: invalid constant used : serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/49-sansserif.conf\", line 18: invalid constant used : sans-serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/49-sansserif.conf\", line 26: invalid constant used : monospace\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/49-sansserif.conf\", line 34: invalid constant used : emoji\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/49-sansserif.conf\", line 42: invalid constant used : math\nFound 0 violations\nSaved ERC Report to /Users/rajanpanneerselvam/work/AruviXPlatform/boards/usb-c-5v-breakout/reports/erc.rpt\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 19: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 20: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 23: invalid constant used : monospace\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 42: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 43: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 46: invalid constant used : sans-serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 68: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 69: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 72: invalid constant used : serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 88: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 89: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 92: invalid constant used : emoji\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 108: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 109: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 112: invalid constant used : math\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 120: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 121: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 124: invalid constant used : system-ui\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 132: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 133: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 136: invalid constant used : cursive\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 144: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 145: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 148: invalid constant used : fantasy\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 156: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 157: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 160: invalid constant used : ui-sans-serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 168: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 169: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 172: invalid constant used : ui-serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 180: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 181: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 184: invalid constant used : ui-monospace\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 192: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 193: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 196: invalid constant used : ui-rounded\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 204: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 205: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 208: invalid constant used : fangsong\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-spacing.conf\", line 14: invalid constant used : monospace\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/49-sansserif.conf\", line 10: invalid constant used : serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/49-sansserif.conf\", line 18: invalid constant used : sans-serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/49-sansserif.conf\", line 26: invalid constant used : monospace\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/49-sansserif.conf\", line 34: invalid constant used : emoji\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/49-sansserif.conf\", line 42: invalid constant used : math\n",
+    "drc": "Found 1 violations\nFound 0 unconnected items\nFound 0 schematic parity issues\nSaved DRC Report to /Users/rajanpanneerselvam/work/AruviXPlatform/boards/usb-c-5v-breakout/reports/drc.json\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 19: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 20: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 23: invalid constant used : monospace\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 42: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 43: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 46: invalid constant used : sans-serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 68: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 69: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 72: invalid constant used : serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 88: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 89: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 92: invalid constant used : emoji\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 108: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 109: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 112: invalid constant used : math\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 120: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 121: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 124: invalid constant used : system-ui\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 132: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 133: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 136: invalid constant used : cursive\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 144: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 145: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 148: invalid constant used : fantasy\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 156: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 157: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 160: invalid constant used : ui-sans-serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 168: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 169: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 172: invalid constant used : ui-serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 180: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 181: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 184: invalid constant used : ui-monospace\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 192: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 193: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 196: invalid constant used : ui-rounded\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 204: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 205: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 208: invalid constant used : fangsong\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-spacing.conf\", line 14: invalid constant used : monospace\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/49-sansserif.conf\", line 10: invalid constant used : serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/49-sansserif.conf\", line 18: invalid constant used : sans-serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/49-sansserif.conf\", line 26: invalid constant used : monospace\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/49-sansserif.conf\", line 34: invalid constant used : emoji\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/49-sansserif.conf\", line 42: invalid constant used : math\nFound 1 violations\nFound 0 unconnected items\nFound 0 schematic parity issues\nSaved DRC Report to /Users/rajanpanneerselvam/work/AruviXPlatform/boards/usb-c-5v-breakout/reports/drc.rpt\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 19: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 20: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 23: invalid constant used : monospace\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 42: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 43: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 46: invalid constant used : sans-serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 68: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 69: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 72: invalid constant used : serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 88: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 89: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 92: invalid constant used : emoji\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 108: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 109: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 112: invalid constant used : math\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 120: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 121: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 124: invalid constant used : system-ui\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 132: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 133: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 136: invalid constant used : cursive\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 144: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 145: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 148: invalid constant used : fantasy\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 156: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 157: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 160: invalid constant used : ui-sans-serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 168: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 169: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 172: invalid constant used : ui-serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 180: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 181: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 184: invalid constant used : ui-monospace\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 192: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 193: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 196: invalid constant used : ui-rounded\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 204: invalid attribute 'xsi:nil'\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 205: invalid constant used : \nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-guessfamily.conf\", line 208: invalid constant used : fangsong\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/48-spacing.conf\", line 14: invalid constant used : monospace\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/49-sansserif.conf\", line 10: invalid constant used : serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/49-sansserif.conf\", line 18: invalid constant used : sans-serif\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/49-sansserif.conf\", line 26: invalid constant used : monospace\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/49-sansserif.conf\", line 34: invalid constant used : emoji\nFontconfig warning: \"/opt/homebrew/etc/fonts/conf.d/49-sansserif.conf\", line 42: invalid constant used : math\n",
+    "ngspice": "Running hotplug_3a_load.cir\nRunning load_step_0p1_to_3a.cir\nRunning short_circuit.cir\nRunning reverse_backfeed.cir\nRunning independent Python behavioral cross-check\n# USB-C 5 V breakout behavioral simulation summary\n\nGenerated by `simulate_power_path.py`.\n\n| Case | VOUT final | VBUS final | USB peak current | eFuse peak current | eFuse min current | eFuse peak dissipation |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| hotplug_3a_load_py | 4.445 V | 4.55 V | 10.97 A | 3.415 A | -1e-06 A | 1.108 W |\n| load_step_0p1_to_3a_py | 4.445 V | 4.55 V | 10.97 A | 3.402 A | 0 A | 1.404 W |\n| short_circuit_py | 0.06723 V | 4.487 V | 10.97 A | 3.42 A | 0 A | 16.27 W |\n| reverse_backfeed_py | 5 V | 1.5e-07 V | 0 A | 0 A | -1e-06 A | 5e-06 W |\n\nInterpretation notes:\n\n- These numbers are for the behavioral model only.\n- Peak eFuse dissipation is useful for identifying stressful cases, not for final thermal qualification.\n- Reverse-backfeed current is limited by the model's `EFUSE_IREV` parameter.\n- Replace `EFUSE_RON`, `EFUSE_ILIM`, ramp timing, and cable/source parasitics with measured or datasheet-backed values before using the results for design limits.\n\nResults written to /Users/rajanpanneerselvam/work/AruviXPlatform/boards/usb-c-5v-breakout/sim/results\n"
   }
 }

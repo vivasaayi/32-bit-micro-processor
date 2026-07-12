@@ -148,7 +148,7 @@ add("AruviX_USB_C_5V", "Texas_RPW0010A_VQFN-HR-10_2x2mm_P0.45mm", "U2", "TPS2594
 
 add("Diode_SMD", "D_SOD-123F", "D1", "BAT54H,115", 119, 123)
 add("Diode_SMD", "D_SMA", "D5", "SMAJ5.0CA", 118.5, 130, 270)
-add("Capacitor_SMD", "C_0603_1608Metric", "C1", "1uF 10V X7R", 123, 130)
+add("Capacitor_SMD", "C_1206_3216Metric", "C1", "4.7uF 50V X7R", 123, 130)
 add("Capacitor_SMD", "C_0603_1608Metric", "C2", "100nF 10V X7R", 105.5, 119.6, 180)
 add("Resistor_SMD", "R_0603_1608Metric", "R1", "900k 1%", 119, 120)
 
@@ -559,7 +559,7 @@ def silk(text_value, x, y, size=1.0, angle=0):
 silk("ARUVIX USB-C 5V BREAKOUT", 127.5, 102.0, 1.0)
 silk("5V ONLY - NO USB PD", 127.5, 104.0, 0.85)
 silk("OUTPUT LIMIT IS NOT AUTO-SELECTED", 127.5, 106.0, 0.80)
-silk("O1 O2: HH=OFF  HL=DEFAULT  LH=1.5A  LL=3A", 127.5, 97.5, 0.80)
+silk("O1 O2: HH=OFF  HL=DEFAULT<=0.5A  LH=1.5A  LL=3A", 127.5, 97.5, 0.80)
 silk("STATUS  1:VDD  2:O1  3:O2  4:GND", 117.0, 95.5, 0.80)
 silk("O1", 107.0, 101.0, 0.80)
 silk("O2", 109.0, 101.0, 0.80)

@@ -17,7 +17,7 @@
       "ovlo_trip_max_v": 22.93310303030303,
       "ovlo_trip_min_v": 21.35959207920792,
       "ovlo_trip_typ_v": 22.08,
-      "pmos_loss_max_at_3a_w": 0.09899999999999999,
+      "pmos_loss_max_at_3a_w": 0.135,
       "rise_20v_ms": 3.3,
       "sense_max_at_21v_v": 3.20392749244713,
       "slew_v_per_ms": 6.0606060606060606,
@@ -30,7 +30,7 @@
       "usb-c-pd-trigger.kicad_pro": "76183a5079fc89dc81a73363267b67c8aedcbf016e81f10effd96313462f17b4",
       "usb-c-pd-trigger.kicad_sch": "6314e1010bbff632e2fdd465b489181aa76e23cb5e7155c02792c8ba0681db7e"
     },
-    "generated_utc": "2026-07-11T18:04:01.612470+00:00",
+    "generated_utc": "2026-07-11T19:51:34.528608+00:00",
     "ignored_drc_checks": [
       "tuning_profile_track_geometries",
       "footprint_filters_mismatch",
@@ -373,7 +373,7 @@
     },
     {
       "category": "Electrical analysis",
-      "evidence": "eFuse=0.254 W typ/0.405 W max; PMOS\u22640.099 W; combined maximum estimate=0.504 W.",
+      "evidence": "eFuse=0.254 W typ/0.405 W max; PMOS\u22640.135 W at the 5 V / approximately -4.5 V VGS corner; combined maximum estimate=0.540 W.",
       "interpretation": "The arithmetic passes plausibility review, but hot RDS(on), enclosure, airflow, copper, and ambient require a 3 A thermal soak before product use.",
       "requirement": "Estimate room-temperature switch dissipation and reserve physical thermal closure.",
       "sources": [

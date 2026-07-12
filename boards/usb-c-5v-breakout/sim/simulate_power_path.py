@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 import csv
+import json
 import math
 
 
@@ -22,7 +23,7 @@ class Params:
     vsrc: float = 5.0
     rcable: float = 0.150
     lcable: float = 500e-9
-    cin: float = 1e-6
+    cin: float = 4.7e-6
     esr_in: float = 30e-3
     cout: float = 10e-6
     esr_out: float = 20e-3
@@ -252,8 +253,10 @@ def main() -> None:
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
 
+    all_measures: dict[str, dict[str, float]] = {}
     for name, params in cases.items():
         measures = run_case(name, params)
+        all_measures[name] = measures
         summary_lines.append(
             "| "
             + " | ".join(
@@ -285,6 +288,10 @@ def main() -> None:
 
     summary = RESULTS / "summary.md"
     summary.write_text("\n".join(summary_lines))
+    (RESULTS / "python-measures.json").write_text(
+        json.dumps(all_measures, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
     print(summary.read_text())
 
 

@@ -25,8 +25,11 @@ cannot request 9 V, 12 V, 15 V, 20 V, or a PPS voltage.
   be verified with the connector/cable inductance and the eFuse absolute
   maximum rating.
 - `D1`: Schottky isolation between raw VBUS and the VBUS-powered TUSB320LAI.
-- `C1`: 1 uF VBUS input capacitor. Additional bulk capacitance will be chosen
-  against USB Type-C inrush constraints, not added arbitrarily.
+- `C1`: 4.7 uF, 50 V X7R VBUS input capacitor in 1206. The nominal and
+  positive-tolerance value remains below the 10 uF Type-C sink limit, while
+  the larger voltage/package margin makes retaining at least 1 uF at 5.25 V
+  practical. The exact-part typical curve has been reviewed; obtain a current
+  approval sheet or other guaranteed lot data before production.
 - `J2`: Phoenix Contact 1715721-compatible 5.08 mm fixed screw terminal
   exposing `+5V` and `GND` for the power path.
 - `J3`: optional 2.54 mm header exposing `+5V` and `GND` for breadboard use at
@@ -37,6 +40,10 @@ cannot request 9 V, 12 V, 15 V, 20 V, or a PPS voltage.
   (default: 0 Ohm link, with optional capacitor footprint).
 
 CC1 and CC2 connect separately to `U1`; they must not be shorted together.
+This prototype routes them directly to the controller without a dedicated
+external IEC-rated CC protector. Connector ESD and CC-short-to-VBUS testing is
+therefore a release gate; add a low-capacitance protection device if the target
+end-product immunity cannot be met.
 
 ## Advertised-current decode
 
@@ -45,7 +52,7 @@ In the selected GPIO/UFP configuration, `OUT1` and `OUT2` are open-drain:
 | OUT1 | OUT2 | State |
 | --- | --- | --- |
 | High | High | Unattached |
-| High | Low | Attached, default USB current |
+| High | Low | Attached, default USB current (limit this USB 2.0/power-only board to 500 mA) |
 | Low | High | Attached, 1.5 A advertised |
 | Low | Low | Attached, 3.0 A advertised |
 
@@ -54,7 +61,7 @@ In the selected GPIO/UFP configuration, `OUT1` and `OUT2` are open-drain:
 The protection path can carry up to 3 A, but TUSB320LAI detects rather than
 enforces the advertised limit. The downstream load must obey `OUT1/OUT2`:
 
-- default indication: limit the load to the applicable default USB current;
+- default indication: limit this USB 2.0/power-only board to 500 mA;
 - medium indication: up to 1.5 A;
 - high indication: up to 3.0 A.
 
@@ -112,11 +119,15 @@ and the plated test-point footprints with SMT equivalents before ordering.
   - `fab/review/` for top, bottom, and internal-layer SVG review plots;
   - `fab/usb-c-5v-breakout.d356` for the IPC-D-356 electrical netlist;
   - `fab/board-statistics.rpt` for stackup, area, drill, and feature statistics.
+- Rebuild the complete fabrication/assembly set with
+  `python3 fab/generate_outputs.py` after every released PCB change.
 - Plated and non-plated holes are exported as separate drill files.
 - `bom/qualified-bom.csv` records proposed orderable MPNs and SMT-only versus
   mixed-technology assembly variants.
 - `reports/validation-report.html` is the detailed automated QA and
   certification-readiness report.
+- Validate the generated HTML, evidence links, status counts, and certification
+  disclaimer with `python3 qa/validate_report.py`.
 
 ## USB4105 footprint review
 
@@ -150,6 +161,12 @@ power/ground pads, 0.65 mm locating holes, shell-stake geometry, and the
   when a load is present at attachment while keeping capacitive inrush modest.
   Final behavior must be verified on hardware with the intended cable, source,
   and load.
+- `C1` is 4.7 uF nominal. Its +10% tolerance corner is 5.17 uF, below the
+  10 uF Type-C UFP maximum. To remain above 1 uF after -10% tolerance and the
+  X7R temperature corner, the selected part must retain at least 27.8% of its
+  nominal capacitance at 5.25 V DC bias. Murata's exact-part typical curve
+  retains well above 90% there, but the chart is not a guaranteed limit;
+  obtain a current approval sheet or guaranteed lot data before production.
 - Thermal behavior is layout-reviewed only. Before production, run a 3 A
   continuous-load temperature-rise test and check the eFuse package, USB-C
   connector, terminal block, and VBUS/VOUT copper near the package neck-downs.
@@ -189,4 +206,5 @@ or hardware validation.
 - GCT USB4105 product page: <https://gct.co/connector/usb4105>.
 - TI TUSB320LAI datasheet.
 - TI TPS25947 family datasheet.
+- Murata GRM31CR71H475KA12L exact-part product/characteristic data.
 - USB Type-C specification for sink `Rd`, attach behavior, and current limits.

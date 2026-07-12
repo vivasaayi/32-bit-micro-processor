@@ -26,4 +26,7 @@ do
   (cd "$TB_DIR" && "$NGSPICE" -b "$tb") > "$RESULTS_DIR/$base.log" 2>&1
 done
 
+echo "Running independent Python behavioral cross-check"
+python3 "$ROOT_DIR/simulate_power_path.py"
+
 echo "Results written to $RESULTS_DIR"

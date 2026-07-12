@@ -3,7 +3,7 @@
 .param VSRC=0
 .param RCABLE=150m
 .param LCABLE=500n
-.param CIN=1u
+.param CIN=4.7u
 .param ESR_IN=30m
 .param COUT=10u
 .param ESR_OUT=20m

@@ -4080,7 +4080,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1uF 10V X7R"
+		(property "Value" "4.7uF 50V X7R"
 			(at 74.041 87.503 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4091,7 +4091,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
 			(at 72.0852 90.17 0)
 			(hide yes)
 			(show_name no)

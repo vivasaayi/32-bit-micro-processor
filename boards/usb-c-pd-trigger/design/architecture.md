@@ -15,8 +15,13 @@ switch does not provide by itself: true output-to-input reverse blocking,
 controlled inrush, active current limiting, fast short protection, thermal
 protection, and independently calculated UVLO/OVLO.
 
-At 3 A, the P-MOSFET's 11 mOhm maximum room-temperature loss is approximately
-0.10 W and the eFuse's 45 mOhm maximum loss is approximately 0.41 W.  Copper,
+At 3 A and a 5 V contract, the 100 kOhm source-to-gate resistor and 10 kOhm
+series gate resistor produce approximately -4.5 V gate drive. The
+P-MOSFET's applicable 15 mOhm maximum room-temperature Rds(on) is therefore
+approximately 0.135 W; the 11 mOhm / 0.099 W figure applies only at -10 V gate
+drive after the zener clamps higher-voltage contracts. The eFuse's 45 mOhm
+maximum loss is approximately 0.405 W, for a conservative combined
+room-temperature maximum of 0.540 W at the 5 V gate-drive corner. Copper,
 ambient, and hot Rds(on) effects still require prototype thermal measurement.
 
 The TVS2200's cited 28.4 V maximum clamp at 40 A is slightly above the

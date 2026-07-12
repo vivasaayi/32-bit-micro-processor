@@ -38,7 +38,11 @@ If ngspice is installed elsewhere:
 NGSPICE=/path/to/ngspice sh boards/usb-c-5v-breakout/sim/run_all.sh
 ```
 
-Generated CSV and log files are written to `results/` and are ignored by git.
+Generated CSV, JSON, summary, and log files are written to `results/` and are
+ignored by git. `run_all.sh` executes every scenario in ngspice and in the
+independent Python state-space model. Release QA compares their key
+steady-state, fault, and peak-stress measurements so a regression cannot
+silently pass in only one implementation.
 
 On macOS KiCad may bundle `libngspice` for the GUI simulator without shipping a
 standalone `ngspice` command. In that case, use the Python runner:

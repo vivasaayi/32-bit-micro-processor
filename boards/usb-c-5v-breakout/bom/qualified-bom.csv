@@ -1,5 +1,5 @@
 References,Quantity,Value,Footprint,Manufacturer,Manufacturer_Part_Number,Core_SMT,Full_Mixed_Tech,Qualification,Notes
-C1,1,1uF 10V X7R,0603,Murata,GRM188R71A105KA61D,POPULATE,POPULATE,PROVISIONAL,"Confirm capacitance at 5.25 V DC bias"
+C1,1,4.7uF 50V X7R,1206,Murata,GRM31CR71H475KA12L,POPULATE,POPULATE,PROVISIONAL,"Exact-part typical curve has ample 5.25 V margin; obtain current approval sheet or guaranteed lot data before production"
 C2,1,100nF 10V X7R,0603,Murata,GRM188R71A104KA01D,POPULATE,POPULATE,PROVISIONAL,"TUSB320 local bypass"
 C3,1,330pF 50V C0G dVdt,0603,Murata,GRM1885C1H331JA01D,POPULATE,POPULATE,PROVISIONAL,"C0G/NP0 required for stable ramp timing"
 C4,1,2.2nF 50V C0G ITIMER,0603,Murata,GRM1885C1H222JA01D,POPULATE,POPULATE,PROVISIONAL,"C0G/NP0 required for stable fault timing"

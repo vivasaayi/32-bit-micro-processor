@@ -53,7 +53,7 @@
   <header>
     <h1>USB-C PD Trigger rev 0.1</h1>
     <p>Design review, architecture review, CAD verification, electrical corner analysis, behavioral simulation, manufacturing integration, physical validation plan, and certification gap assessment.</p>
-    <p>Generated 2026-07-11T18:04:01.612470+00:00 from the exact KiCad sources whose hashes appear below. KiCad 10.0.4.</p>
+    <p>Generated 2026-07-11T19:51:34.528608+00:00 from the exact KiCad sources whose hashes appear below. KiCad 10.0.4.</p>
     <div class="warning">NOT CERTIFIED. The automated prototype gate is PASS, but all OPEN physical and regulatory items must be closed before this design is sold, represented as compliant, or used as a safety-critical power source.</div>
   </header>
 
@@ -337,7 +337,7 @@
                   <td class="test-id">ELE-008</td>
                   <td><span class="status conditional">CONDITIONAL</span></td>
                   <td><strong>3 A conduction-loss estimate</strong><div class="requirement">Estimate room-temperature switch dissipation and reserve physical thermal closure.</div></td>
-                  <td>eFuse=0.254 W typ/0.405 W max; PMOS≤0.099 W; combined maximum estimate=0.504 W.</td>
+                  <td>eFuse=0.254 W typ/0.405 W max; PMOS≤0.135 W at the 5 V / approximately -4.5 V VGS corner; combined maximum estimate=0.540 W.</td>
                   <td>The arithmetic passes plausibility review, but hot RDS(on), enclosure, airflow, copper, and ambient require a 3 A thermal soak before product use.</td>
                   <td class="sources"><a href="https://www.ti.com/lit/ds/symlink/tps25947.pdf">Texas Instruments TPS25947 Rev. C data sheet</a>, <a href="https://www.diodes.com/datasheet/download/DMP4015SSS.pdf">Diodes Incorporated DMP4015SSS data sheet</a></td>
                 </tr>
@@ -708,7 +708,7 @@
   <section>
     <h2>Analytical evidence</h2>
     <div class="grid-2">
-      <div><h3>Calculated values</h3><div class="table-wrap"><table style="min-width:0"><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody><tr><td>ovlo_trip_min_v</td><td>21.359592</td></tr><tr><td>ovlo_trip_typ_v</td><td>22.08</td></tr><tr><td>ovlo_trip_max_v</td><td>22.933103</td></tr><tr><td>ovlo_pin_worst_at_21v_v</td><td>1.163084</td></tr><tr><td>ilim_min_a</td><td>3.0129037</td></tr><tr><td>ilim_typ_a</td><td>3.4211066</td></tr><tr><td>ilim_max_a</td><td>3.7568306</td></tr><tr><td>timer_min_ms</td><td>1.075096</td></tr><tr><td>timer_typ_ms</td><td>1.8455556</td></tr><tr><td>timer_max_ms</td><td>3.351425</td></tr><tr><td>slew_v_per_ms</td><td>6.0606061</td></tr><tr><td>rise_20v_ms</td><td>3.3</td></tr><tr><td>fitted_cap_inrush_a</td><td>0.060606061</td></tr><tr><td>sense_max_at_21v_v</td><td>3.2039275</td></tr><tr><td>efuse_loss_typ_at_3a_w</td><td>0.2538</td></tr><tr><td>efuse_loss_max_at_3a_w</td><td>0.405</td></tr><tr><td>pmos_loss_max_at_3a_w</td><td>0.099</td></tr></tbody></table></div></div>
+      <div><h3>Calculated values</h3><div class="table-wrap"><table style="min-width:0"><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody><tr><td>ovlo_trip_min_v</td><td>21.359592</td></tr><tr><td>ovlo_trip_typ_v</td><td>22.08</td></tr><tr><td>ovlo_trip_max_v</td><td>22.933103</td></tr><tr><td>ovlo_pin_worst_at_21v_v</td><td>1.163084</td></tr><tr><td>ilim_min_a</td><td>3.0129037</td></tr><tr><td>ilim_typ_a</td><td>3.4211066</td></tr><tr><td>ilim_max_a</td><td>3.7568306</td></tr><tr><td>timer_min_ms</td><td>1.075096</td></tr><tr><td>timer_typ_ms</td><td>1.8455556</td></tr><tr><td>timer_max_ms</td><td>3.351425</td></tr><tr><td>slew_v_per_ms</td><td>6.0606061</td></tr><tr><td>rise_20v_ms</td><td>3.3</td></tr><tr><td>fitted_cap_inrush_a</td><td>0.060606061</td></tr><tr><td>sense_max_at_21v_v</td><td>3.2039275</td></tr><tr><td>efuse_loss_typ_at_3a_w</td><td>0.2538</td></tr><tr><td>efuse_loss_max_at_3a_w</td><td>0.405</td></tr><tr><td>pmos_loss_max_at_3a_w</td><td>0.135</td></tr></tbody></table></div></div>
       <div><h3>Rule-policy disclosure</h3><p><strong>ERC ignored classes:</strong> single_global_label, four_way_junction, simulation_model_issue, footprint_filter</p><p><strong>DRC ignored classes:</strong> tuning_profile_track_geometries, footprint_filters_mismatch, footprint_type_mismatch</p><p>There are zero item-specific exclusions. ERC ignores stylistic/global-label and unavailable integrated-SPICE-model classes. DRC ignores tuning-profile geometry (no tuning profile is used) and footprint filter/type metadata needed for custom mixed-pad thermal footprints. Missing courtyards and off-center via endpoints are enabled and pass.</p></div>
     </div>
   </section>
