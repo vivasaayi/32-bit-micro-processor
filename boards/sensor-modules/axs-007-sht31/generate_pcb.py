@@ -27,7 +27,7 @@ from pathlib import Path
 import pcbnew
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT.parent / "common"))
+sys.path.insert(0, str(ROOT.parent.parent / "pmod-common"))
 
 from sensor_pcb_lib import ModulePcb  # noqa: E402
 

@@ -15,6 +15,12 @@ needed), design notes, BOM, and generated fabrication files.
 | `aruvix-certuspro-nx/` | Future/commercial AruviX board research using LFCPNX-100-9BBG484C | Parked until paid-tool path is acceptable |
 | `sensor-modules/` | ~50-module PMOD sensor line for FPGA learning | 46/50 schematics ERC-clean; first PCB (AXS-007) DRC-clean |
 | `actuator-modules/` | 12-module PMOD actuator/robot line (motors, servos, BLDC, CAN) + robot power boards | Planning |
+| `io-modules/` | 19-module output & human-interface line (displays, VGA, audio, keyboard, microSD) | Planning |
+| `comms-modules/` | 8-module connectivity line (Ethernet, WiFi/BLE, LoRa, nRF24, crypto, USB console) | Planning |
+| `lab-modules/` | 9-module instruments & classroom adapters (logic analyzer, scope AFE, Arduino/Grove/Qwiic adapters) | Planning |
+
+Cross-line ideas, host-board dependencies, and the parts watchlist live in
+[`BACKLOG.md`](BACKLOG.md).
 
 ## Directory convention
 

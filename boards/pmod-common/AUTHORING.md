@@ -5,14 +5,14 @@ modules are the reference implementations.
 
 ## Read first (in this order)
 
-1. `common/sensor_module_lib.py` — the shared generator API.
-2. `../axs-007-sht31/generate_design.py` — I2C module template (pull-up
+1. `boards/pmod-common/sensor_module_lib.py` — the shared generator API.
+2. `../sensor-modules/axs-007-sht31/generate_design.py` — I2C module template (pull-up
    jumpers, address jumper, series resistor).
-3. `../axs-016-adxl343/generate_design.py` — SPI module + `no_connect` on
+3. `../sensor-modules/axs-016-adxl343/generate_design.py` — SPI module + `no_connect` on
    symbol pins that must stay open.
-4. `../axs-021-ultrasonic/generate_design.py` and `../axs-046-gps/` —
+4. `../sensor-modules/axs-021-ultrasonic/generate_design.py` and `../sensor-modules/axs-046-gps/` —
    socketed-carrier pattern.
-5. `../axs-035-max31855/generate_design.py` — terminal blocks.
+5. `../sensor-modules/axs-035-max31855/generate_design.py` — terminal blocks.
 
 ## Hard rules
 
@@ -71,7 +71,7 @@ silent split. Fix and re-verify until the dump matches the spec exactly.
 
 ## README
 
-Follow the structure of `../axs-016-adxl343/README.md`: what it teaches,
+Follow the structure of `../sensor-modules/axs-016-adxl343/README.md`: what it teaches,
 design bullets, PMOD pin-map table, regenerate command, remaining-for-
 release checklist. State part substitutions and their rationale.
 

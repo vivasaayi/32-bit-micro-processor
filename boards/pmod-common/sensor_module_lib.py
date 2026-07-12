@@ -21,7 +21,7 @@ import uuid
 from pathlib import Path
 
 COMMON = Path(__file__).resolve().parent
-BOARDS = COMMON.parent.parent
+BOARDS = COMMON.parent
 SCHEMATIC_GRID = 1.27
 
 KICAD = Path("/Applications/KiCad/KiCad.app/Contents/SharedSupport")
