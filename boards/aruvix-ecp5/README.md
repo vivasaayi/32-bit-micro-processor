@@ -79,6 +79,7 @@ KICAD_PYTHON=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/
 "$KICAD_PYTHON" tools/generate_regulator_layout_trial.py
 "$KICAD_PYTHON" tools/generate_working_layout.py
 "$KICAD_PYTHON" tools/generate_regulator_distribution_trial.py
+python3 tools/analyze_regulator_distribution.py
 "$KICAD_PYTHON" tools/audit_prototype0.py
 python3 tools/audit_p0_decoupling_planes.py
 python3 tools/generate_prototype0_variants.py
@@ -199,7 +200,8 @@ provide cleaner power distribution and routing margin.
   `routing/aruvix-ecp5-regulator-distribution-trial.kicad_pcb`, with route
   evidence and open current-density gates in
   `routing/regulator-distribution-trial.csv` and
-  `routing/regulator-distribution-trial.md`
+  `routing/regulator-distribution-trial.md`; the corresponding resistance and
+  voltage-drop estimate is in `routing/regulator-distribution-dc-loss.md`
 - FPGA ball map: `pinout/u1-ball-map.csv`
 - SERDES/SFP+ contract: `serdes-plan.md`
 - Boot and recovery contract: `configuration-plan.md`
