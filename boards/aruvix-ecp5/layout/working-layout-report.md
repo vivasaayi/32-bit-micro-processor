@@ -119,14 +119,23 @@ limiting assumption. The next trial must preserve the 57-capacitor count
 while evaluating short local plane-coupled clusters and their spreading
 inductance.
 
+The separate plane-coupled cluster trial places all 57 preferred 0201
+capacitors without filled/capped vias and preserves the 12 provisional bulk
+capacitors as collision obstacles. Its local pad-to-via stubs are 0.55 mm,
+but assigned ball-dogbone to rail-via spreading distances range from about
+9 mm to 29 mm. This is a geometric fallback, not an electrically approved
+bypass layout. A localized 0201 filled/capped or stacked-microvia comparison
+is required before deciding whether to extend the L4 regions to the
+perimeter clusters.
+
 ## Next routing gates
 
 - Fill and visually inspect the provisional zones in KiCad after each
   routing or placement change.
-- Generate a plane-coupled 0201 cluster placement trial, then compare its
-  loop and spreading-inductance assumptions with the direct-per-ball study.
-- Retain filled/capped 0402 via-in-pad only as a DFM-approved fallback; do
-  not promote either process before assembly and fabricator review.
+- Compare localized 0201 filled/capped/stacked-microvia geometry with the
+  perimeter cluster's 9-29 mm spreading distances.
+- Do not promote the perimeter cluster or an advanced-via process before
+  PDN, assembly, and fabricator review.
 - Route regulator switch loops before board-level signal routing.
 
 Per-ball paired-via geometry is recorded in `controlled-pair-egress.csv`.
