@@ -18,7 +18,7 @@ X7R capacitors, one for every VCC, VCCAUX, and VCCIO ball. It also instantiates
 one for VCCAUX, and one for each of the eight populated VCCIO banks. Each
 capacitor includes its FPGA ball or supply-group association in the BOM.
 
-Lattice hardware checklist `FPGA-TN-02038-2.0` lists 0201 as the preferred
+Lattice hardware checklist `FPGA-TN-02038-2.1` lists 0201 as the preferred
 package for 100 nF bypass capacitors and 0402 as the next-best package. The
 current 0402 BOM is therefore not frozen for layout. A generated comparison
 study evaluates 0201 with ordinary vias and 0402 with filled/capped
@@ -90,28 +90,25 @@ schematic and PCB layout.
 - DCU0 VCCA0: filtered 1.2 V on all six balls.
 - DCU0 VCCAUXA0: filtered 2.5 V on both balls.
 - DCU0 channel 0 VCCHTX and VCCHRX: filtered 1.2 V.
-- DCU0 channel 1 VCCHTX/VCCHRX: normally open, with DNI strap options.
-- DCU0 channel 1 RX inputs: normally open with DNI ground options; TX outputs
-  left open.
-- DCU1 VCCA1 and VCCAUXA1: local islands with mutually exclusive filtered
-  power and ground population options.
-- DCU1 VCCHTX/VCCHRX: normally open, with DNI power/ground strap options.
-- DCU1 REFCLK and RX inputs: normally open with DNI ground options; TX outputs
-  left open.
+- DCU0 channel 1 VCCHTX: populate R8 to +1V2; leave R9 DNP.
+- DCU0 channel 1 VCCHRX: leave R10 and R11 DNP and the supply open.
+- DCU0 channel 1 RX inputs and TX outputs: leave open.
+- DCU1 VCCA1: populate R12 to +1V2; leave R13 DNP.
+- DCU1 VCCAUXA1, both channels' VCCHTX/VCCHRX, REFCLK, RX inputs, and TX
+  outputs: leave open; R14-R23 remain DNP.
 
-Every disputed unused DCU supply group has two mutually exclusive 0 Ohm
-straps, one to its nominal power rail and one to ground. Both straps are DNP
-by default, preserving the open treatment. No assembly may populate both
-straps for the same group. A power-option population requires a renewed
-filter and decoupling review rather than an automatic BOM substitution.
+Every unused-DCU supply group retains two mutually exclusive 0 Ohm assembly
+straps, one to its nominal power rail and one to ground. The P0 schematic and
+BOM populate R8 and R12; R9-R11 and R13-R23 are DNP. No assembly may populate
+both straps for the same group.
 
-The February 2025 SERDES/PCS guide says to power VCCA and float several unused
-DCU pins. The September 2025 hardware checklist says to ground unused DCU
-supplies and inputs. The December 2025 electrical recommendations say all
-dedicated analog supplies must be powered while unused channel pins can remain
-unconnected. Because all three current Lattice documents do not agree, the PCB
-will preserve selectable assembly treatments and written confirmation from
-Lattice support is required before fabrication.
+This treatment follows the current Lattice Hardware Checklist
+`FPGA-TN-02038-2.1`, dated 2025-11-05. For one used channel it requires VCCA
+and VCCHTX on the unused channel in that DCU to be powered, with the remaining
+SERDES supplies open. For a fully unused DCU it requires VCCA to be powered
+and permits the remaining SERDES supplies to be open. This supersedes the
+earlier conflicting-document hold. The P0 BOM and schematic must still receive
+an independent review to confirm the R8/R12 population is present.
 
 ## Configuration baseline
 

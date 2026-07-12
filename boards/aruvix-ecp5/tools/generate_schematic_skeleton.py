@@ -68,8 +68,8 @@ SHEETS = {
             "Capture USB-C input protection and the 5 V distribution first.",
             "Required FPGA rails: VCC 1.2 V, VCCAUX 2.5 V, VCCIO 3.3 V.",
             "DCU0 channel-0 analog rails remain filtered and independently reviewed.",
-            "Unused-DCU straps remain configurable pending written Lattice guidance.",
-            "Digital supply balls and decoupling are captured; DCU filters/options remain.",
+            "Unused-DCU straps follow FPGA-TN-02038-2.1; P0 populates R8 and R12 only.",
+            "Digital supply balls, decoupling, DCU filters, and P0 options are captured.",
         ],
     },
     "fpga_banks": {
@@ -742,7 +742,7 @@ def fpga_power_connections(
         name = f'{sheet_key}/u1/{row["Ball"]}-{function}'
         if net:
             lines.extend(global_label(net, "bidirectional", pin_x, pin_y, angle, name))
-        elif function in {"NC", "RESERVED"} or (
+        elif row["Ball"] in INTENTIONALLY_OPEN_FPGA_BALLS or function in {"NC", "RESERVED"} or (
             row["Bank"] in {"0", "1", "2", "3", "6", "7"}
             and row["Ball"] not in FPGA_SIGNAL_NETS
         ):
@@ -778,6 +778,16 @@ FPGA_SIGNAL_NETS = {
     "AD4": "FPGA_CFG2", "AE4": "FPGA_CFG1", "AF4": "FPGA_CFG0",
     "AB5": "JTAG_TDO", "AC5": "JTAG_TDI", "AD5": "JTAG_TCK", "AE5": "JTAG_TMS",
     "C23": "FTDI_RXD", "C24": "FTDI_TXD",
+}
+
+
+# FPGA-TN-02038-2.1 and FPGA-TN-02206-1.8 permit these unused
+# sysCONFIG/SERDES signal pins to remain open in the Rev-A topology.
+INTENTIONALLY_OPEN_FPGA_BALLS = {
+    "AA1", "AB1", "AB3", "AC1", "AC2", "AD1", "AD3", "AE1",
+    "AD10", "AD11", "AF9", "AF10",
+    "AD16", "AD17", "AD19", "AD20",
+    "AF15", "AF16", "AF18", "AF19", "AF21", "AF22",
 }
 
 
@@ -897,18 +907,29 @@ def serdes_power_filters(sheet_key: str) -> list[str]:
         ("DCU1_CH1_TX_OPTION", "+1V2", "DCU1 channel 1 VCCHTX"),
         ("DCU1_CH1_RX_OPTION", "+1V2", "DCU1 channel 1 VCCHRX"),
     ]
-    lines.extend(text_item("UNUSED DCU OPTIONS - BOTH STRAPS DNP", 225, 60.96, 1.8, "serdes/options-heading", True))
+    populated_power_options = {"DCU0_CH1_TX_OPTION", "DCU1_VCCA_OPTION"}
+    lines.extend(text_item(
+        "UNUSED DCU OPTIONS - P0 POPULATES R8/R12 ONLY",
+        225, 60.96, 1.8, "serdes/options-heading", True,
+    ))
     for index, (option_net, power_net, description) in enumerate(options):
         column, row_index = divmod(index, 4)
         base_x = 224.79 + column * 95.25
         y = 76.2 + row_index * 15.24
         power_ref = f"R{8 + index * 2}"
         ground_ref = f"R{9 + index * 2}"
+        populate_power = option_net in populated_power_options
         lines.extend(global_label(option_net, "bidirectional", base_x, y, 180, f"serdes/options/{index}-net"))
         lines.extend(wire(base_x, y, base_x + 80.01, y, f"serdes/options/{index}-bus"))
         lines.extend(component_instance(
-            sheet_key, "Device:R", power_ref, "0R DNP", "Resistor_SMD:R_0603_1608Metric", "",
-            f"DNP power option for {description}; mutually exclusive with {ground_ref}", ["1", "2"], base_x + 41.91, y, 90, dnp=True,
+            sheet_key, "Device:R", power_ref, "0R" if populate_power else "0R DNP",
+            "Resistor_SMD:R_0603_1608Metric", "",
+            (
+                f"P0 populated power strap for {description}; mutually exclusive with {ground_ref}"
+                if populate_power
+                else f"DNP power option for {description}; mutually exclusive with {ground_ref}"
+            ),
+            ["1", "2"], base_x + 41.91, y, 90, dnp=not populate_power,
         ))
         lines.extend(global_label(power_net, "bidirectional", base_x + 45.72, y, 0, f"serdes/options/{index}-power"))
         lines.extend(component_instance(
@@ -918,6 +939,16 @@ def serdes_power_filters(sheet_key: str) -> list[str]:
         lines.extend(global_label("GND", "bidirectional", base_x + 87.63, y, 0, f"serdes/options/{index}-ground"))
         lines.extend(junction(base_x + 38.1, y, f"serdes/options/{index}-power-junction"))
         lines.extend(junction(base_x + 80.01, y, f"serdes/options/{index}-ground-junction"))
+        if populate_power:
+            lines.extend(component_instance(
+                sheet_key, "power:PWR_FLAG", f"#FLG{40 + index:02d}",
+                "PWR_FLAG", "", "",
+                f"P0 populated-strap ERC marker for {option_net}",
+                ["1"], base_x + 19.05, y,
+            ))
+            lines.extend(junction(
+                base_x + 19.05, y, f"serdes/options/{index}-p0-power-flag"
+            ))
     return lines
 
 

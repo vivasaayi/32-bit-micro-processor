@@ -573,4 +573,8 @@
   (pad "AF22" smd circle (at 6.800 9.200) (size 0.4 0.4) (layers "F.Cu" "F.Paste" "F.Mask"))
   (pad "AF24" smd circle (at 8.400 9.200) (size 0.4 0.4) (layers "F.Cu" "F.Paste" "F.Mask"))
   (pad "AF25" smd circle (at 9.200 9.200) (size 0.4 0.4) (layers "F.Cu" "F.Paste" "F.Mask"))
+  (model "${KICAD10_3DMODEL_DIR}/Package_BGA.3dshapes/FCPBGA-780_23x23mm_Layout28x28_P0.8mm.step"
+    (offset (xyz 0 0 0))
+    (scale (xyz 1 1 1))
+    (rotate (xyz 0 0 0)))
 )

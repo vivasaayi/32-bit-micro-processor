@@ -232,6 +232,14 @@ def generate_footprint(rows: list[dict[str, str]]) -> None:
             f'  (pad "{row["Ball"]}" smd circle (at {x:.3f} {y:.3f}) (size 0.4 0.4)'
             f' (layers "F.Cu" "F.Paste" "F.Mask"))'
         )
+    lines.extend(
+        [
+            '  (model "${KICAD10_3DMODEL_DIR}/Package_BGA.3dshapes/FCPBGA-780_23x23mm_Layout28x28_P0.8mm.step"',
+            '    (offset (xyz 0 0 0))',
+            '    (scale (xyz 1 1 1))',
+            '    (rotate (xyz 0 0 0)))',
+        ]
+    )
     lines.extend([")", ""])
     FOOTPRINT.write_text("\n".join(lines), encoding="ascii")
 
@@ -443,6 +451,12 @@ def validate_generated(rows: list[dict[str, str]]) -> None:
         raise ValueError("generated footprint does not contain the exact 554 populated balls")
     if len(re.findall(r'^\s*\(pad "[A-Z]+\d+" smd circle\b', footprint_text, flags=re.MULTILINE)) != 554:
         raise ValueError("generated footprint must use 554 circular BGA lands")
+    expected_model = (
+        "${KICAD10_3DMODEL_DIR}/Package_BGA.3dshapes/"
+        "FCPBGA-780_23x23mm_Layout28x28_P0.8mm.step"
+    )
+    if footprint_text.count(expected_model) != 1:
+        raise ValueError("generated footprint must contain the U1 envelope 3D model")
     symbol_text = SYMBOL.read_text(encoding="utf-8")
     symbol_balls = re.findall(r'^\s*\(number "([A-Z]+\d+)"', symbol_text, flags=re.MULTILINE)
     if len(symbol_balls) != 554 or set(symbol_balls) != expected:

@@ -1318,7 +1318,7 @@
 			(uuid "b6d5f764-9518-5c07-ba02-f0c80fe9ce72")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Card.3dshapes/microSD_HC_Molex_104031-0811.step"
+		(model "${KICAD10_3DMODEL_DIR}/Connector_Card.3dshapes/microSD_HC_Hirose_DM3D-SF.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -1514,7 +1514,7 @@
 			(uuid "3d17fed3-a53e-595a-80e2-4ca5fdf57b5b")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Coilcraft_XxL4020.step"
+		(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Coilcraft_XAL4020-XXX.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -5515,6 +5515,17 @@
 			(uuid "16853b4f-d2ea-52c1-a864-70fd16436844")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_BGA.3dshapes/FCPBGA-780_23x23mm_Layout28x28_P0.8mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(locked yes)
@@ -7583,7 +7594,7 @@
 			(uuid "1d8faae5-dab0-5f44-af94-aee5a02bf28b")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_USB.3dshapes/USB_A_Wuerth_614004134726_Horizontal.step"
+		(model "${KICAD10_3DMODEL_DIR}/Connector_USB.3dshapes/USB_A_Molex_67643_Horizontal.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -9308,7 +9319,7 @@
 			(uuid "f319f853-b73f-52a9-aa59-7ecac4d14b51")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Oscillator.3dshapes/Oscillator_SMD_SiT_PQFN-4Pin_2.5x2.0mm.step"
+		(model "${KICAD10_3DMODEL_DIR}/Oscillator.3dshapes/Oscillator_SMD_SeikoEpson_SG210-4Pin_2.5x2.0mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -11482,7 +11493,7 @@
 			(uuid "8cb88c2f-fa3d-5506-99a1-541e7db9f09d")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Oscillator.3dshapes/Oscillator_SMD_SiTime_SiT9121-6Pin_3.2x2.5mm.step"
+		(model "${KICAD10_3DMODEL_DIR}/Crystal.3dshapes/Crystal_SMD_3225-4Pin_3.2x2.5mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -14164,7 +14175,7 @@
 			(uuid "0d10fa05-5845-5ad8-88bf-53006f69f3de")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/Texas_REF0038A_WQFN-38-2EP_6x4mm_P0.4.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-38-1EP_4x6mm_P0.4mm_EP2.65x4.65mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -14172,7 +14183,7 @@
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz 0 0 0)
+				(xyz 0 0 90)
 			)
 		)
 	)
@@ -16106,7 +16117,7 @@
 			(uuid "03dabe59-5f8e-5845-a38b-beb2a89839a2")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Coilcraft_XxL4020.step"
+		(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Coilcraft_XAL4020-XXX.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -20840,7 +20851,7 @@
 			(uuid "8f64b548-9502-55c3-a79a-44ab37ea810c")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Coilcraft_XxL4020.step"
+		(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Coilcraft_XAL4020-XXX.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -24197,7 +24208,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector.3dshapes/Connector_SFP_and_Cage.step"
+		(model "${KIPRJMOD}/../AruviX_ECP5.3dshapes/SFP_Cage_Envelope_50x14.5x10.4mm.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -25137,7 +25148,7 @@
 		(locked yes)
 		(layer "B.Cu")
 		(uuid "0690fdec-4462-5867-a33f-95601abeae1d")
-		(at 162 103.5)
+		(at 156.5 130)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R19"
@@ -25599,7 +25610,7 @@
 		(locked yes)
 		(layer "B.Cu")
 		(uuid "09849ce3-9f58-5f92-acd0-61894f9cd565")
-		(at 160 130)
+		(at 166 107)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R23"
@@ -26796,7 +26807,7 @@
 		(locked yes)
 		(layer "B.Cu")
 		(uuid "0fcb53f5-29ee-5278-8489-4b4cebf80726")
-		(at 153 130.5)
+		(at 165.5 112)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R16"
@@ -27258,7 +27269,7 @@
 		(locked yes)
 		(layer "B.Cu")
 		(uuid "1387f982-3d5c-542d-8c9e-d4fc2c3ba2b4")
-		(at 165.5 116)
+		(at 162.5 106)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R14"
@@ -27412,7 +27423,7 @@
 		(locked yes)
 		(layer "B.Cu")
 		(uuid "14b3cda1-c3e9-5b02-9cd2-3bf9065308dd")
-		(at 162 101.5)
+		(at 160 130)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R8"
@@ -27427,7 +27438,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "0R DNP"
+		(property "Value" "0R"
 			(at 0 -1.43 180)
 			(layer "B.Fab")
 			(uuid "67d9ceb8-002c-5eaa-ba28-74255997a405")
@@ -27477,7 +27488,7 @@
 			)
 		)
 		(path "/bc8a17bd-301f-5fb2-8cc5-b795d462405b/99353133-d3af-590f-9b48-0f35765c89b3/4e345e21-6ac3-5553-8083-30638dbf0890")
-		(attr smd dnp)
+		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -32104,7 +32115,7 @@
 		(locked yes)
 		(layer "B.Cu")
 		(uuid "3d124072-feed-5826-9405-0b67be0921d9")
-		(at 157 128)
+		(at 153.5 132.5)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R22"
@@ -32412,7 +32423,7 @@
 		(locked yes)
 		(layer "B.Cu")
 		(uuid "3d72e25d-8d2e-5d08-9e94-5ddbff74278a")
-		(at 131 139.5)
+		(at 134.5 141)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R28"
@@ -33028,7 +33039,7 @@
 		(locked yes)
 		(layer "B.Cu")
 		(uuid "3ea06ce4-bfd4-5d9c-ac07-c516397058d7")
-		(at 165.5 112)
+		(at 165.5 116)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R15"
@@ -33644,7 +33655,7 @@
 		(locked yes)
 		(layer "B.Cu")
 		(uuid "406f67cb-6ded-5e83-b980-f103fb9a5c50")
-		(at 158.5 102.5)
+		(at 160 126)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R11"
@@ -35030,7 +35041,7 @@
 		(locked yes)
 		(layer "B.Cu")
 		(uuid "4c14647c-a181-5bc5-b706-237e06ee77e4")
-		(at 160 126)
+		(at 162 101.5)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R9"
@@ -36724,7 +36735,7 @@
 		(locked yes)
 		(layer "B.Cu")
 		(uuid "5c0a0c8f-357f-52b7-8ec9-a7b409c035b6")
-		(at 166 107)
+		(at 162 103.5)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R21"
@@ -38478,7 +38489,7 @@
 		(locked yes)
 		(layer "B.Cu")
 		(uuid "712a83bc-ebe0-52c7-b57b-5d122eee4a73")
-		(at 162.5 106)
+		(at 165 114)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R12"
@@ -38493,7 +38504,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "0R DNP"
+		(property "Value" "0R"
 			(at 0 -1.43 180)
 			(layer "B.Fab")
 			(uuid "6c1211c3-4cad-551d-8e49-00930351dc26")
@@ -38543,7 +38554,7 @@
 			)
 		)
 		(path "/bc8a17bd-301f-5fb2-8cc5-b795d462405b/99353133-d3af-590f-9b48-0f35765c89b3/336804a3-17a9-5f7c-8e6f-6f7f527434d9")
-		(attr smd dnp)
+		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -39556,7 +39567,7 @@
 		(locked yes)
 		(layer "B.Cu")
 		(uuid "7ce2f1d5-01a7-520d-95ad-56ab3031cbdc")
-		(at 165 114)
+		(at 157 128)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R10"
@@ -44437,7 +44448,7 @@
 		(locked yes)
 		(layer "B.Cu")
 		(uuid "a761f7da-897e-572a-8b51-c6c08adc0e21")
-		(at 134.5 141)
+		(at 131 139.5)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R29"
@@ -48287,7 +48298,7 @@
 		(locked yes)
 		(layer "B.Cu")
 		(uuid "c8663dce-e30e-5731-845f-71fdf617d097")
-		(at 152.5 101.5)
+		(at 158.5 102.5)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R13"
@@ -50138,7 +50149,7 @@
 		(locked yes)
 		(layer "B.Cu")
 		(uuid "d65e2aa2-7207-582c-897b-95f0b4a5bdb4")
-		(at 165 109)
+		(at 153 130.5)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R17"
@@ -51524,7 +51535,7 @@
 		(locked yes)
 		(layer "B.Cu")
 		(uuid "e5abb8bd-4db1-53db-994f-00a3a2352a0c")
-		(at 153.5 132.5)
+		(at 152.5 101.5)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R20"
@@ -55582,7 +55593,7 @@
 		(locked yes)
 		(layer "B.Cu")
 		(uuid "fcec2c6a-15b3-5397-baf2-7de30e436bd9")
-		(at 156.5 130)
+		(at 165 109)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R18"

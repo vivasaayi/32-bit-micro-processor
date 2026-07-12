@@ -58,8 +58,9 @@ route, timing, and bitstream packing passed with these reported margins:
 2. Run the Lattice Power Calculator using the intended fabric, HDMI, FTDI,
    SFP+, PMOD, and startup assumptions. Use its result to review each buck,
    the 5 V branch, cable capability, and thermal margin.
-3. Obtain written Lattice support guidance for unused DCU supply treatment.
-   Do not choose a DNP strap population from conflicting documents alone.
+3. Apply and independently review the unused-DCU assembly override from
+   Lattice Hardware Checklist `FPGA-TN-02038-2.1`: populate R8 and R12; leave
+   R9-R11 and R13-R23 DNP.
 4. Build and prove the minimal DCUA loopback bitstream before routing the SFP+
    channel for fabrication.
 5. Audit every non-generic connector and package land pattern against its

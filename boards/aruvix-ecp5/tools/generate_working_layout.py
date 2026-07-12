@@ -72,6 +72,21 @@ CORRIDOR_RECOMMENDATIONS = {
 }
 DECOUPLING_TARGET_MAX_MM = 2.0
 DECOUPLING_REVIEW_MAX_MM = 3.0
+U1_ENVELOPE_3D_MODEL = (
+    "${KICAD10_3DMODEL_DIR}/Package_BGA.3dshapes/"
+    "FCPBGA-780_23x23mm_Layout28x28_P0.8mm.step"
+)
+P0_MODEL_OVERRIDES = {
+    "J1": "${KIPRJMOD}/../AruviX_ECP5.3dshapes/SFP_Cage_Envelope_50x14.5x10.4mm.wrl",
+    "J5": "${KICAD10_3DMODEL_DIR}/Connector_Card.3dshapes/microSD_HC_Hirose_DM3D-SF.step",
+    "J6": "${KICAD10_3DMODEL_DIR}/Connector_USB.3dshapes/USB_A_Molex_67643_Horizontal.step",
+    "L1": "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Coilcraft_XAL4020-XXX.step",
+    "L2": "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Coilcraft_XAL4020-XXX.step",
+    "L3": "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Coilcraft_XAL4020-XXX.step",
+    "U9": "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-38-1EP_4x6mm_P0.4mm_EP2.65x4.65mm.step",
+    "Y1": "${KICAD10_3DMODEL_DIR}/Crystal.3dshapes/Crystal_SMD_3225-4Pin_3.2x2.5mm.step",
+    "Y3": "${KICAD10_3DMODEL_DIR}/Oscillator.3dshapes/Oscillator_SMD_SeikoEpson_SG210-4Pin_2.5x2.0mm.step",
+}
 
 
 def pair_definitions() -> list[dict]:
@@ -131,6 +146,35 @@ def footprint_box(footprint: pcbnew.FOOTPRINT) -> tuple[float, float, float, flo
         pcbnew.ToMM(box.GetRight()),
         pcbnew.ToMM(box.GetBottom()),
     )
+
+
+def ensure_u1_envelope_model(footprint: pcbnew.FOOTPRINT) -> None:
+    models = footprint.Models()
+    if any(model.m_Filename == U1_ENVELOPE_3D_MODEL for model in models):
+        return
+    model = pcbnew.FP_3DMODEL()
+    model.m_Filename = U1_ENVELOPE_3D_MODEL
+    models.append(model)
+
+
+def apply_p0_model_overrides(footprints: dict[str, pcbnew.FOOTPRINT]) -> None:
+    for reference, filename in P0_MODEL_OVERRIDES.items():
+        footprint = footprints[reference]
+        models = footprint.Models()
+        if len(models) != 1:
+            raise ValueError(f"{reference} must have exactly one 3D model slot")
+        model = models[0]
+        model.m_Filename = filename
+        if reference == "U9":
+            model.m_Rotation.z = 90.0
+        models[0] = model
+
+
+def validate_p0_model_overrides(footprints: dict[str, pcbnew.FOOTPRINT]) -> None:
+    for reference, filename in P0_MODEL_OVERRIDES.items():
+        models = footprints[reference].Models()
+        if len(models) != 1 or models[0].m_Filename != filename:
+            raise ValueError(f"{reference} P0 3D model override did not persist")
 
 
 def boxes_overlap(
@@ -1830,6 +1874,7 @@ def validate_working_layout(
     sites: dict[str, tuple[float, float]],
 ) -> None:
     footprints = {footprint.GetReference(): footprint for footprint in board.GetFootprints()}
+    validate_p0_model_overrides(footprints)
     u1 = footprints["U1"]
     pads = {pad.GetNumber(): pad for pad in u1.Pads()}
     items = list(board.GetTracks())
@@ -2407,13 +2452,40 @@ def write_reports(
                 "forward-checked search nodes; the deepest partial placement contained",
                 "24 capacitors. The canonical board therefore remains unchanged.",
                 "",
+                "The follow-on option study uses Lattice's preferred 0201 package with",
+                "ordinary vias and compares it with 0402 filled/capped via-in-pad. Both",
+                "options improve individual feasibility, but the bounded direct-per-ball",
+                "global search still exhausts its node budget. This identifies the unique",
+                "direct trace from every capacitor to one assigned ball dogbone as the",
+                "limiting assumption. The next trial must preserve the 57-capacitor count",
+                "while evaluating short local plane-coupled clusters and their spreading",
+                "inductance.",
+                "",
+                "The separate plane-coupled cluster trial places all 57 preferred 0201",
+                "capacitors without filled/capped vias and preserves the 12 provisional bulk",
+                "capacitors as collision obstacles. Its local pad-to-via stubs are 0.55 mm,",
+                "but assigned ball-dogbone to rail-via spreading distances range from about",
+                "9 mm to 29 mm. This is a geometric fallback, not an electrically approved",
+                "bypass layout. A localized 0201 filled/capped or stacked-microvia comparison",
+                "is required before deciding whether to extend the L4 regions to the",
+                "perimeter clusters.",
+                "",
+                "The localized advanced-via study compares a filled/capped assigned rail",
+                "through-via plus blind GND microvia against a fully stacked B.Cu-L5-L4",
+                "power microvia. Direct geometry is individually available for 55/57",
+                "capacitors, while stacked geometry is individually available for all 57.",
+                "The combined global search nevertheless reaches only 27/57 before its",
+                "250,000-node bound, with the current +1V2/+3V3 L4 partition limiting clean",
+                "slot capacity. No HDI topology is promoted to the canonical board.",
+                "",
                 "## Next routing gates",
                 "",
                 "- Fill and visually inspect the provisional zones in KiCad after each",
                 "  routing or placement change.",
-                "- Compare a filled/capped capacitor-pad via trial against selective",
-                "  0201 substitution for the constrained bypass sites; do not promote",
-                "  either option before assembly and fabricator review.",
+                "- Redesign the local L4 +1V2/+3V3 region partition, then repeat the",
+                "  localized 0201 advanced-via packing search.",
+                "- Do not promote the perimeter cluster or an advanced-via process before",
+                "  PDN, assembly, and fabricator review.",
                 "- Route regulator switch loops before board-level signal routing.",
                 "",
                 "Per-ball paired-via geometry is recorded in `controlled-pair-egress.csv`.",
@@ -2447,7 +2519,9 @@ def generate() -> int:
     board = pcbnew.LoadBoard(str(INPUT))
     hdmi_bank_rows = apply_hdmi_lane_bank(board)
     footprints = {footprint.GetReference(): footprint for footprint in board.GetFootprints()}
+    apply_p0_model_overrides(footprints)
     u1 = footprints["U1"]
+    ensure_u1_envelope_model(u1)
     pads = {pad.GetNumber(): pad for pad in u1.Pads()}
     with BALL_MAP.open(newline="", encoding="ascii") as source:
         ball_rows = {row["Ball"]: row for row in csv.DictReader(source)}

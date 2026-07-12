@@ -77,6 +77,9 @@ KICAD_PYTHON=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/
 "$KICAD_PYTHON" tools/generate_bga_escape_trial.py
 "$KICAD_PYTHON" tools/generate_power_escape_trial.py
 "$KICAD_PYTHON" tools/generate_working_layout.py
+"$KICAD_PYTHON" tools/audit_prototype0.py
+python3 tools/generate_prototype0_variants.py
+python3 simulation/run_power_tree_smoke.py
 make -C ../../fpga board-reva
 ```
 
@@ -193,6 +196,9 @@ provide cleaner power distribution and routing margin.
 - PMOD expansion contract: `expansion-plan.md`
 - Pre-layout release review: `prelayout-review.md`
 - BOM and prototype procurement review: `bom-review.md`
+- Prototype-0 staged build, simulation, release, and bring-up plan:
+  `prototype-0-plan.md`, with generated baseline status in
+  `prototype-0/readiness-report.md`
 
 ## Near-term gates
 
@@ -203,8 +209,9 @@ provide cleaner power distribution and routing margin.
       and bitstream packing on `um5g-85k/CABGA554/speed-8`.
 - [x] Route DCU0 channel 0 to one SFP+ cage; leave DCU0 channel 1 unused and
       disable DCU1.
-- [ ] Obtain Lattice clarification on conflicting unused-DCU guidance before
-      schematic fabrication sign-off.
+- [x] Resolve the unused-DCU population from Lattice Hardware Checklist
+      `FPGA-TN-02038-2.1`: P0 populates R8 and R12 and leaves R9-R11/R13-R23
+      DNP; retain the straps for assembly visibility and independent review.
 - [ ] Prove a minimal DCUA 1.25 Gb/s loopback design with the open-source flow.
 - [ ] Review provisional board I/O against connector placement, then freeze the
       rev-A LPF for schematic capture.

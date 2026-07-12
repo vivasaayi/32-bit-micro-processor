@@ -11013,6 +11013,22 @@
 			)
 		)
 	)
+	(no_connect
+		(at 72.39 140.97)
+		(uuid "ed90724b-f41e-53e7-b183-3f3d8c247ce9")
+	)
+	(no_connect
+		(at 72.39 143.51000000000002)
+		(uuid "c70ab257-c25f-5e8b-af76-aae1aad2b5b4")
+	)
+	(no_connect
+		(at 156.20999999999998 138.43)
+		(uuid "420f7283-f71c-5430-84e8-b27a1b4d3003")
+	)
+	(no_connect
+		(at 156.20999999999998 140.97)
+		(uuid "bd29e7f6-9015-5726-9f4c-7cff0d8c1b13")
+	)
 	(global_label "SFP_TX_P"
 		(shape bidirectional)
 		(at 72.39 135.89000000000001 180)
@@ -11247,6 +11263,46 @@
 				)
 			)
 		)
+	)
+	(no_connect
+		(at 262.89 135.89000000000001)
+		(uuid "7bb62924-aa43-58bb-b159-b33156adcd27")
+	)
+	(no_connect
+		(at 262.89 138.43)
+		(uuid "0d212165-c764-5a25-9b31-5be202584eb5")
+	)
+	(no_connect
+		(at 262.89 140.97)
+		(uuid "4e06f5a4-2366-5831-87e0-08998bcccf11")
+	)
+	(no_connect
+		(at 262.89 143.51000000000002)
+		(uuid "d34866b4-352a-5cd3-bd03-3fdc76fb31a6")
+	)
+	(no_connect
+		(at 262.89 146.05)
+		(uuid "f97d5def-8524-51c5-b9d0-3d887a197d31")
+	)
+	(no_connect
+		(at 346.71000000000004 135.89000000000001)
+		(uuid "8f561cdf-6809-53ee-afe5-7c11c98310ed")
+	)
+	(no_connect
+		(at 346.71000000000004 138.43)
+		(uuid "99c54a0e-6176-5b4a-bee8-fd10e2d806a1")
+	)
+	(no_connect
+		(at 346.71000000000004 140.97)
+		(uuid "e50081a3-81b4-513b-8eae-335ac110500c")
+	)
+	(no_connect
+		(at 346.71000000000004 143.51000000000002)
+		(uuid "f6324b5c-cd14-536b-a665-0faeaf362373")
+	)
+	(no_connect
+		(at 346.71000000000004 146.05)
+		(uuid "e41ed562-a8f6-558a-9cd4-6171494a2b1f")
 	)
 	(text "DCU0 CHANNEL-0 POPULATED SUPPLY FILTERS"
 		(exclude_from_sim no)
@@ -14112,7 +14168,7 @@
 		(color 0 0 0 0)
 		(uuid "925d66c4-61e3-5043-8a0f-788acdc1bd42")
 	)
-	(text "UNUSED DCU OPTIONS - BOTH STRAPS DNP"
+	(text "UNUSED DCU OPTIONS - P0 POPULATES R8/R12 ONLY"
 		(exclude_from_sim no)
 		(at 225 60.96 0)
 		(effects
@@ -14165,7 +14221,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "4e345e21-6ac3-5553-8083-30638dbf0890")
 		(property "Reference" "R8"
 			(at 269.24 69.85000000000001 0)
@@ -14177,7 +14233,7 @@
 				)
 			)
 		)
-		(property "Value" "0R DNP"
+		(property "Value" "0R"
 			(at 269.24 72.39 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14209,7 +14265,7 @@
 				)
 			)
 		)
-		(property "Description" "DNP power option for DCU0 channel 1 VCCHTX; mutually exclusive with R9"
+		(property "Description" "P0 populated power strap for DCU0 channel 1 VCCHTX; mutually exclusive with R9"
 			(at 266.7 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -14369,6 +14425,88 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "bc6cb4d5-87da-5a61-9858-ded33d6c53a4")
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 243.84 76.2 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "fba33c15-124e-5111-849f-12f4a93b0885")
+		(property "Reference" "#FLG40"
+			(at 246.38 69.85000000000001 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 246.38 72.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 243.84 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 243.84 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "P0 populated-strap ERC marker for DCU0_CH1_TX_OPTION"
+			(at 243.84 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6d4d0ab8-18f2-5939-8343-8d376c055411")
+		)
+		(instances
+			(project "aruvix-ecp5"
+				(path "/bc8a17bd-301f-5fb2-8cc5-b795d462405b/99353133-d3af-590f-9b48-0f35765c89b3"
+					(reference "#FLG40")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(junction
+		(at 243.84 76.2)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "9e27773f-1e66-5e74-91d0-258cc1105e3c")
 	)
 	(global_label "DCU0_CH1_RX_OPTION"
 		(shape bidirectional)
@@ -14657,7 +14795,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "336804a3-17a9-5f7c-8e6f-6f7f527434d9")
 		(property "Reference" "R12"
 			(at 269.24 100.33000000000001 0)
@@ -14669,7 +14807,7 @@
 				)
 			)
 		)
-		(property "Value" "0R DNP"
+		(property "Value" "0R"
 			(at 269.24 102.87 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14701,7 +14839,7 @@
 				)
 			)
 		)
-		(property "Description" "DNP power option for DCU1 VCCA1; mutually exclusive with R13"
+		(property "Description" "P0 populated power strap for DCU1 VCCA1; mutually exclusive with R13"
 			(at 266.7 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -14861,6 +14999,88 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "05d6b554-9c3e-5800-a2b3-e90ff7eaf116")
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 243.84 106.68 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "90aa7411-244b-5b08-8a8b-6e54db0953f1")
+		(property "Reference" "#FLG42"
+			(at 246.38 100.33000000000001 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 246.38 102.87 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 243.84 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 243.84 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "P0 populated-strap ERC marker for DCU1_VCCA_OPTION"
+			(at 243.84 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "cb892be9-fc01-5571-a5e2-8a10c4b279a6")
+		)
+		(instances
+			(project "aruvix-ecp5"
+				(path "/bc8a17bd-301f-5fb2-8cc5-b795d462405b/99353133-d3af-590f-9b48-0f35765c89b3"
+					(reference "#FLG42")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(junction
+		(at 243.84 106.68)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "2fb41856-2bea-552b-8f7a-e65292fac372")
 	)
 	(global_label "DCU1_VCCAUXA_OPTION"
 		(shape bidirectional)
