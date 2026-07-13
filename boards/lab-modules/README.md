@@ -11,7 +11,9 @@ The fifth module line, with two jobs:
    breadboards). Highest return-on-investment boards in the whole catalog
    for adoption.
 
-Status: **Planning.** Directory naming: `axl-<catalog##>-<function>`
+Status: **schematic capture complete — all 9 modules ERC 0/0 (--severity-all),
+netlist-membership verified; review findings applied (dual-PMOD scope,
+fixed-direction Arduino adapter, Grove header stand-in).** Directory naming: `axl-<catalog##>-<function>`
 (AXL = AruviX Lab). Part picks verified against stock KiCad 9 libraries.
 
 ## Catalog — 9 modules in 2 categories

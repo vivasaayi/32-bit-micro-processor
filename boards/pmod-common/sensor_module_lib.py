@@ -115,8 +115,18 @@ def embedded_symbol(library: str, name: str, lib_id: str | None = None) -> str:
         parent = parent.replace(f'"{parent_name}', f'"{name}')
         parent_props = _property_blocks(parent)
         child_props = _property_blocks(block)
+        # KiCad's LIB_SYMBOL::Flatten() keeps the PARENT's mandatory field
+        # when the derived symbol's value is empty (e.g. MAX3485's empty
+        # child Footprint vs its parent's SOIC-8); match that rule.
+        mandatory = {"Reference", "Value", "Footprint", "Datasheet", "Description"}
         for prop_name, prop_block in child_props.items():
             if prop_name in parent_props:
+                child_value = re.match(
+                    r'\t\t\(property "[^"]+"\s+"((?:[^"\\]|\\.)*)"', prop_block
+                )
+                if (prop_name in mandatory and child_value
+                        and child_value.group(1) == ""):
+                    continue
                 parent = parent.replace(parent_props[prop_name], prop_block, 1)
         extras = [pb for pn, pb in child_props.items() if pn not in parent_props]
         if extras:

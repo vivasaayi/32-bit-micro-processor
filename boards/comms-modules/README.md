@@ -6,7 +6,9 @@ with a human — this line puts the project on a network. It spans the
 pragmatic path (offloaded controllers that just work) and the flagship path
 (build the MAC/protocol engine in fabric).
 
-Status: **Planning.** Directory naming: `axc-<catalog##>-<function>`
+Status: **schematic capture complete — all 8 modules ERC 0/0 (--severity-all),
+netlist-membership verified; Ethernet designs cross-checked against the
+WIZnet reference schematic and Microchip LAN8720A checklist.** Directory naming: `axc-<catalog##>-<function>`
 (AXC = AruviX Comms). All primary part picks verified against the stock
 KiCad 9 libraries; exceptions in the deferred section.
 

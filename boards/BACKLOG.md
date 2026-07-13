@@ -53,6 +53,7 @@ next design batch.
 
 Consolidated from the per-line deferred tables — recheck each KiCad release:
 
+Mini-DIN-6 footprint (PS/2, axo-016 ships as pigtail carrier until then),
 LTR390 (UV), SGP40 (VOC), AMG8833 / MLX90640 (thermal), AS5600 (magnetic
 encoder), DRV8874/8876 (current-regulated motor driver), DRV83xx gate
 drivers (high-power BLDC), ST7735 (TFT), TM1637 (7-seg driver — low
