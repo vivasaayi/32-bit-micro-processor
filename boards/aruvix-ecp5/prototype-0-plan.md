@@ -118,6 +118,12 @@ Exit: a reviewable schematic, PCB, 3D view, and reproducible audit report.
   25 MHz clock path and the U1-to-R73-to-D15 LED0 path. All generated copper is
   clearance-audited and closes exactly four ratsnest edges; SPI flash,
   recovery JTAG, PROGRAMN, INITN, DONE, and canonical promotion remain open.
+- A generated minimum-boot phase-2 trial closes all seven Master-SPI flash
+  nets, including R40 and the six required signal pulls, for 13 additional
+  ratsnest edges. Its ten generated vias and routed copper pass the all-layer
+  clearance audit. CS and MCLK provisionally use In4.Cu while In1.Cu remains
+  the solid primary ground plane; return-path redesign or approval, recovery
+  JTAG, configuration controls and straps, and canonical promotion remain open.
 - A separate U9 thermal trial validates nine GND-pad vias and six isolated
   DRAIN-pad vias; paste, tenting, and bottom-copper review remain open.
 - A filled local PPHV trial connects U9 and all three protected-output

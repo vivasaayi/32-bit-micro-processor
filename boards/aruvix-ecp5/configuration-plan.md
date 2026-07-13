@@ -34,6 +34,12 @@ rail as VCCIO8.
 The PROGRAM pushbutton pulls PROGRAMN low. It must only be used after all FPGA
 power rails are stable.
 
+The generated minimum-boot phase-2 trial connects the complete Master-SPI bus,
+R40, and all six signal pull resistors. The trial closes 13 ratsnest edges and
+passes its exact all-layer clearance audit. CS and MCLK currently cross the
+secondary In4.Cu ground pour; In1.Cu remains solid, but return-path review and
+canonical-layout promotion are required before fabrication.
+
 ## Recovery header
 
 The direct 2x5 header remains usable without the FT2232H:
