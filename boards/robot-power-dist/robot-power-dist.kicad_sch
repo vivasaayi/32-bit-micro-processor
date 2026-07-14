@@ -1,0 +1,7333 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "61d41c9f-c65c-583a-b618-4e5bacb5cd56")
+	(paper "A3")
+	(title_block
+		(title "AruviX Robot Power Distribution Board")
+		(date "2026-07-14")
+		(rev "0.1-schematic")
+		(company "AruviX Platform")
+		(comment 1 "Robot power distribution: VBAT master gate + 4 fused, INA226-monitored channels")
+		(comment 2 "Power ON requires: NC e-stop loop closed AND host EN high - anything else = OFF")
+		(comment 3 "SAFETY-THEMED POWER GATING - NOT A CERTIFIED SAFETY DEVICE")
+		(comment 4 "NOT RELEASED: ERC/DRC and design-review checklist must pass first")
+	)
+	(lib_symbols
+	(symbol "AruviX_Power_Dist:DMP4015SSS"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "Q" (at -10.16 -13.97 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "DMP4015SSS" (at 0 -13.97 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Package_SO:SO-8_3.9x4.9mm_P1.27mm" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMP4015SSS.pdf" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "40 V low-resistance P-channel MOSFET, SO-8" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(symbol "DMP4015SSS_0_1"
+			(rectangle (start -10.16 -10.16) (end 10.16 10.16) (stroke (width 0.254) (type default)) (fill (type background)))
+		)
+		(symbol "DMP4015SSS_1_1"
+			(pin passive line
+				(at -15.24 -5.08 0)
+				(length 5.08)
+				(name "S" (effects (font (size 1.016 1.016))))
+				(number "1" (effects (font (size 1.016 1.016))))
+			)
+			(pin passive line
+				(at -15.24 -5.08 0)
+				(length 5.08)
+				(hide yes)
+				(name "S" (effects (font (size 1.016 1.016))))
+				(number "2" (effects (font (size 1.016 1.016))))
+			)
+			(pin passive line
+				(at -15.24 -5.08 0)
+				(length 5.08)
+				(hide yes)
+				(name "S" (effects (font (size 1.016 1.016))))
+				(number "3" (effects (font (size 1.016 1.016))))
+			)
+			(pin input line
+				(at -15.24 5.08 0)
+				(length 5.08)
+				(name "G" (effects (font (size 1.016 1.016))))
+				(number "4" (effects (font (size 1.016 1.016))))
+			)
+			(pin passive line
+				(at 15.24 -5.08 180)
+				(length 5.08)
+				(name "D" (effects (font (size 1.016 1.016))))
+				(number "5" (effects (font (size 1.016 1.016))))
+			)
+			(pin passive line
+				(at 15.24 -5.08 180)
+				(length 5.08)
+				(hide yes)
+				(name "D" (effects (font (size 1.016 1.016))))
+				(number "6" (effects (font (size 1.016 1.016))))
+			)
+			(pin passive line
+				(at 15.24 -5.08 180)
+				(length 5.08)
+				(hide yes)
+				(name "D" (effects (font (size 1.016 1.016))))
+				(number "7" (effects (font (size 1.016 1.016))))
+			)
+			(pin passive line
+				(at 15.24 -5.08 180)
+				(length 5.08)
+				(hide yes)
+				(name "D" (effects (font (size 1.016 1.016))))
+				(number "8" (effects (font (size 1.016 1.016))))
+			)
+		)
+		(embedded_fonts no)
+	)
+		(symbol "Transistor_FET:2N7002"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "Q"
+				(at 5.08 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "2N7002"
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+				(at 5.08 -1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+					(justify left)
+				)
+			)
+			(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF"
+				(at 5.08 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Description" "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "N-Channel Switching MOSFET"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "SOT?23*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "2N7002_0_1"
+				(polyline
+					(pts
+						(xy 0.254 1.905) (xy 0.254 -1.905)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.254 0) (xy -2.54 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 2.286) (xy 0.762 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 0.508) (xy 0.762 -0.508)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -1.27) (xy 0.762 -2.286)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 1.651 0)
+					(radius 2.794)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 2.54) (xy 2.54 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.54 1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 2.54 -1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.921 0.381) (xy 3.683 0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "2N7002_1_1"
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "G"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "S"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "D"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Sensor_Energy:INA226"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at -6.35 11.43 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "INA226"
+				(at 3.81 11.43 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Package_SO:TSSOP-10_3x3mm_P0.5mm"
+				(at 20.32 -11.43 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ina226.pdf"
+				(at 8.89 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "High-Side or Low-Side Measurement, Bi-Directional Current and Power Monitor (0-36V) with I2C Compatible Interface, TSSOP-10 (Texas DGS0010A / VSSOP)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "ADC I2C 16-Bit Oversampling Current Shunt"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "*TSSOP*3x3mm?P0.5mm*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "INA226_0_1"
+				(rectangle
+					(start 7.62 10.16)
+					(end -7.62 -10.16)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "INA226_1_1"
+				(pin input line
+					(at 10.16 7.62 180)
+					(length 2.54)
+					(name "A1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 10.16 5.08 180)
+					(length 2.54)
+					(name "A0"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin open_collector line
+					(at 10.16 -7.62 180)
+					(length 2.54)
+					(name "~{Alert}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 10.16 0 180)
+					(length 2.54)
+					(name "SDA"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 10.16 -2.54 180)
+					(length 2.54)
+					(name "SCL"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 12.7 270)
+					(length 2.54)
+					(name "VS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 -12.7 90)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -10.16 7.62 0)
+					(length 2.54)
+					(name "Vbus"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -10.16 -5.08 0)
+					(length 2.54)
+					(name "Vin-"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -10.16 -2.54 0)
+					(length 2.54)
+					(name "Vin+"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Connector_Generic:Conn_01x02"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x02"
+				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x02_1_1"
+				(rectangle
+					(start -1.27 1.27)
+					(end 1.27 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Connector_Generic:Conn_01x04"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x04"
+				(at 0 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x04_1_1"
+				(rectangle
+					(start -1.27 3.81)
+					(end 1.27 -6.35)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Jumper:SolderJumper_2_Bridged"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "JP"
+				(at 0 2.032 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SolderJumper_2_Bridged"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 -6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Solder Jumper, 2-pole, closed/bridged"
+				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "solder jumper SPST"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "SolderJumper*Bridged*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SolderJumper_2_Bridged_0_1"
+				(rectangle
+					(start -0.508 0.508)
+					(end 0.508 -0.508)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.254 1.016) (xy -0.254 -1.016)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -0.254 -1.016)
+					(mid -1.2656 0)
+					(end -0.254 1.016)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(arc
+					(start 0.254 1.016)
+					(mid 1.2656 0)
+					(end 0.254 -1.016)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.254 1.016) (xy 0.254 -1.016)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "SolderJumper_2_Bridged_1_1"
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 3.81)
+					(name "B"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:C"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C"
+				(at 0.635 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Unpolarized capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "C_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_0_1"
+				(polyline
+					(pts
+						(xy -2.032 0.762) (xy 2.032 0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.032 -0.762) (xy 2.032 -0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "C_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:Fuse"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "F"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Fuse"
+				(at -1.905 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Fuse"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "fuse"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "*Fuse*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Fuse_0_1"
+				(rectangle
+					(start -0.762 -2.54)
+					(end 0.762 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54) (xy 0 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Fuse_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:LED"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "LED"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Light emitting diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Pins" "1=K 2=A"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "LED diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "LED* LED_SMD:* LED_THT:*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "LED_0_1"
+				(polyline
+					(pts
+						(xy -3.048 -0.762) (xy -4.572 -2.286) (xy -3.81 -2.286) (xy -4.572 -2.286) (xy -4.572 -1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 -0.762) (xy -3.302 -2.286) (xy -2.54 -2.286) (xy -3.302 -2.286) (xy -3.302 -1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 0) (xy 1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 -1.27) (xy -1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.27) (xy 1.27 1.27) (xy -1.27 0) (xy 1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "LED_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:D_Zener"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "D_Zener"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Zener diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "D_Zener_0_1"
+				(polyline
+					(pts
+						(xy -1.27 -1.27) (xy -1.27 1.27) (xy -0.762 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 0) (xy -1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.27) (xy 1.27 1.27) (xy -1.27 0) (xy 1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "D_Zener_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "power:PWR_FLAG"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#FLG"
+				(at 0 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "PWR_FLAG"
+				(at 0 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Special symbol for telling ERC where power comes from"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "flag power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_0"
+				(pin power_out line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_1"
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(text "MASTER GATE (AXA-012 TOPOLOGY, SCALED UP)"
+		(exclude_from_sim no)
+		(at 20.32 17.78 0)
+		(effects
+			(font (size 2.5 2.5)
+				(bold yes))
+			(justify left bottom)
+		)
+		(uuid "4964291a-d950-54fb-89e4-2eed0715f0ab")
+	)
+	(text "VBAT arrives from battery-power-input/ (6.4-12.6 V, 2S/3S LiPo) ALREADY fused and\nreverse-protected on that board. Q1+Q2 (2x DMP4015SSS, -40 V, -9.1 A rated each) pass\nVBAT to VDIST only while the gate is pulled low through the SERIES chain:\nR2 -> NC e-stop loop (J2) -> Q3 (2N7002) -> GND. Loop closed AND EN high = ON;\nloop open OR EN low/host unpowered (R3) = OFF. Combinational hardware: the\nno-auto-relatch rule is a FABRIC contract (latch a GATE_STATUS drop, demand an EN toggle).\nPARALLEL-FET CAVEAT: Rds(on) (7 mOhm typ / 11 mOhm max at Vgs=-10 V) is not matched\nbetween parts, so static sharing is unequal; the positive Rds tempco self-balances but\nbudget ~5 A per FET comfort zone -> ~8 A combined with margin."
+		(exclude_from_sim no)
+		(at 20.32 30.48 0)
+		(effects
+			(font (size 1.25 1.25))
+			(justify left bottom)
+		)
+		(uuid "f519131f-4cf9-564d-9e28-8d3bbf87e4b5")
+	)
+	(text "NOT A CERTIFIED SAFETY DEVICE. Teaching/prototype power gating: no redundancy, no\nmonitored contacts, no rated stop category. Never make a person's safety depend on it.\nPairs with axa-012-estop and the same fabric supervision contract."
+		(exclude_from_sim no)
+		(at 20.32 48.26 0)
+		(effects
+			(font (size 1.4 1.4)
+				(bold yes))
+			(justify left bottom)
+		)
+		(uuid "59c9d504-b808-5eb1-a462-0f92a29ae501")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 38.1 63.5 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "2db2a0d9-3315-55bf-af18-510b94fe9117")
+		(property "Reference" "J1"
+			(at 40.64 58.42 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "VBAT IN 6.4-12.6V"
+			(at 40.64 60.96 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+			(at 38.1 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 38.1 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Battery rail input from battery-power-input/ (fused + reverse-protected there): 1 VBAT, 2 GND"
+			(at 38.1 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Phoenix Contact"
+			(at 38.1 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "TBD: MKDS 1,5/2-5,08 or equivalent"
+			(at 38.1 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "6074482f-6ecf-5711-8319-0b89891bc47c")
+		)
+		(pin "2"
+			(uuid "e6438a49-074a-5405-b661-ad6eb59726b0")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "J1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VBAT"
+		(at 33.02 63.5 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "3f9bd549-64c6-5eb0-ac85-3cae673920f0")
+	)
+	(label "GND"
+		(at 33.02 66.04 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "01b68408-f4dc-5552-8fff-b05d5f71618f")
+	)
+	(symbol
+		(lib_id "AruviX_Power_Dist:DMP4015SSS")
+		(at 91.44 63.5 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8245ea69-5dc3-55a4-9d54-1950b7b165de")
+		(property "Reference" "Q1"
+			(at 93.98 58.42 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "DMP4015SSS-13"
+			(at 93.98 60.96 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Package_SO:SO-8_3.9x4.9mm_P1.27mm"
+			(at 91.44 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMP4015SSS.pdf"
+			(at 91.44 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "P-channel MOSFET -40 V -9.1 A, SO-8, high-side master gate (parallel pair)"
+			(at 91.44 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Diodes Incorporated"
+			(at 91.44 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "DMP4015SSS-13"
+			(at 91.44 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "7ca393da-fe26-5ede-8930-04fc58fd13fd")
+		)
+		(pin "2"
+			(uuid "6688ba36-8ed7-526f-ae7d-6ff857f4639c")
+		)
+		(pin "3"
+			(uuid "103289c4-7b01-5832-9035-dcaa1780aa11")
+		)
+		(pin "4"
+			(uuid "8ad1e784-5724-5942-a949-4db77deec261")
+		)
+		(pin "5"
+			(uuid "129d90db-9aea-571d-b86f-e276d2efbc36")
+		)
+		(pin "6"
+			(uuid "a42c58cc-7b69-5b56-9b64-13ffbad3d9e6")
+		)
+		(pin "7"
+			(uuid "75db37f3-b453-5244-8b86-2b4aff6a1fb8")
+		)
+		(pin "8"
+			(uuid "b77074c1-5256-55c2-9a59-de4a42f751f6")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "Q1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VBAT"
+		(at 76.2 68.58 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "36331345-3f64-5773-96a2-3dae4b6e7d5c")
+	)
+	(label "PGATE"
+		(at 76.2 58.42 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "6fd1ef77-8d6a-5621-a547-1e09fc829579")
+	)
+	(label "VDIST"
+		(at 106.68 68.58 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "5af23c44-c565-5183-ac0f-feac1969d372")
+	)
+	(symbol
+		(lib_id "AruviX_Power_Dist:DMP4015SSS")
+		(at 91.44 91.44 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "fd6aa972-44d7-5e48-9992-0bc41d4c7172")
+		(property "Reference" "Q2"
+			(at 93.98 86.36 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "DMP4015SSS-13"
+			(at 93.98 88.9 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Package_SO:SO-8_3.9x4.9mm_P1.27mm"
+			(at 91.44 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMP4015SSS.pdf"
+			(at 91.44 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "P-channel MOSFET -40 V -9.1 A, SO-8, high-side master gate (parallel pair)"
+			(at 91.44 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Diodes Incorporated"
+			(at 91.44 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "DMP4015SSS-13"
+			(at 91.44 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "1ad62261-030c-5f36-9633-3c35ad2a8e5a")
+		)
+		(pin "2"
+			(uuid "ba653f68-f6c7-50e1-b8f4-2527c6342c68")
+		)
+		(pin "3"
+			(uuid "480df96a-83a6-542f-a0ec-0763df8d67e6")
+		)
+		(pin "4"
+			(uuid "ea689077-16b3-53a8-b43f-01024aa75372")
+		)
+		(pin "5"
+			(uuid "d1724769-4c38-51a5-8085-2b053ed31f24")
+		)
+		(pin "6"
+			(uuid "59984d49-3637-5420-83a6-4dccc41414a6")
+		)
+		(pin "7"
+			(uuid "e2a3c3b8-b9ca-5c89-9c20-d2b2bbf4b038")
+		)
+		(pin "8"
+			(uuid "c5e9919d-227c-5db8-a69d-33a269e37798")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "Q2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VBAT"
+		(at 76.2 96.52 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "45b0383b-0ede-574f-ac9f-7563cd86b7cb")
+	)
+	(label "PGATE"
+		(at 76.2 86.36 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "4cb0b63b-5c52-5904-8b11-d072b4cc7f45")
+	)
+	(label "VDIST"
+		(at 106.68 96.52 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "eaae2d7f-0a38-5aea-944a-7a1a5c9c664b")
+	)
+	(symbol
+		(lib_id "Transistor_FET:2N7002")
+		(at 91.44 116.84 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a39b45d1-68b8-5356-9b47-ecd9d3b98359")
+		(property "Reference" "Q3"
+			(at 93.98 111.76 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "2N7002"
+			(at 93.98 114.3 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 91.44 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/2n7002-d.pdf"
+			(at 91.44 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "N-channel MOSFET 60 V 115 mA, SOT-23, EN gate switch"
+			(at 91.44 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "onsemi"
+			(at 91.44 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "2N7002LT1G"
+			(at 91.44 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "a13c5123-2cd2-5fbe-8ad1-ed322be8ca03")
+		)
+		(pin "2"
+			(uuid "a0b111d0-a688-5b03-a92e-68a05f079b54")
+		)
+		(pin "3"
+			(uuid "58f70b3e-53fc-5cd2-800f-4498d5a63563")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "Q3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "EN"
+		(at 86.36 116.84 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "ffa840dd-349a-5dd0-8bba-e00d504b07e2")
+	)
+	(label "GND"
+		(at 93.98 121.92 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "5090f835-7e88-5f7a-b2a8-1f3509a33256")
+	)
+	(label "LOOP_B"
+		(at 93.98 111.76 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "80f305ba-39b7-5d74-9c1f-21457236a85d")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 152.4 63.5 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8f7855d3-886b-5d37-8321-17f35280ac10")
+		(property "Reference" "J2"
+			(at 154.94 58.42 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "E-STOP LOOP (NC)"
+			(at 154.94 60.96 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+			(at 152.4 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 152.4 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Normally-closed e-stop loop: wire an NC mushroom button (or chain) across 1-2; fit a wire link (jumper) when unused - the board ships OFF until the loop is closed"
+			(at 152.4 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Phoenix Contact"
+			(at 152.4 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "TBD: MKDS 1,5/2-5,08 or equivalent"
+			(at 152.4 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "66daf438-b51f-5a76-9c1c-d6242db33bfc")
+		)
+		(pin "2"
+			(uuid "3730b0ed-198d-51ed-b3ff-3176d0507655")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "J2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "LOOP_A"
+		(at 147.32 63.5 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "2ccfde42-d662-5702-898c-1243ac930ab8")
+	)
+	(label "LOOP_B"
+		(at 147.32 66.04 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "41804e27-6d2b-5fc3-bb02-4ca9adb6ccbe")
+	)
+	(text "GATE NETWORK, EN PULL-DOWN, GATE_STATUS DIVIDER"
+		(exclude_from_sim no)
+		(at 20.32 129.54 0)
+		(effects
+			(font (size 2.5 2.5)
+				(bold yes))
+			(justify left bottom)
+		)
+		(uuid "34818400-4c1f-5e39-97a0-eabb4c1b8118")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 30.48 140.97 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "dde9463a-5b53-53f5-a223-996d43a53887")
+		(property "Reference" "R1"
+			(at 33.02 135.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "100k"
+			(at 33.02 138.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 30.48 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
+			(at 30.48 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Gate-source pull-up: master gate OFF unless the pull-down chain conducts"
+			(at 30.48 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 30.48 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-07100KL"
+			(at 30.48 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "0e83c30a-9f39-51d3-92e3-30a618545c6e")
+		)
+		(pin "2"
+			(uuid "7484fa8f-4f8b-5b5a-84f6-33c1338d169f")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "R1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VBAT"
+		(at 30.48 137.16 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "1bc35760-a4a8-598b-86eb-d91243fe4ba2")
+	)
+	(label "PGATE"
+		(at 30.48 144.78 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "51a6a9f5-05d2-5913-847b-b9ade3ee7c0a")
+	)
+	(symbol
+		(lib_id "Device:D_Zener")
+		(at 45.72 140.97 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3685439b-e9f5-5ff0-9396-60e3bc8df704")
+		(property "Reference" "D1"
+			(at 48.26 135.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "BZT52C10"
+			(at 48.26 138.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Diode_SMD:D_SOD-123"
+			(at 45.72 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/ds30084.pdf"
+			(at 45.72 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Gate-source zener clamp: Vsg <= 10 V (divider alone gives 0.909*VBAT = 11.5 V at 12.6 V)"
+			(at 45.72 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Diodes Inc."
+			(at 45.72 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "TBD: BZT52C10-7-F"
+			(at 45.72 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "602aec4b-b16c-56ed-b3a2-8527ac30ba4b")
+		)
+		(pin "2"
+			(uuid "04b4526c-19e2-5237-96e7-55984992702c")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "D1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VBAT"
+		(at 41.91 140.97 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "ce985431-9ef8-5ee0-8e34-2877ebced57d")
+	)
+	(label "PGATE"
+		(at 49.53 140.97 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "541d439d-77aa-5ab1-94af-6ad0fb83ef5f")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 60.96 140.97 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "336718f7-13cc-5d5c-8ea3-2a2080920cd3")
+		(property "Reference" "R2"
+			(at 63.5 135.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "10k"
+			(at 63.5 138.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 60.96 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
+			(at 60.96 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Gate series/divider resistor: with R1 sets Vsg = 0.909*VBAT before the clamp"
+			(at 60.96 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 60.96 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0710KL"
+			(at 60.96 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "74a9ba4d-9555-56cf-8c81-2a72582411ce")
+		)
+		(pin "2"
+			(uuid "7def4196-82af-55f4-bac0-b989c5580097")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "R2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "PGATE"
+		(at 60.96 137.16 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "57e31829-f92f-5a7b-8812-db1e412639ce")
+	)
+	(label "LOOP_A"
+		(at 60.96 144.78 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "a9c501e3-6716-5a74-aff0-671f69889bc9")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 76.2 140.97 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "92c1103b-d368-5afd-b8f5-fcf134d49379")
+		(property "Reference" "R3"
+			(at 78.74 135.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "10k"
+			(at 78.74 138.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 76.2 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
+			(at 76.2 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "EN pull-down: unpowered/unconfigured host = OUTPUT OFF"
+			(at 76.2 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 76.2 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0710KL"
+			(at 76.2 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "e47a812f-e20d-5048-a3d2-740a546b9da3")
+		)
+		(pin "2"
+			(uuid "ee5360ac-f11c-5361-a5c6-31ce6a3eb9eb")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "R3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "EN"
+		(at 76.2 137.16 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "528f8240-34c7-51de-8585-96a7fafdaa22")
+	)
+	(label "GND"
+		(at 76.2 144.78 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "a23c487e-14f0-52d6-9596-3ee57ac303aa")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 118.11 140.97 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a9de9601-0d9e-5d9a-b10d-d7f644c4492a")
+		(property "Reference" "R15"
+			(at 120.65 135.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "39k"
+			(at 120.65 138.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 118.11 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
+			(at 118.11 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "GATE_STATUS divider top, sized for 12.6 V (12.6*10/49 = 2.57 V at the tap); fit 18k for 2S-only systems, 100k for 24 V per axa-012"
+			(at 118.11 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 118.11 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0739KL"
+			(at 118.11 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "0b850eb2-b290-53a3-82fe-974532b8f350")
+		)
+		(pin "2"
+			(uuid "39e19bcc-798a-5a7d-adc5-2bd9c4c64863")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "R15")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VDIST"
+		(at 118.11 137.16 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "d1a7efff-3298-5601-a384-6f1884e7d843")
+	)
+	(label "ST_DIV"
+		(at 118.11 144.78 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "f4a2eee5-d6ab-55c8-b585-1b21af84e6b0")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 133.35 140.97 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "13d872a1-d0d9-55f6-b43d-7cdba58439d0")
+		(property "Reference" "R16"
+			(at 135.89 135.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "10k"
+			(at 135.89 138.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 133.35 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
+			(at 133.35 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "GATE_STATUS divider bottom: tap = VDIST*10/49, always < 3.3 V below 16 V rails"
+			(at 133.35 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 133.35 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0710KL"
+			(at 133.35 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "0c6dd11d-c2ca-57d8-9f14-c430538246d2")
+		)
+		(pin "2"
+			(uuid "dd63bf10-9f41-5fd0-8411-b8d04f455bb0")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "R16")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "ST_DIV"
+		(at 133.35 137.16 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "6a55aa96-6e6a-58d6-87d3-8637f84501ee")
+	)
+	(label "GND"
+		(at 133.35 144.78 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "ec5b4ea4-b585-5536-8386-3b24d1b74439")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 148.59 140.97 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "622518e3-8618-53a5-97d4-2cac9669899b")
+		(property "Reference" "R17"
+			(at 151.13 135.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "100R"
+			(at 151.13 138.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 148.59 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
+			(at 148.59 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Series protection on the board-driven GATE_STATUS line"
+			(at 148.59 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 148.59 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-07100RL"
+			(at 148.59 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "767ea14a-9c7d-58b1-8892-03f3c960aa8c")
+		)
+		(pin "2"
+			(uuid "ceec8183-8cf2-590a-bc45-7c6f91179037")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "R17")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "ST_DIV"
+		(at 148.59 137.16 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "9371a37d-7c62-579e-bbbe-c49237a2edfc")
+	)
+	(label "GATE_STATUS"
+		(at 148.59 144.78 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "0096b39f-2a65-5840-bcbe-4d14e860bff1")
+	)
+	(text "DISTRIBUTION CHANNELS: VDIST -> FUSE -> 20 mOhm SHUNT -> OUT"
+		(exclude_from_sim no)
+		(at 20.32 157.48 0)
+		(effects
+			(font (size 2.5 2.5)
+				(bold yes))
+			(justify left bottom)
+		)
+		(uuid "f7dd28ca-1981-54c0-9bae-a1f6f041c46a")
+	)
+	(text "INA226 full scale = 81.92 mV / 20 mOhm = 4.096 A per channel. Fuse ratings are\nLOAD-SPECIFIC (2 A fitted default): logic/servo rail 2 A, small gear motors 3 A,\ndrive motors up to 5 A (above 4.1 A the INA226 shunt reading saturates first).\nINA226 VS pins run from 3V3 (VS max 5.5 V) - shunt/bus inputs are 36 V-rated."
+		(exclude_from_sim no)
+		(at 20.32 170.18 0)
+		(effects
+			(font (size 1.25 1.25))
+			(justify left bottom)
+		)
+		(uuid "6bb4e472-d1a4-59f2-a131-aca92e63433d")
+	)
+	(symbol
+		(lib_id "Device:Fuse")
+		(at 30.48 186.69 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f5f37c33-bfae-5ad3-b83c-1322e1387ae6")
+		(property "Reference" "F1"
+			(at 33.02 181.61 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "2A"
+			(at 33.02 184.15 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Fuse:Fuse_1206_3216Metric"
+			(at 30.48 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 30.48 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 1 fuse, 1206 SMD, rating is load-specific (2 A default)"
+			(at 30.48 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Littelfuse"
+			(at 30.48 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "TBD: 0467002.NR (2 A, 1206 form; 0466 NANO2 needs a larger land)"
+			(at 30.48 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "243b5b39-a8cd-5da7-a67d-d36c4fc6a88f")
+		)
+		(pin "2"
+			(uuid "f5757b70-574b-5b05-8136-956062b95869")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "F1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VDIST"
+		(at 30.48 182.88 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "703338c8-731f-598b-817e-eadf6d402b4d")
+	)
+	(label "VF1"
+		(at 30.48 190.5 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "a571f776-12f8-52b3-94ec-353458dff70d")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 30.48 204.47 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3b604282-ab5a-52ad-a492-c0d6a380a241")
+		(property "Reference" "R4"
+			(at 33.02 199.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "20m 1% 1W"
+			(at 33.02 201.93 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_2512_6332Metric"
+			(at 30.48 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.vishay.com/docs/30100/wsl.pdf"
+			(at 30.48 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 1 current shunt, 2512: 4.096 A full scale at 81.92 mV"
+			(at 30.48 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Vishay"
+			(at 30.48 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "TBD-confirm: WSL2512R0200FEA18"
+			(at 30.48 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "11428abc-f171-5e93-a916-8ab680e2bf93")
+		)
+		(pin "2"
+			(uuid "d53246c0-6689-5cb1-8787-8d30f9b5d2c7")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "R4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VF1"
+		(at 30.48 200.66 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "27c4e45b-c25c-5124-8058-3ed7c3cb3b04")
+	)
+	(label "VOUT1"
+		(at 30.48 208.28 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "3bb12661-f76f-53d4-896e-701bb941c6fc")
+	)
+	(symbol
+		(lib_id "Sensor_Energy:INA226")
+		(at 60.96 210.82 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "43abf2dd-7bbd-529a-a50b-5caff64ed70a")
+		(property "Reference" "U1"
+			(at 63.5 205.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "INA226"
+			(at 63.5 208.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Package_SO:TSSOP-10_3x3mm_P0.5mm"
+			(at 60.96 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ina226.pdf"
+			(at 60.96 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 1 high-side monitor, I2C address 0x40 (A1=GND, A0=GND)"
+			(at 60.96 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 60.96 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "INA226AIDGSR"
+			(at 60.96 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "49918f5d-01bd-5ed4-941f-bba9e604a683")
+		)
+		(pin "2"
+			(uuid "b86cef48-ce94-5f5f-98c3-f4e990c102db")
+		)
+		(pin "3"
+			(uuid "6dbb18f2-bd9d-57b6-ac2c-8b88965e1ea4")
+		)
+		(pin "4"
+			(uuid "0edd3bc5-7c56-5759-8e4f-5c26f3244af0")
+		)
+		(pin "5"
+			(uuid "0d438cd4-b4ec-5850-b9af-bb30391fb8a8")
+		)
+		(pin "6"
+			(uuid "90ed9ba3-9c3e-5c24-900a-a7a6613cee46")
+		)
+		(pin "7"
+			(uuid "2a7c3d29-411d-5af7-aa93-56e8f0e50f7f")
+		)
+		(pin "8"
+			(uuid "163a5459-4d57-507c-aafa-c4aa819ae5c5")
+		)
+		(pin "9"
+			(uuid "bf6da3b6-1347-5a0e-afd1-4f2fbc0e118e")
+		)
+		(pin "10"
+			(uuid "6144255d-cd89-5ba0-a3ec-35b65a9e70e4")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "U1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "GND"
+		(at 71.12 203.2 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "c7de730d-80a4-5b04-b78c-9c4c5a5587ee")
+	)
+	(label "GND"
+		(at 71.12 205.74 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "1e836d5d-2d17-57cb-967a-093ab4e92a50")
+	)
+	(label "PWR_ALERT_N"
+		(at 71.12 218.44 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "4799bf6f-d2a1-5bc8-9ec3-f099b248974e")
+	)
+	(label "SDA"
+		(at 71.12 210.82 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "2d321416-f2b8-5a2b-8f78-fcb43538d7a8")
+	)
+	(label "SCL"
+		(at 71.12 213.36 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "5bb6d2f0-2ee4-5330-9b82-65bc882e8819")
+	)
+	(label "3V3"
+		(at 60.96 198.12 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "9bfafddf-bc8f-5b73-9b6a-1a152a282170")
+	)
+	(label "GND"
+		(at 60.96 223.52 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "3e24eff4-c2da-5204-b6a0-d23f515b57f7")
+	)
+	(label "VOUT1"
+		(at 50.8 203.2 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "6d1e1cbf-d6b6-5516-945f-5055184a847a")
+	)
+	(label "VOUT1"
+		(at 50.8 215.9 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "9113eb6c-ba6c-5022-b3b7-bd95c5983ecc")
+	)
+	(label "VF1"
+		(at 50.8 213.36 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "35f133e1-d211-5496-97f7-a94f9e759e92")
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 30.48 222.25 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "12418941-ff7e-5bd7-9942-63e571f701e6")
+		(property "Reference" "C1"
+			(at 33.02 217.17 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "100nF 16V X7R"
+			(at 33.02 219.71 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 30.48 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 30.48 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "U1 VS decoupling"
+			(at 30.48 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Murata"
+			(at 30.48 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM188R71C104KA01D"
+			(at 30.48 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "2857f6cf-519a-5e2e-8e34-493decf6b3f7")
+		)
+		(pin "2"
+			(uuid "f03764f3-e77f-52f6-832c-dba8db77229b")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "C1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "3V3"
+		(at 30.48 218.44 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "550152f5-bb4c-5426-9edd-6a4824c61ba9")
+	)
+	(label "GND"
+		(at 30.48 226.06 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "5900beaa-4ba6-5013-b4ec-032845ef410a")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 50.8 238.76 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "22231572-4a94-54eb-84f5-884276ef7ea4")
+		(property "Reference" "R8"
+			(at 53.34 233.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "4.7k"
+			(at 53.34 236.22 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 50.8 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
+			(at 50.8 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 1 live-output LED resistor (~2.2 mA at 12.6 V)"
+			(at 50.8 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 50.8 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-074K7L"
+			(at 50.8 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "b1eea5c8-5751-56b0-b351-557186997f66")
+		)
+		(pin "2"
+			(uuid "1a9380d4-d706-533c-83ce-7720ddc0455c")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "R8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VOUT1"
+		(at 50.8 234.95 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "bd437bca-b2e2-504c-ba2a-336e116a0937")
+	)
+	(label "LED1_A"
+		(at 50.8 242.57 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "b5a38fb8-7f7b-513f-84a8-1a42614a99b3")
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 63.5 238.76 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0e233710-bd38-5ad5-9011-90b35fab64dd")
+		(property "Reference" "D2"
+			(at 66.04 233.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "CH GREEN"
+			(at 66.04 236.22 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 63.5 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.kingbrightusa.com/images/catalog/SPEC/APT1608SGC.pdf"
+			(at 63.5 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 1 output-live indicator"
+			(at 63.5 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Kingbright"
+			(at 63.5 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "APT1608SGC"
+			(at 63.5 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "b8d7a2ef-7489-562b-8faa-e0b078afb14e")
+		)
+		(pin "2"
+			(uuid "f94bac99-ee26-58e1-97cb-404eeaf69e6a")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "D2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "LED1_A"
+		(at 63.5 234.95 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "750ac84d-a9b8-5240-87c4-14c86de6f69e")
+	)
+	(label "GND"
+		(at 63.5 242.57 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "dd0b058f-1d9a-5f05-a731-ed3cfb531ffa")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 88.9 205.74 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f7f03bbf-4749-5dd0-ae54-aa8e75bd13d3")
+		(property "Reference" "J3"
+			(at 91.44 200.66 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "CH1 OUT"
+			(at 91.44 203.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+			(at 88.9 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 88.9 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 1 fused, monitored output: 1 VOUT1, 2 GND"
+			(at 88.9 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Phoenix Contact"
+			(at 88.9 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "TBD: MKDS 1,5/2-5,08 or equivalent"
+			(at 88.9 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "f41275cf-8298-55b3-8bc8-2fe6b0217c90")
+		)
+		(pin "2"
+			(uuid "9cd87bbe-7a61-57c9-a351-6496f5bd7e5e")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "J3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VOUT1"
+		(at 83.82 205.74 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "9dc62380-e3ab-5917-ad5f-0255cefa02f8")
+	)
+	(label "GND"
+		(at 83.82 208.28 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "547e90e9-0fe3-5215-926d-846852753d82")
+	)
+	(symbol
+		(lib_id "Device:Fuse")
+		(at 121.92 186.69 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6dba35de-e353-5436-a47f-3468e1fc979d")
+		(property "Reference" "F2"
+			(at 124.46 181.61 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "2A"
+			(at 124.46 184.15 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Fuse:Fuse_1206_3216Metric"
+			(at 121.92 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 121.92 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 2 fuse, 1206 SMD, rating is load-specific (2 A default)"
+			(at 121.92 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Littelfuse"
+			(at 121.92 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "TBD: 0467002.NR (2 A, 1206 form; 0466 NANO2 needs a larger land)"
+			(at 121.92 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "c7128c88-1b0d-539c-b0db-e8bef2ee7c8c")
+		)
+		(pin "2"
+			(uuid "57eeba36-322e-5b88-bb94-f27bcd2fefd8")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "F2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VDIST"
+		(at 121.92 182.88 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "6043e5d1-819f-54b4-a248-229c17411ed5")
+	)
+	(label "VF2"
+		(at 121.92 190.5 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "68d8a1c3-e7fd-5b6d-a6c1-0dcae6684bd6")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 121.92 204.47 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f138ba16-7316-5669-842e-693c25d701b3")
+		(property "Reference" "R5"
+			(at 124.46 199.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "20m 1% 1W"
+			(at 124.46 201.93 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_2512_6332Metric"
+			(at 121.92 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.vishay.com/docs/30100/wsl.pdf"
+			(at 121.92 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 2 current shunt, 2512: 4.096 A full scale at 81.92 mV"
+			(at 121.92 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Vishay"
+			(at 121.92 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "TBD-confirm: WSL2512R0200FEA18"
+			(at 121.92 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "ceddce08-25f1-5c74-ac37-bd66f9cb540f")
+		)
+		(pin "2"
+			(uuid "560d9d16-c305-5987-9584-3c67b5dadc7b")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "R5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VF2"
+		(at 121.92 200.66 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "4c596556-08d7-59a3-8fc4-6b8b51247f35")
+	)
+	(label "VOUT2"
+		(at 121.92 208.28 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "eeb5300e-5ec7-54ac-925e-cb872132250e")
+	)
+	(symbol
+		(lib_id "Sensor_Energy:INA226")
+		(at 152.4 210.82 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3011ed6d-8fa5-5a4a-9c19-d098cb31f97a")
+		(property "Reference" "U2"
+			(at 154.94 205.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "INA226"
+			(at 154.94 208.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Package_SO:TSSOP-10_3x3mm_P0.5mm"
+			(at 152.4 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ina226.pdf"
+			(at 152.4 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 2 high-side monitor, I2C address 0x41 (A1=GND, A0=3V3)"
+			(at 152.4 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 152.4 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "INA226AIDGSR"
+			(at 152.4 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "4f61a93a-a96a-5e5c-a49a-aa487744b110")
+		)
+		(pin "2"
+			(uuid "459f0999-00da-59aa-ac45-fee60fcb65df")
+		)
+		(pin "3"
+			(uuid "2ea77394-959d-50a0-9ad1-38281f2e2a5d")
+		)
+		(pin "4"
+			(uuid "bdfd2443-9a9f-59f4-affb-164065e4ebc7")
+		)
+		(pin "5"
+			(uuid "1b9e7e51-1621-541c-87db-4a41672cd57a")
+		)
+		(pin "6"
+			(uuid "74987da0-ebe7-5ee8-89ef-d8ae18b224a2")
+		)
+		(pin "7"
+			(uuid "b6965fcf-5f43-5c67-a02c-0be5cced4063")
+		)
+		(pin "8"
+			(uuid "327b32f8-016d-5a1c-9d09-6deb540c3406")
+		)
+		(pin "9"
+			(uuid "df2b21c3-34b1-5612-be6e-979d1d44d589")
+		)
+		(pin "10"
+			(uuid "e15a7ce0-2974-5919-befb-425ee8d30a94")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "U2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "GND"
+		(at 162.56 203.2 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "04fba211-8807-5ab2-a050-458eee4a4502")
+	)
+	(label "3V3"
+		(at 162.56 205.74 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "6c005c9d-04c6-5102-8d91-d0c19bd8f744")
+	)
+	(label "PWR_ALERT_N"
+		(at 162.56 218.44 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "e40bdeeb-580d-5ef8-a38a-7224b92154c0")
+	)
+	(label "SDA"
+		(at 162.56 210.82 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "0f1de185-5640-539a-a639-3a16948cb864")
+	)
+	(label "SCL"
+		(at 162.56 213.36 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "2df036cc-9544-5e03-9ec6-aa2a359a3ab3")
+	)
+	(label "3V3"
+		(at 152.4 198.12 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "e2875e10-fc5c-5693-b56f-4a51a4a9f6c9")
+	)
+	(label "GND"
+		(at 152.4 223.52 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "90efcd5f-ffe0-5304-97d3-9394feb415a3")
+	)
+	(label "VOUT2"
+		(at 142.24 203.2 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "3cb8e13b-7351-5a40-a9c6-17790260276a")
+	)
+	(label "VOUT2"
+		(at 142.24 215.9 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "6c561059-a2e6-5a07-a335-aa55cbe27db8")
+	)
+	(label "VF2"
+		(at 142.24 213.36 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "875ca351-44b3-5d3d-beb0-af016080cbe0")
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 121.92 222.25 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f3ee057e-9737-5146-aeac-44d4e2d50cf5")
+		(property "Reference" "C2"
+			(at 124.46 217.17 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "100nF 16V X7R"
+			(at 124.46 219.71 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 121.92 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 121.92 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "U2 VS decoupling"
+			(at 121.92 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Murata"
+			(at 121.92 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM188R71C104KA01D"
+			(at 121.92 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "79e13b9b-cea4-5015-a678-5844bd900218")
+		)
+		(pin "2"
+			(uuid "d5180e10-b95a-585a-820e-fd5f61dd3632")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "C2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "3V3"
+		(at 121.92 218.44 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "a5243a7d-a3d7-5a43-a603-11b376ca70e8")
+	)
+	(label "GND"
+		(at 121.92 226.06 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "670ab3be-3fd2-5057-b9b1-e6db3ec5c70f")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 142.24 238.76 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ece8ae0e-aa10-57fe-816a-b531fac1adfe")
+		(property "Reference" "R9"
+			(at 144.78 233.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "4.7k"
+			(at 144.78 236.22 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 142.24 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
+			(at 142.24 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 2 live-output LED resistor (~2.2 mA at 12.6 V)"
+			(at 142.24 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 142.24 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-074K7L"
+			(at 142.24 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "438da082-6b77-5ced-9ee6-f8fdc35681e1")
+		)
+		(pin "2"
+			(uuid "e6b609b9-9ad4-54ea-b70e-f1a8e7bae762")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "R9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VOUT2"
+		(at 142.24 234.95 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "ded6cebe-f506-57ca-8b43-e08ea5be71ae")
+	)
+	(label "LED2_A"
+		(at 142.24 242.57 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "8fb8a240-c352-5fb4-8286-72dc6a8b456f")
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 154.94 238.76 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ee7b06db-f0e4-5229-b522-5d534eb49a2c")
+		(property "Reference" "D3"
+			(at 157.48 233.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "CH GREEN"
+			(at 157.48 236.22 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 154.94 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.kingbrightusa.com/images/catalog/SPEC/APT1608SGC.pdf"
+			(at 154.94 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 2 output-live indicator"
+			(at 154.94 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Kingbright"
+			(at 154.94 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "APT1608SGC"
+			(at 154.94 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "f6abda21-42b0-5507-a49a-6202264d02a0")
+		)
+		(pin "2"
+			(uuid "49f90858-5971-5db8-9ef2-13b5a305c457")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "D3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "LED2_A"
+		(at 154.94 234.95 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "74064cf6-2fa2-5c41-8030-895e4fecfea5")
+	)
+	(label "GND"
+		(at 154.94 242.57 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "fa817618-d33a-575f-a434-4dc3570bcf0d")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 180.34 205.74 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b527458a-907c-50a8-a749-a17efcbfc770")
+		(property "Reference" "J4"
+			(at 182.88 200.66 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "CH2 OUT"
+			(at 182.88 203.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+			(at 180.34 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 180.34 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 2 fused, monitored output: 1 VOUT2, 2 GND"
+			(at 180.34 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Phoenix Contact"
+			(at 180.34 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "TBD: MKDS 1,5/2-5,08 or equivalent"
+			(at 180.34 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "961c8238-c636-5b3a-91a9-7207bf2744c9")
+		)
+		(pin "2"
+			(uuid "2ac354a0-310e-5ef4-b5ee-7c57b7706f8e")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "J4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VOUT2"
+		(at 175.26 205.74 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "880f8fa5-ee4e-58f6-a54c-5ff9f3c0f3e1")
+	)
+	(label "GND"
+		(at 175.26 208.28 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "c37d701b-35cd-565f-b549-c912d181c53d")
+	)
+	(symbol
+		(lib_id "Device:Fuse")
+		(at 213.36 186.69 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5046a623-d4dd-57f3-924a-85e6fbaab392")
+		(property "Reference" "F3"
+			(at 215.9 181.61 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "2A"
+			(at 215.9 184.15 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Fuse:Fuse_1206_3216Metric"
+			(at 213.36 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 213.36 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 3 fuse, 1206 SMD, rating is load-specific (2 A default)"
+			(at 213.36 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Littelfuse"
+			(at 213.36 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "TBD: 0467002.NR (2 A, 1206 form; 0466 NANO2 needs a larger land)"
+			(at 213.36 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "66c2a8d9-64bc-5ed9-80a2-01688d326b13")
+		)
+		(pin "2"
+			(uuid "cc550072-8b40-5383-b27b-f950f232d0b9")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "F3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VDIST"
+		(at 213.36 182.88 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "4972ed03-8eab-5ac4-976c-4196ff8d01d3")
+	)
+	(label "VF3"
+		(at 213.36 190.5 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "8e151d51-a604-5b80-9bd1-91e588388fa5")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 213.36 204.47 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "cdaa24a2-f02a-54f5-981f-b4371a10f262")
+		(property "Reference" "R6"
+			(at 215.9 199.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "20m 1% 1W"
+			(at 215.9 201.93 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_2512_6332Metric"
+			(at 213.36 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.vishay.com/docs/30100/wsl.pdf"
+			(at 213.36 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 3 current shunt, 2512: 4.096 A full scale at 81.92 mV"
+			(at 213.36 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Vishay"
+			(at 213.36 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "TBD-confirm: WSL2512R0200FEA18"
+			(at 213.36 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "f56f2463-034b-5b34-b530-702e59f12ae5")
+		)
+		(pin "2"
+			(uuid "c1420dd2-7cd1-512a-812b-d1c317db22f2")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "R6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VF3"
+		(at 213.36 200.66 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "148ff282-fca0-5707-8bba-4e87286d9dfd")
+	)
+	(label "VOUT3"
+		(at 213.36 208.28 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "d3c63c17-a151-5857-8132-186cd5d2aef8")
+	)
+	(symbol
+		(lib_id "Sensor_Energy:INA226")
+		(at 243.84 210.82 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "69f4b210-d615-5c1f-8cb7-bda6ccf8edd7")
+		(property "Reference" "U3"
+			(at 246.38 205.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "INA226"
+			(at 246.38 208.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Package_SO:TSSOP-10_3x3mm_P0.5mm"
+			(at 243.84 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ina226.pdf"
+			(at 243.84 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 3 high-side monitor, I2C address 0x44 (A1=3V3, A0=GND)"
+			(at 243.84 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 243.84 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "INA226AIDGSR"
+			(at 243.84 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "fcbcab60-fa15-57d9-ab08-d2b24cdd41bb")
+		)
+		(pin "2"
+			(uuid "433173f0-4211-51af-9d4b-b7f5b4de85ca")
+		)
+		(pin "3"
+			(uuid "3b8b9d91-a78b-552c-bcfd-34dc71c65256")
+		)
+		(pin "4"
+			(uuid "33aae2c6-267d-58d7-8e7c-e5607ecbbf88")
+		)
+		(pin "5"
+			(uuid "8bf2fa06-18a7-590d-82b0-e3132af9f46d")
+		)
+		(pin "6"
+			(uuid "8b2e332b-524c-5741-8b10-90163a8644ae")
+		)
+		(pin "7"
+			(uuid "b49bfb6e-544a-58b6-8fed-e96abdde1de1")
+		)
+		(pin "8"
+			(uuid "6c1b61b5-5a23-5e62-8cb9-42df724bf450")
+		)
+		(pin "9"
+			(uuid "a954aff7-20ad-5921-9304-ebf89e0b690e")
+		)
+		(pin "10"
+			(uuid "3d0492c9-6914-523b-83a0-aff56501ecc7")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "U3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "3V3"
+		(at 254.0 203.2 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "7b8461a4-9850-56d5-a258-730deb122118")
+	)
+	(label "GND"
+		(at 254.0 205.74 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "cd186e44-b3c8-5906-a8c1-d37859ca4eb1")
+	)
+	(label "PWR_ALERT_N"
+		(at 254.0 218.44 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "a5ca9450-fce3-5566-ac3c-fbdee346545d")
+	)
+	(label "SDA"
+		(at 254.0 210.82 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "dc9239d5-ae90-5a1e-9286-989a68762ce3")
+	)
+	(label "SCL"
+		(at 254.0 213.36 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "9251c0ac-86d1-554e-bb79-72e51c690b0e")
+	)
+	(label "3V3"
+		(at 243.84 198.12 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "23e04848-75db-5c12-8f63-824b0183c832")
+	)
+	(label "GND"
+		(at 243.84 223.52 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "28b7f40c-fcd1-575f-9110-3f88d894720d")
+	)
+	(label "VOUT3"
+		(at 233.68 203.2 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "bf25a83b-1807-54ba-b9af-7fa2cf5155a5")
+	)
+	(label "VOUT3"
+		(at 233.68 215.9 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "e403d5b0-1955-55d5-89ba-5f43e752e267")
+	)
+	(label "VF3"
+		(at 233.68 213.36 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "d6ed08eb-a2b2-5a16-84df-2163420f28c2")
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 213.36 222.25 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "760b46b2-a125-5c20-9376-6ce5e9596063")
+		(property "Reference" "C3"
+			(at 215.9 217.17 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "100nF 16V X7R"
+			(at 215.9 219.71 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 213.36 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 213.36 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "U3 VS decoupling"
+			(at 213.36 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Murata"
+			(at 213.36 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM188R71C104KA01D"
+			(at 213.36 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "a0f87160-c46a-56e7-81d0-2c6d4b3acb22")
+		)
+		(pin "2"
+			(uuid "02e5988c-bc1b-583d-ab71-599df4387496")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "C3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "3V3"
+		(at 213.36 218.44 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "66c2eac6-455f-5d06-81e1-d6c64fb2656d")
+	)
+	(label "GND"
+		(at 213.36 226.06 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "78be1662-dbd8-50ce-a878-c44d2b0474fc")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 233.68 238.76 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "04572ed9-d05e-544d-a1e6-ca7ac3223f5d")
+		(property "Reference" "R10"
+			(at 236.22 233.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "4.7k"
+			(at 236.22 236.22 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 233.68 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
+			(at 233.68 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 3 live-output LED resistor (~2.2 mA at 12.6 V)"
+			(at 233.68 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 233.68 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-074K7L"
+			(at 233.68 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "1e8194d9-6e9d-5f2c-b7d0-6767766863d9")
+		)
+		(pin "2"
+			(uuid "e02c6862-289d-57cc-a616-d3cee8521487")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "R10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VOUT3"
+		(at 233.68 234.95 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "603ceb6a-c2f2-59c4-b948-3734550c4c83")
+	)
+	(label "LED3_A"
+		(at 233.68 242.57 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "437cc680-6125-5a4a-aab2-21d23de99b64")
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 246.38 238.76 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "bdfe1c46-08fc-5af7-ba45-351f90c99916")
+		(property "Reference" "D4"
+			(at 248.92 233.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "CH GREEN"
+			(at 248.92 236.22 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 246.38 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.kingbrightusa.com/images/catalog/SPEC/APT1608SGC.pdf"
+			(at 246.38 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 3 output-live indicator"
+			(at 246.38 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Kingbright"
+			(at 246.38 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "APT1608SGC"
+			(at 246.38 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "1e3814cd-4d81-5e8f-82fe-f8192634842c")
+		)
+		(pin "2"
+			(uuid "bc3d7b17-acf0-5866-8e07-87501e99dece")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "D4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "LED3_A"
+		(at 246.38 234.95 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "08fe6186-eb47-5c81-962c-2a3774359b28")
+	)
+	(label "GND"
+		(at 246.38 242.57 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "3a9bfab4-1934-5191-b284-86a38d21bc65")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 271.78 205.74 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7e50474e-cce3-5189-a0c1-b7337b524ef2")
+		(property "Reference" "J5"
+			(at 274.32 200.66 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "CH3 OUT"
+			(at 274.32 203.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+			(at 271.78 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 271.78 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 3 fused, monitored output: 1 VOUT3, 2 GND"
+			(at 271.78 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Phoenix Contact"
+			(at 271.78 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "TBD: MKDS 1,5/2-5,08 or equivalent"
+			(at 271.78 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "cf7880db-0592-578f-9042-d90ad41e287b")
+		)
+		(pin "2"
+			(uuid "c5b42e08-2097-5a3e-a14d-22a84cc731b4")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "J5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VOUT3"
+		(at 266.7 205.74 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "e1100a5a-302e-5d1d-aaf7-e514d1bef353")
+	)
+	(label "GND"
+		(at 266.7 208.28 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "d4ce06f9-1931-5845-a5fe-10ce24f83665")
+	)
+	(symbol
+		(lib_id "Device:Fuse")
+		(at 304.8 186.69 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1ca4b0bd-801c-5624-8f89-8ef73570ea61")
+		(property "Reference" "F4"
+			(at 307.34 181.61 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "2A"
+			(at 307.34 184.15 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Fuse:Fuse_1206_3216Metric"
+			(at 304.8 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 304.8 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 4 fuse, 1206 SMD, rating is load-specific (2 A default)"
+			(at 304.8 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Littelfuse"
+			(at 304.8 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "TBD: 0467002.NR (2 A, 1206 form; 0466 NANO2 needs a larger land)"
+			(at 304.8 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "b80d147b-bf5d-5d90-9bc1-5a4ff8207566")
+		)
+		(pin "2"
+			(uuid "6fd1f7e8-124c-54dd-8697-0f08d2961281")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "F4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VDIST"
+		(at 304.8 182.88 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "e93e2b4d-2540-547f-9a71-5f204073e41d")
+	)
+	(label "VF4"
+		(at 304.8 190.5 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "0f2dacc4-efde-5667-9618-76ac5b7e4623")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 304.8 204.47 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "80cf1e35-4629-55e6-acf5-db8afb8074b5")
+		(property "Reference" "R7"
+			(at 307.34 199.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "20m 1% 1W"
+			(at 307.34 201.93 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_2512_6332Metric"
+			(at 304.8 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.vishay.com/docs/30100/wsl.pdf"
+			(at 304.8 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 4 current shunt, 2512: 4.096 A full scale at 81.92 mV"
+			(at 304.8 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Vishay"
+			(at 304.8 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "TBD-confirm: WSL2512R0200FEA18"
+			(at 304.8 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "f669f5f4-bf21-52f8-9c4d-1a83664378d3")
+		)
+		(pin "2"
+			(uuid "720d3d27-0b73-54e9-8f60-4ca94c0d71fd")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "R7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VF4"
+		(at 304.8 200.66 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "65bc9a7d-07a2-514f-ba0d-e0837f5a20d0")
+	)
+	(label "VOUT4"
+		(at 304.8 208.28 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "a27db484-f380-50c2-9d54-5c713d701ccb")
+	)
+	(symbol
+		(lib_id "Sensor_Energy:INA226")
+		(at 335.28 210.82 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "fed89b5b-9a69-54ec-9128-fc3e6271d375")
+		(property "Reference" "U4"
+			(at 337.82 205.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "INA226"
+			(at 337.82 208.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Package_SO:TSSOP-10_3x3mm_P0.5mm"
+			(at 335.28 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ina226.pdf"
+			(at 335.28 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 4 high-side monitor, I2C address 0x45 (A1=3V3, A0=3V3)"
+			(at 335.28 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 335.28 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "INA226AIDGSR"
+			(at 335.28 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "abe5d093-e277-55bf-b97b-a7d4884a2715")
+		)
+		(pin "2"
+			(uuid "6ae06c51-19a2-5844-aa53-20239495fba3")
+		)
+		(pin "3"
+			(uuid "57dfda72-7d64-576d-94cb-b48297654562")
+		)
+		(pin "4"
+			(uuid "8d7e685b-1ac3-576f-b52a-f78fc3d88295")
+		)
+		(pin "5"
+			(uuid "6e62dda1-b75f-5d5f-9204-cca0fafaa29b")
+		)
+		(pin "6"
+			(uuid "14a7d926-18f6-505a-8a86-ef7948df326a")
+		)
+		(pin "7"
+			(uuid "38b155bf-4c44-5df8-ace0-ecb6a6795f2b")
+		)
+		(pin "8"
+			(uuid "db333e64-0d8c-501e-bca8-dbc60be2f699")
+		)
+		(pin "9"
+			(uuid "92743c25-5252-5872-8532-890ecb710453")
+		)
+		(pin "10"
+			(uuid "d95dda15-edf2-5a0e-ba25-b18de6bf9a46")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "U4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "3V3"
+		(at 345.44 203.2 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "dedbedc8-c50b-53a4-a9cf-1c1ad312bd3b")
+	)
+	(label "3V3"
+		(at 345.44 205.74 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "6fac8a8c-8850-5e4a-b57a-71e67170d25a")
+	)
+	(label "PWR_ALERT_N"
+		(at 345.44 218.44 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "8596f058-eddf-597b-b125-750f39587d47")
+	)
+	(label "SDA"
+		(at 345.44 210.82 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "a43e9ab7-288b-50fc-8f3c-894a363c2b92")
+	)
+	(label "SCL"
+		(at 345.44 213.36 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "ad56a62a-8518-526c-a572-0f720fd6eea5")
+	)
+	(label "3V3"
+		(at 335.28 198.12 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "64177411-acb1-58d4-9b4c-c5bc308c7140")
+	)
+	(label "GND"
+		(at 335.28 223.52 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "6230e77c-fa6d-5f0e-94eb-fa5ebcbb485a")
+	)
+	(label "VOUT4"
+		(at 325.12 203.2 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "e1863cbe-bbd1-569b-bb83-4c843f90521e")
+	)
+	(label "VOUT4"
+		(at 325.12 215.9 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "f1f2600b-ae63-5bdf-80de-425b8d03bc81")
+	)
+	(label "VF4"
+		(at 325.12 213.36 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "f14127c5-fa01-5c16-9696-ae29b4a9b7b4")
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 304.8 222.25 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "47b8d6f1-4e7f-58b1-9e46-8c2a6e1e4ba2")
+		(property "Reference" "C4"
+			(at 307.34 217.17 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "100nF 16V X7R"
+			(at 307.34 219.71 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 304.8 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 304.8 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "U4 VS decoupling"
+			(at 304.8 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Murata"
+			(at 304.8 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM188R71C104KA01D"
+			(at 304.8 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "87faff87-00fe-5442-9bfe-7cd8c9ae6a01")
+		)
+		(pin "2"
+			(uuid "d95519c8-09ef-50c9-a1ef-51c7c6232f79")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "C4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "3V3"
+		(at 304.8 218.44 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "8ca64341-2fe5-50c9-8935-68ffd37d6cf5")
+	)
+	(label "GND"
+		(at 304.8 226.06 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "d63aa8e7-8e29-5752-b6cf-c65f265b8c45")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 325.12 238.76 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c7ef4fea-cf91-5161-b9cc-d0c4e5cec0a9")
+		(property "Reference" "R11"
+			(at 327.66 233.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "4.7k"
+			(at 327.66 236.22 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 325.12 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
+			(at 325.12 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 4 live-output LED resistor (~2.2 mA at 12.6 V)"
+			(at 325.12 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 325.12 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-074K7L"
+			(at 325.12 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "cb9a78c1-0dbd-5461-8fd1-8000d955e947")
+		)
+		(pin "2"
+			(uuid "1c4dacb5-fda9-5077-964f-cd12c395f7db")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "R11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VOUT4"
+		(at 325.12 234.95 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "8eb5038f-0ea1-55dd-81c0-e6bdc27d758a")
+	)
+	(label "LED4_A"
+		(at 325.12 242.57 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "eeb365f3-c2b1-54e9-b094-3fd1988c7895")
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 337.82 238.76 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9f661c9e-6e32-5856-8103-26ff415e998b")
+		(property "Reference" "D5"
+			(at 340.36 233.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "CH GREEN"
+			(at 340.36 236.22 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 337.82 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.kingbrightusa.com/images/catalog/SPEC/APT1608SGC.pdf"
+			(at 337.82 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 4 output-live indicator"
+			(at 337.82 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Kingbright"
+			(at 337.82 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "APT1608SGC"
+			(at 337.82 238.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "6531c83b-13d6-52f8-b2ce-0b51c3434c9a")
+		)
+		(pin "2"
+			(uuid "57a8bb20-de2b-5f21-8dc9-ef9e8366a206")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "D5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "LED4_A"
+		(at 337.82 234.95 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "05b7b45c-d102-5de6-acfc-357ced7267a3")
+	)
+	(label "GND"
+		(at 337.82 242.57 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "f3a029a9-a1b1-50b6-a8ac-694532f88b73")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 363.22 205.74 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "01654b9c-39cb-5395-baee-f7357b870899")
+		(property "Reference" "J6"
+			(at 365.76 200.66 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "CH4 OUT"
+			(at 365.76 203.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+			(at 363.22 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 363.22 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Channel 4 fused, monitored output: 1 VOUT4, 2 GND"
+			(at 363.22 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Phoenix Contact"
+			(at 363.22 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "TBD: MKDS 1,5/2-5,08 or equivalent"
+			(at 363.22 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "76a3df80-f75a-5faa-920e-cacfd815f3f0")
+		)
+		(pin "2"
+			(uuid "12364109-f1f4-583e-b7d8-d17afccb7530")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "J6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VOUT4"
+		(at 358.14 205.74 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "eb5e422f-797d-5ce4-898d-e10db7087ff4")
+	)
+	(label "GND"
+		(at 358.14 208.28 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "7821f152-101b-5967-8531-f8362d2ef319")
+	)
+	(text "TELEMETRY: 3V3 + I2C FROM HOST (QWIIC + HEADERS)"
+		(exclude_from_sim no)
+		(at 20.32 251.46 0)
+		(effects
+			(font (size 2.5 2.5)
+				(bold yes))
+			(justify left bottom)
+		)
+		(uuid "c000cb14-6033-5ff0-b07f-b1e7294ed497")
+	)
+	(text "One shared 4.7k pull-up pair behind bridged jumpers JP1/JP2 (cut when the host chain\nalready provides pull-ups). All four INA226 ALERT outputs are open-drain, wire-OR'd on\nPWR_ALERT_N with a single 10k pull-up. GATE_STATUS tap = VDIST*10/49 (2.57 V at 12.6 V)."
+		(exclude_from_sim no)
+		(at 20.32 261.62 0)
+		(effects
+			(font (size 1.25 1.25))
+			(justify left bottom)
+		)
+		(uuid "3ec8e3a4-9ef2-5656-9fd4-7237e5d28183")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x04")
+		(at 38.1 275.59 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9d1f4f71-669e-58ba-9647-82ff7cc1d4ad")
+		(property "Reference" "J7"
+			(at 40.64 270.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "QWIIC"
+			(at 40.64 273.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal"
+			(at 38.1 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.jst-mfg.com/product/pdf/eng/eSH.pdf"
+			(at 38.1 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Qwiic / STEMMA QT telemetry: standard order 1 GND, 2 3V3, 3 SDA, 4 SCL"
+			(at 38.1 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "JST"
+			(at 38.1 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "SM04B-SRSS-TB(LF)(SN)"
+			(at 38.1 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "5454e6f0-7d8e-5634-965f-bf0d52e9bead")
+		)
+		(pin "2"
+			(uuid "7a0f9423-c7af-5145-a302-b324d2d6dd5c")
+		)
+		(pin "3"
+			(uuid "e37774a8-cc79-5d4a-8ccb-e8f9e76cc57b")
+		)
+		(pin "4"
+			(uuid "649c55cc-8166-581f-99b3-2548c3f866e1")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "J7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "GND"
+		(at 33.02 273.05 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "c9b19be0-aa81-51bc-96c7-f16a32d4c004")
+	)
+	(label "3V3"
+		(at 33.02 275.59 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "3569dbf8-beb3-5280-8051-c43d25870650")
+	)
+	(label "SDA"
+		(at 33.02 278.13 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "ad213238-6f9b-5367-88b0-6fcef0bb1214")
+	)
+	(label "SCL"
+		(at 33.02 280.67 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "63eb6da1-1a88-56ce-8001-542eba646c16")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x04")
+		(at 76.2 275.59 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3d6a74e8-b3db-5ea6-98b0-8b03cec0acdd")
+		(property "Reference" "J8"
+			(at 78.74 270.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "I2C HEADER"
+			(at 78.74 273.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+			(at 76.2 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 76.2 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Telemetry header (duplicate of J7): 1 3V3, 2 GND, 3 SDA, 4 SCL"
+			(at 76.2 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "generic"
+			(at 76.2 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "TBD: 1x4 2.54 mm male pin header"
+			(at 76.2 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "de0c72d7-80bf-5e5d-9677-a807f8e50e69")
+		)
+		(pin "2"
+			(uuid "6b96619f-2bd6-54a8-9cad-eb1a72479f0c")
+		)
+		(pin "3"
+			(uuid "6419cb36-04e4-549d-815f-25c026067d7e")
+		)
+		(pin "4"
+			(uuid "0efddaac-b229-5885-b007-1b9bcbac9a38")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "J8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "3V3"
+		(at 71.12 273.05 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "6978f348-0ce3-5c9c-8e4e-5a2463ea7fd4")
+	)
+	(label "GND"
+		(at 71.12 275.59 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "a2304af2-4259-530e-9f48-1416a537bb15")
+	)
+	(label "SDA"
+		(at 71.12 278.13 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "268778af-454c-5294-9090-832c29248f8e")
+	)
+	(label "SCL"
+		(at 71.12 280.67 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "c550312a-dbaa-50cd-9fce-15587acf75f4")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x04")
+		(at 114.3 275.59 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e0531fa3-aae4-5ed0-acf2-30de14ce5efa")
+		(property "Reference" "J9"
+			(at 116.84 270.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "CONTROL"
+			(at 116.84 273.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+			(at 114.3 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 114.3 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Host control/status: 1 EN (in, 10k pull-down), 2 GATE_STATUS (out, divider), 3 PWR_ALERT_N (open-drain, 10k pull-up), 4 GND"
+			(at 114.3 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "generic"
+			(at 114.3 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "TBD: 1x4 2.54 mm male pin header"
+			(at 114.3 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "db21eff0-d4bc-521a-9a88-70b6ed1390a8")
+		)
+		(pin "2"
+			(uuid "08494c6f-92c5-510d-8303-410a15db83de")
+		)
+		(pin "3"
+			(uuid "7e234d6b-0d4c-5ca3-b0c5-15ee1c3ece84")
+		)
+		(pin "4"
+			(uuid "9a1e61ef-c520-5b4a-b29d-4af04e7b4053")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "J9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "EN"
+		(at 109.22 273.05 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "8335e431-9d8b-52ca-89a7-b100a4911eb8")
+	)
+	(label "GATE_STATUS"
+		(at 109.22 275.59 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "a759b34a-ba7c-527a-a471-4b454c063920")
+	)
+	(label "PWR_ALERT_N"
+		(at 109.22 278.13 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "9e3773ce-3d8d-5fb3-9794-5c9ba2427feb")
+	)
+	(label "GND"
+		(at 109.22 280.67 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "bae00cde-9d4e-5feb-9ed2-9b8ef0e2cb8b")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 152.4 275.59 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "730fda3a-7eee-5a02-b282-d936a063332e")
+		(property "Reference" "R12"
+			(at 154.94 270.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "4.7k"
+			(at 154.94 273.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 152.4 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
+			(at 152.4 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Shared I2C SDA pull-up (behind JP1)"
+			(at 152.4 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 152.4 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-074K7L"
+			(at 152.4 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "18feaf1b-cbf4-5c46-8a5a-59b29d3d4431")
+		)
+		(pin "2"
+			(uuid "2a1d0abe-c2bf-5554-8d10-30a8faa86d6d")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "R12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "3V3"
+		(at 152.4 271.78 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "2935bde8-e8c5-53ec-b4fa-cbea9e89cf53")
+	)
+	(label "SDA_PU"
+		(at 152.4 279.4 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "a0e32395-7ab4-56df-adf1-e80f0f63065e")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 165.1 275.59 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "bace2ee9-10b4-51a8-9c9b-625aa02d87ff")
+		(property "Reference" "R13"
+			(at 167.64 270.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "4.7k"
+			(at 167.64 273.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 165.1 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
+			(at 165.1 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Shared I2C SCL pull-up (behind JP2)"
+			(at 165.1 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 165.1 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-074K7L"
+			(at 165.1 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "fb5bddd3-5a44-5310-a525-6a8510adecde")
+		)
+		(pin "2"
+			(uuid "125e4c58-640e-5b85-bba8-f9b67ac07b8b")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "R13")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "3V3"
+		(at 165.1 271.78 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "62684276-d07c-5e9a-9f2a-8e0631981214")
+	)
+	(label "SCL_PU"
+		(at 165.1 279.4 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "1bea6634-ceba-56b0-8be0-229e79d22131")
+	)
+	(symbol
+		(lib_id "Jumper:SolderJumper_2_Bridged")
+		(at 186.69 271.78 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "0ac84157-c1ee-534f-94f0-1f01bd00b543")
+		(property "Reference" "JP1"
+			(at 189.23 266.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "SDA PULL-UP"
+			(at 189.23 269.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm"
+			(at 186.69 271.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 186.69 271.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Cut to remove the SDA pull-up when the host chain provides one"
+			(at 186.69 271.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "37d6af8d-04d7-57d2-a8bf-36975cfc42a2")
+		)
+		(pin "2"
+			(uuid "5a1b2a90-4701-56fd-bd03-da6042107bb7")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "JP1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "SDA_PU"
+		(at 181.61 271.78 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "df8c8c3a-106b-5be3-8580-6f213947d170")
+	)
+	(label "SDA"
+		(at 191.77 271.78 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "ddf6e67b-b3a3-5f6b-935a-db8ddf1f702f")
+	)
+	(symbol
+		(lib_id "Jumper:SolderJumper_2_Bridged")
+		(at 186.69 279.4 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "6a0b8b18-34d3-5567-87b0-21e146e81552")
+		(property "Reference" "JP2"
+			(at 189.23 274.32 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "SCL PULL-UP"
+			(at 189.23 276.86 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm"
+			(at 186.69 279.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 186.69 279.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Cut to remove the SCL pull-up when the host chain provides one"
+			(at 186.69 279.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "edcbec2b-85d9-5d3e-b6f9-17abdd4a7ab3")
+		)
+		(pin "2"
+			(uuid "e64f7312-8495-5827-a10a-70028d5d58af")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "JP2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "SCL_PU"
+		(at 181.61 279.4 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "a1431c82-d284-5c8a-b2fa-f0adfc9b1a6c")
+	)
+	(label "SCL"
+		(at 191.77 279.4 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "5a15a4ce-f797-5e59-aad6-05049199bc28")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 214.63 275.59 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "44f8b613-b827-58a2-88ff-d901b7177bb2")
+		(property "Reference" "R14"
+			(at 217.17 270.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "10k"
+			(at 217.17 273.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 214.63 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.yageo.com/en/Product/Index/rchip/thick_film_general_purpose/rc"
+			(at 214.63 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Single pull-up for the wire-OR'd open-drain INA226 ALERT line"
+			(at 214.63 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Yageo"
+			(at 214.63 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "RC0603FR-0710KL"
+			(at 214.63 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "f952c822-3dd2-5a7f-856e-a4356fd0e644")
+		)
+		(pin "2"
+			(uuid "25fe20ee-2235-5e36-807b-dbe0c7b4f772")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "R14")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "3V3"
+		(at 214.63 271.78 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "3b423455-6b66-5356-aa30-b261c84acb67")
+	)
+	(label "PWR_ALERT_N"
+		(at 214.63 279.4 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "958cab6f-cbb5-5be5-ad63-868f11f2db1a")
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 227.33 275.59 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0a18ae27-d1dd-5d77-bfec-f41cec219269")
+		(property "Reference" "C5"
+			(at 229.87 270.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "1uF 10V X7R"
+			(at 229.87 273.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 227.33 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 227.33 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Telemetry-rail bulk decoupling at the Qwiic entry"
+			(at 227.33 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Murata"
+			(at 227.33 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM188R71A105KA61D"
+			(at 227.33 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "b9189f9f-2e26-56b6-966c-71637954acd2")
+		)
+		(pin "2"
+			(uuid "180ac8d4-fdfb-5d37-8ee5-32b9aab3db57")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "C5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "3V3"
+		(at 227.33 271.78 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "107657d9-4db7-5b16-9fc9-7892d3c3a175")
+	)
+	(label "GND"
+		(at 227.33 279.4 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "49bb512c-4e77-5d5c-bb45-d751b91539c7")
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 245.11 275.59 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "8e063a4d-6c4a-5e1f-8b93-6ec1c7eab60f")
+		(property "Reference" "#FLG01"
+			(at 247.65 270.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "PWR_FLAG"
+			(at 247.65 273.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" ""
+			(at 245.11 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 245.11 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "ERC source marker"
+			(at 245.11 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "27d18730-559f-50f8-8096-848139f921dd")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "#FLG01")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "3V3"
+		(at 245.11 275.59 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "b71198d0-df70-54f2-9093-406f07f71187")
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 257.81 275.59 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "b2ef9c06-7997-57c1-8a43-be1f79a92c07")
+		(property "Reference" "#FLG02"
+			(at 260.35 270.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "PWR_FLAG"
+			(at 260.35 273.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" ""
+			(at 257.81 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 257.81 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "ERC source marker"
+			(at 257.81 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "7320bc7d-a997-5bbf-9fd4-6b8e205997d1")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "#FLG02")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "GND"
+		(at 257.81 275.59 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "db1029e6-16ec-510f-817e-51179c41a5d7")
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 270.51 275.59 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "a2a87b56-f606-5f89-8671-7cb9bae489db")
+		(property "Reference" "#FLG03"
+			(at 273.05 270.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "PWR_FLAG"
+			(at 273.05 273.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" ""
+			(at 270.51 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 270.51 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "ERC source marker"
+			(at 270.51 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "f5c7b6e4-5397-53d0-af60-830dccd3922d")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "#FLG03")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VBAT"
+		(at 270.51 275.59 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "dd5f37ee-4799-5a17-9444-7d31c4d8a0e1")
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 283.21 275.59 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "b129265f-95cf-518b-af89-2890cae45940")
+		(property "Reference" "#FLG04"
+			(at 285.75 270.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "PWR_FLAG"
+			(at 285.75 273.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" ""
+			(at 283.21 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 283.21 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "ERC source marker"
+			(at 283.21 275.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "c7b1b1d7-08db-5eda-9eb2-0abf6264e6ab")
+		)
+		(instances
+			(project "robot-power-dist"
+				(path "/61d41c9f-c65c-583a-b618-4e5bacb5cd56"
+					(reference "#FLG04")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VDIST"
+		(at 283.21 275.59 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "ac79bf13-a2d3-551d-8898-bf1bbb162000")
+	)
+	(text "INA226 ADDRESS MAP (A1/A0 straps, datasheet table 6-2)\nU1 CH1 A1=GND A0=GND 0x40    U2 CH2 A1=GND A0=3V3 0x41\nU3 CH3 A1=3V3 A0=GND 0x44    U4 CH4 A1=3V3 A0=3V3 0x45"
+		(exclude_from_sim no)
+		(at 245.11 259.08 0)
+		(effects
+			(font (size 1.15 1.15)
+				(bold yes))
+			(justify left bottom)
+		)
+		(uuid "4ae0c617-c362-514c-bcf2-0a31c3de64b7")
+	)
+	(embedded_fonts no)
+)

@@ -91,10 +91,15 @@ controller (bit stuffing, CRC, arbitration) in fabric is an L4 showpiece.
 Robot power lives in the main `boards/` line next to the USB-C family, since
 these are host-power infrastructure, not PMOD peripherals:
 
-| Board | Purpose | Key parts (stock-verified) |
+| Board | Purpose | Status |
 | --- | --- | --- |
-| `battery-power-input/` | 2S/3S LiPo in (XT60), buck to 5 V + 3.3 V, protection, I2C battery telemetry | AP63xxx or TPS5430 buck, BQ297xx protection, INA219/INA226 telemetry |
-| `robot-power-dist/` | Fused motor-rail fan-out, per-channel current monitoring, soft-switch/e-stop input | INA226 per channel |
+| `../battery-power-input/` | 2S/3S LiPo in (screw terminal; XT60 open), AP63205/AP63203 bucks, DMP4015 reverse protection, INA226 telemetry, jumpered 2S/3S UVLO | Schematic ERC-clean, netlist verified |
+| `../robot-power-dist/` | Master-gated (e-stop loop + EN) fused 4-channel fan-out, INA226 per channel (0x40/41/44/45), wire-OR alert | Schematic ERC-clean, netlist verified |
+
+Design note: the original plan named BQ297xx protection — that family is
+single-cell; multi-cell hobby packs keep their balance-charger workflow and
+the boards do input protection + telemetry instead (see each README's
+safety-boundary section).
 
 ## Capstone: robot carrier backplane
 

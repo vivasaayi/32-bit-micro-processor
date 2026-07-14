@@ -18,6 +18,8 @@ needed), design notes, BOM, and generated fabrication files.
 | `io-modules/` | 19-module output & human-interface line (displays, VGA, audio, keyboard, microSD) | 19/19 schematics ERC-clean |
 | `comms-modules/` | 8-module connectivity line (Ethernet, WiFi, LoRa, nRF24, crypto, USB console) | 8/8 schematics ERC-clean |
 | `lab-modules/` | 9-module instrument & classroom-adapter line (logic analyzer, scope, Grove/Arduino adapters) | 9/9 schematics ERC-clean |
+| `battery-power-input/` | 2S/3S LiPo input: protection, 5 V/3.3 V bucks, INA226 telemetry | Schematic ERC-clean |
+| `robot-power-dist/` | Gated, fused 4-channel motor-rail fan-out with per-channel telemetry | Schematic ERC-clean |
 | `pmod-common/` | Shared PMOD module generator libraries and authoring guide | Live |
 | `comms-modules/` | 8-module connectivity line (Ethernet, WiFi/BLE, LoRa, nRF24, crypto, USB console) | Planning |
 | `lab-modules/` | 9-module instruments & classroom adapters (logic analyzer, scope AFE, Arduino/Grove/Qwiic adapters) | Planning |
