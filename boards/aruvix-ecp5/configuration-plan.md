@@ -40,6 +40,15 @@ passes its exact all-layer clearance audit. CS and MCLK currently cross the
 secondary In4.Cu ground pour; In1.Cu remains solid, but return-path review and
 canonical-layout promotion are required before fabrication.
 
+The generated minimum-boot phase-3 trial connects CFG[2:0], PROGRAMN, INITN,
+DONE, the PROGRAM pushbutton, its GND return, and J2 pin 10. It closes eight
+additional ratsnest edges and passes the exact all-layer clearance audit. The
+trial moves SW1 from `(167, 126)` mm, where both PROGRAMN pads overlapped U5,
+to `(152, 139)` mm. The pull resistors are physically mounted on B.Cu, so their
+target stubs are routed on B.Cu. CFG0/INITN use In2.Cu and PROGRAMN/DONE use
+In4.Cu provisionally; crosstalk, return-path, and canonical-layout review remain
+required before fabrication.
+
 ## Recovery header
 
 The direct 2x5 header remains usable without the FT2232H:

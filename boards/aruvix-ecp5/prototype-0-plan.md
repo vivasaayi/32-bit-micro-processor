@@ -124,6 +124,12 @@ Exit: a reviewable schematic, PCB, 3D view, and reproducible audit report.
   clearance audit. CS and MCLK provisionally use In4.Cu while In1.Cu remains
   the solid primary ground plane; return-path redesign or approval, recovery
   JTAG, configuration controls and straps, and canonical promotion remain open.
+- A generated minimum-boot phase-3 trial closes CFG[2:0], PROGRAMN, INITN,
+  DONE, the PROGRAM switch/GND connection, and J2 pin 10 for eight additional
+  ratsnest edges. It relocates SW1 away from its U5 pad overlap and passes the
+  exact all-layer clearance audit. In2.Cu and In4.Cu signal use remains
+  provisional; recovery JTAG TCK/TMS/TDI/TDO and canonical promotion remain
+  open.
 - A separate U9 thermal trial validates nine GND-pad vias and six isolated
   DRAIN-pad vias; paste, tenting, and bottom-copper review remain open.
 - A filled local PPHV trial connects U9 and all three protected-output

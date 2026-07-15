@@ -86,6 +86,7 @@ KICAD_PYTHON=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/
 "$KICAD_PYTHON" tools/generate_regulator_output_handoff_trial.py
 "$KICAD_PYTHON" tools/generate_minimum_boot_phase1_trial.py
 "$KICAD_PYTHON" tools/generate_minimum_boot_phase2_flash_trial.py
+"$KICAD_PYTHON" tools/generate_minimum_boot_phase3_config_trial.py
 python3 tools/analyze_regulator_distribution.py
 python3 tools/analyze_regulator_output_handoff.py
 "$KICAD_PYTHON" tools/audit_prototype0.py
@@ -233,6 +234,13 @@ provide cleaner power distribution and routing margin.
   connectivity evidence in `routing/minimum-boot-phase2-flash-trial.csv` and
   `routing/minimum-boot-phase2-flash-trial.md`; the provisional CS/MCLK use of
   In4.Cu requires return-path review before canonical promotion
+- Generated minimum-boot phase-3 configuration/control routing trial:
+  `routing/aruvix-ecp5-minimum-boot-phase3-config-trial.kicad_pcb`, with
+  CFG[2:0], PROGRAMN, INITN, DONE, the relocated PROGRAM switch, its GND
+  stitch, and recovery-header PROGRAMN routed and clearance-audited. Evidence
+  is in `routing/minimum-boot-phase3-config-trial.csv` and
+  `routing/minimum-boot-phase3-config-trial.md`; provisional In2.Cu/In4.Cu
+  use requires crosstalk and return-path review before canonical promotion
 - Generated TPS25751A exposed-pad thermal-via feasibility trial:
   `routing/aruvix-ecp5-pd-thermal-via-trial.kicad_pcb`, with geometry evidence
   in `routing/pd-thermal-via-trial.csv` and
