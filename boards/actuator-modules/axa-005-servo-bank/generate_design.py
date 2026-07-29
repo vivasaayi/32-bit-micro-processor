@@ -2,10 +2,16 @@
 """Generate the AXA-005 8-channel RC servo bank PMOD module design.
 
 Catalog entry #5 (L2) in boards/actuator-modules/README.md. A 74HCT541 octal
-buffer powered from the external 5-6 V servo rail translates eight host-driven
-3.3 V PWM lines up to servo levels (the HCT TTL-input level-shift lesson) and
-fans them out to eight standard SIG/V+/GND servo headers. Generating eight
-independent phase-aligned PWM channels in fabric is the lesson - no PCA9685.
+buffer translates eight host-driven 3.3 V PWM lines up to 5 V logic levels (the
+HCT TTL-input level-shift lesson) and fans them out to eight standard
+SIG/V+/GND servo headers. Generating eight independent phase-aligned PWM
+channels in fabric is the lesson - no PCA9685.
+
+The buffer runs from its own AP2204K-5.0 LDO (U2) rather than directly from
+VSERVO: the 74HCT541 is only rated 4.5-5.5 V recommended supply, so a 6 V
+servo pack would run it out of spec (and would push the JP1-cut enable pull-up
+above the input abs-max of VCC+0.5 V). Servos keep the full 5-6 V VSERVO rail;
+only the logic sees the regulated 5 V.
 """
 
 from __future__ import annotations
@@ -21,6 +27,7 @@ from sensor_module_lib import SchematicBuilder, generate_project_file
 PROJECT = "axa-005-servo-bank"
 
 HCT541_DATASHEET = "https://www.ti.com/lit/ds/symlink/sn74hct541.pdf"
+AP2204_DATASHEET = "https://www.diodes.com/assets/Datasheets/AP2204.pdf"
 R0603 = "Resistor_SMD:R_0603_1608Metric"
 C0603 = "Capacitor_SMD:C_0603_1608Metric"
 C0805 = "Capacitor_SMD:C_0805_2012Metric"
@@ -44,12 +51,13 @@ def main() -> None:
         comments=[
             "AruviX actuator line - catalog #5 - level L2 (8x independent fabric PWM)",
             "Servo power VSERVO 5-6 V on J3 screw terminal - NEVER through the PMOD",
-            "74HCT541 runs from VSERVO; TTL inputs accept 3.3 V = the level-shift lesson",
+            "74HCT541 runs from a local 5 V LDO (U2); TTL inputs accept 3.3 V = level-shift lesson",
             "NOT RELEASED: ERC/DRC and design-review checklist must pass first",
         ],
     )
 
     hct541 = sch.use_symbol("74xx", "74HCT541")
+    ap2204 = sch.use_symbol("Regulator_Linear", "AP2204K-5.0")
     sch.use_symbol("Connector_Generic", "Conn_01x03")
     sch.use_symbol("Connector_Generic", "Conn_01x02")
     sch.use_symbol("Jumper", "SolderJumper_2_Bridged")
@@ -59,16 +67,18 @@ def main() -> None:
     sch.text("8-CHANNEL RC SERVO BANK", 20, 20, 2.5, "heading", True)
     sch.text(
         "PWM lesson: eight INDEPENDENT phase-aligned 50 Hz servo channels generated in fabric\n"
-        "(deliberately no PCA9685). The 74HCT541 is powered from the servo rail: its TTL-threshold\n"
-        "inputs (VIH 2.0 V) accept the host's 3.3 V CMOS levels while its outputs swing to VSERVO -\n"
-        "that is the 3.3 V -> 5 V level-shift lesson. JP1 (bridged) grounds ~OE1/~OE2; cut it to\n"
-        "force all outputs hi-Z (R17 then pulls the enables high).",
+        "(deliberately no PCA9685). The 74HCT541 runs from the regulated 5 V rail V5BUF: its\n"
+        "TTL-threshold inputs (VIH 2.0 V) accept the host's 3.3 V CMOS levels while its outputs\n"
+        "swing to 5 V - that is the 3.3 V -> 5 V level-shift lesson. JP1 (bridged) grounds\n"
+        "~OE1/~OE2; cut it to force all outputs hi-Z (R17 then pulls the enables to V5BUF).",
         20, 32, 1.25, "heading-note",
     )
     sch.text(
-        "SERVO POWER: VSERVO = 5-6 V ON J3 ONLY. 74HCT541 ABSOLUTE MAX VCC IS 7 V -\n"
-        "USE 5-6 V SERVOS ONLY, NEVER A 2S PACK DIRECTLY. Bulk capacitor quality matters:\n"
-        "eight stalling servos brown out thin rails. Grounds join on this module.",
+        "SERVO POWER: VSERVO = 5-6 V ON J3 ONLY, NEVER A 2S PACK DIRECTLY (abs max here is\n"
+        "the AP2204K's 24 V input, but servos are the real 6 V limit). U2 regulates VSERVO down\n"
+        "to 5 V for the buffer, because the 74HCT541's RECOMMENDED supply is only 4.5-5.5 V -\n"
+        "feeding it 6 V directly was out of spec. Servos still get the full VSERVO rail.\n"
+        "Bulk capacitor quality matters: eight stalling servos brown out thin rails.",
         20, 52, 1.4, "vservo-warning", True,
     )
 
@@ -105,8 +115,24 @@ def main() -> None:
         sch.label(f"BUF{channel + 1}", u1x + 12.7, u1y - py, f"u1/y{channel}")
     sch.label("OE_N", u1x - 12.7, u1y + 10.16, "u1/g1", 180)
     sch.label("OE_N", u1x - 12.7, u1y + 12.7, "u1/g2", 180)
-    sch.label("VSERVO", u1x, u1y - 20.32, "u1/vcc")
+    sch.label("V5BUF", u1x, u1y - 20.32, "u1/vcc")
     sch.label("GND", u1x, u1y + 20.32, "u1/gnd")
+
+    # U2: 5 V LDO feeding ONLY the buffer. The 74HCT541 recommended supply is
+    # 4.5-5.5 V, so it must not sit directly on a 6 V servo pack.
+    u2x, u2y = 165.0, 140.0
+    sch.component(
+        ap2204, "U2", "AP2204K-5.0",
+        "Package_TO_SOT_SMD:SOT-23-5",
+        AP2204_DATASHEET,
+        "5 V 150 mA LDO: regulates VSERVO down to the 74HCT541 logic rail",
+        ["1", "2", "3", "5"], u2x, u2y,
+        fields={"Manufacturer": "Diodes Incorporated", "MPN": "AP2204K-5.0TRG1"},
+    )
+    sch.label("VSERVO", u2x - 7.62, u2y - 2.54, "u2/vin", 180)
+    sch.label("VSERVO", u2x - 7.62, u2y, "u2/en", 180)
+    sch.label("GND", u2x, u2y + 7.62, "u2/gnd")
+    sch.label("V5BUF", u2x + 7.62, u2y - 2.54, "u2/vout")
 
     # Output-enable jumper: bridged = enabled; cut to force outputs hi-Z.
     jp1x, jp1y = 150.0, 110.0
@@ -154,12 +180,16 @@ def main() -> None:
             fields=resistor_fields("RC0603FR-07100RL"),
         )
     sch.passive(
-        "Device:R", "R17", "10k", R0603, 142, 140, "VSERVO", "OE_N",
-        description="Enable pull-up: with JP1 cut, ~OE1/~OE2 rise to VSERVO and outputs go hi-Z",
+        "Device:R", "R17", "10k", R0603, 142, 140, "V5BUF", "OE_N",
+        description=(
+            "Enable pull-up: with JP1 cut, ~OE1/~OE2 rise to V5BUF and outputs go hi-Z. "
+            "Tied to V5BUF (not VSERVO) so the enable input never exceeds the 74HCT541 "
+            "input abs-max of VCC+0.5 V"
+        ),
         fields=resistor_fields("RC0603FR-0710KL"),
     )
     sch.passive(
-        "Device:C", "C1", "100nF 16V X7R", C0603, 30, 158, "VSERVO", "GND",
+        "Device:C", "C1", "100nF 16V X7R", C0603, 30, 158, "V5BUF", "GND",
         description="74HCT541 supply decoupling",
         fields={"Manufacturer": "Murata", "MPN": "GRM188R71C104KA01D"},
     )
@@ -170,6 +200,16 @@ def main() -> None:
             description="VSERVO bulk reservoir for servo stall/step transients",
             fields={"Manufacturer": "Murata", "MPN": "GRM21BR61E106KA73L"},
         )
+    sch.passive(
+        "Device:C", "C5", "1uF 25V X7R", C0603, 156, 158, "VSERVO", "GND",
+        description="AP2204K input capacitor (datasheet minimum 1 uF ceramic)",
+        fields={"Manufacturer": "Murata", "MPN": "GRM188R71E105KA12D"},
+    )
+    sch.passive(
+        "Device:C", "C6", "1uF 25V X7R", C0603, 170, 158, "V5BUF", "GND",
+        description="AP2204K output capacitor (datasheet minimum 1 uF ceramic for stability)",
+        fields={"Manufacturer": "Murata", "MPN": "GRM188R71E105KA12D"},
+    )
 
     sch.power_flag("#FLG01", "3V3", 100, 158)
     sch.power_flag("#FLG02", "GND", 114, 158)
@@ -179,7 +219,8 @@ def main() -> None:
         "PMOD PIN MAP (TYPE 1 GPIO, ALL HOST-DRIVEN)\n"
         "1 PWM1   2 PWM2   3 PWM3   4 PWM4   5 GND   6 3V3\n"
         "7 PWM5   8 PWM6   9 PWM7   10 PWM8  11 GND  12 3V3\n"
-        "Servo headers J4-J11: 1 SIG, 2 VSERVO, 3 GND. Servo power on J3 only.",
+        "Servo headers J4-J11: 1 SIG, 2 VSERVO, 3 GND. Servo power on J3 only.\n"
+        "Rails: VSERVO 5-6 V (servos, J3) | V5BUF 5 V from U2 (74HCT541 only) | 3V3 (PMOD).",
         20, 180, 1.15, "pinmap", True,
     )
 

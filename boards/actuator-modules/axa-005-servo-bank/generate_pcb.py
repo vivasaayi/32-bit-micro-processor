@@ -7,10 +7,12 @@ Run with KiCad's bundled Python (pcbnew 10.0.x):
 Versions/Current/bin/python3 generate_pcb.py [--dump-pads]
 
 Actuator-line rule: the servo rail VSERVO (5-6 V) enters on its own screw
-terminal J3 and NEVER through the PMOD. The 74HCT541 (U1) runs from VSERVO;
-its TTL-threshold inputs accept the host's 3.3 V PWM (the level-shift lesson)
-and its outputs swing to VSERVO, fanned out through series resistors R1-R8 to
-eight standard SIG/V+/GND servo headers J4-J11.
+terminal J3 and NEVER through the PMOD. VSERVO feeds the servo headers and
+U2, an AP2204K-5.0 LDO that regulates it down to V5BUF (5 V). The 74HCT541
+(U1) runs from V5BUF, not VSERVO, because the HCT part is only rated
+4.5-5.5 V recommended supply; its TTL-threshold inputs accept the host's
+3.3 V PWM (the level-shift lesson) and its outputs swing to 5 V, fanned out
+through series resistors R1-R8 to eight SIG/V+/GND servo headers J4-J11.
 
 Layout intent:
 - PMOD plug J1 on the bottom edge (rotation 270), pins overhanging toward the
@@ -19,7 +21,9 @@ Layout intent:
   lines, outputs Y0-Y7 facing up toward the servo headers.
 - Eight servo headers J4-J11 across the top edge, channel 1..8 left to right.
 - VSERVO is a wide horizontal copper bus feeding every servo header V+ pin,
-  the bulk caps, R17 and U1's VCC. GND is poured on both layers.
+  the bulk caps and U2's input. V5BUF (U2 output) feeds U1's VCC, its
+  decoupling C1, the output cap C6 and the enable pull-up R17. GND is poured
+  on both layers.
 """
 
 from __future__ import annotations
@@ -54,6 +58,7 @@ pcb.add_nets({
     "3V3": "/3V3",
     "GND": "/GND",
     "VSERVO": "/VSERVO",
+    "V5BUF": "/V5BUF",
     "OE_N": "/OE_N",
     "PWM1": "/PWM1", "PWM2": "/PWM2", "PWM3": "/PWM3", "PWM4": "/PWM4",
     "PWM5": "/PWM5", "PWM6": "/PWM6", "PWM7": "/PWM7", "PWM8": "/PWM8",
@@ -93,7 +98,17 @@ pcb.add("Resistor_SMD", "R_0603_1608Metric", "R17", "10k", 113.0, 146.0, 0)
 pcb.add("Jumper", "SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm",
         "JP1", "OUTPUT ENABLE", 113.0, 152.0, 0)
 
-# VSERVO decoupling next to U1's VCC pin; bulk reservoir along the right trunk.
+# U2: 5 V LDO for the buffer rail. Sits between the VSERVO drop (x=139) and the
+# U1/R17 cluster, rot 270 so VIN/EN face right (toward VSERVO) and VOUT faces
+# left (toward C6, R17) with the V5BUF lane running up to U1/C1.
+pcb.add("Package_TO_SOT_SMD", "SOT-23-5", "U2", "AP2204K-5.0",
+        128.0, 138.0, 270, hide_reference=False)
+pcb.add("Capacitor_SMD", "C_0603_1608Metric", "C5", "1uF 25V X7R",
+        133.0, 143.0, 90)   # LDO input cap, on the VSERVO feed
+pcb.add("Capacitor_SMD", "C_0603_1608Metric", "C6", "1uF 25V X7R",
+        124.0, 136.0, 90)   # LDO output cap, close to VOUT
+
+# V5BUF decoupling next to U1's VCC pin; bulk reservoir along the right trunk.
 pcb.add("Capacitor_SMD", "C_0603_1608Metric", "C1", "100nF 16V X7R",
         137.0, 137.0, 90)
 pcb.add("Capacitor_SMD", "C_0805_2012Metric", "C2", "10uF 25V X5R",
@@ -122,9 +137,16 @@ fields = {
            "Description": "Servo supply input: 1 VSERVO (5-6 V), 2 GND (joins PMOD GND here)"},
     "JP1": {"Description": "Bridged: ~OE1/~OE2 grounded, outputs enabled. Cut: R17 pulls enables high, outputs hi-Z"},
     "R17": {"Manufacturer": "Yageo", "MPN": "RC0603FR-0710KL", "Datasheet": YAGEO,
-            "Description": "Enable pull-up: with JP1 cut, ~OE1/~OE2 rise to VSERVO and outputs go hi-Z"},
+            "Description": "Enable pull-up: with JP1 cut, ~OE1/~OE2 rise to V5BUF and outputs go hi-Z"},
     "C1": {"Manufacturer": "Murata", "MPN": "GRM188R71C104KA01D",
            "Description": "74HCT541 supply decoupling"},
+    "U2": {"Manufacturer": "Diodes Incorporated", "MPN": "AP2204K-5.0TRG1",
+           "Datasheet": "https://www.diodes.com/assets/Datasheets/AP2204.pdf",
+           "Description": "5 V 150 mA LDO: regulates VSERVO down to the 74HCT541 logic rail"},
+    "C5": {"Manufacturer": "Murata", "MPN": "GRM188R71E105KA12D",
+           "Description": "AP2204K input capacitor (datasheet minimum 1 uF ceramic)"},
+    "C6": {"Manufacturer": "Murata", "MPN": "GRM188R71E105KA12D",
+           "Description": "AP2204K output capacitor (datasheet minimum 1 uF ceramic for stability)"},
 }
 for n in range(8):
     fields[f"R{n + 1}"] = {"Manufacturer": "Yageo", "MPN": "RC0603FR-07100RL",
@@ -148,12 +170,15 @@ conn = {
         "1": "OE_N", "2": "PWM1", "3": "PWM2", "4": "PWM3", "5": "PWM4",
         "6": "PWM5", "7": "PWM6", "8": "PWM7", "9": "PWM8", "10": "GND",
         "11": "BUF8", "12": "BUF7", "13": "BUF6", "14": "BUF5", "15": "BUF4",
-        "16": "BUF3", "17": "BUF2", "18": "BUF1", "19": "OE_N", "20": "VSERVO",
+        "16": "BUF3", "17": "BUF2", "18": "BUF1", "19": "OE_N", "20": "V5BUF",
     },
     "J3": {"1": "VSERVO", "2": "GND"},
-    "R17": {"1": "VSERVO", "2": "OE_N"},
+    "U2": {"1": "VSERVO", "2": "GND", "3": "VSERVO", "5": "V5BUF"},
+    "R17": {"1": "V5BUF", "2": "OE_N"},
     "JP1": {"1": "OE_N", "2": "GND"},
-    "C1": {"1": "VSERVO", "2": "GND"},
+    "C1": {"1": "V5BUF", "2": "GND"},
+    "C5": {"1": "VSERVO", "2": "GND"},
+    "C6": {"1": "V5BUF", "2": "GND"},
     "C2": {"1": "VSERVO", "2": "GND"},
     "C3": {"1": "VSERVO", "2": "GND"},
     "C4": {"1": "VSERVO", "2": "GND"},
@@ -199,21 +224,38 @@ for ref in ("C2", "C3", "C4"):
     pcb.track("VSERVO", [(rail_r, cy), (cx, cy)], VW)
 
 # B.Cu drop from the top rail ducks under the F.Cu servo-signal fan and feeds
-# the U1 cluster (VCC pin 20, decoupling C1, enable pull-up R17).
+# U2's input (the LDO), plus its input cap C5. U1 no longer sits on VSERVO.
 DROP = 139.0
 pcb.via("VSERVO", DROP, rail_y)
-pcb.track("VSERVO", [(DROP, rail_y), (DROP, 142.0)], 0.5, B)
-# U1 VCC (pin 20)
-pcb.via("VSERVO", DROP, 132.0)
-pcb.track("VSERVO", [(DROP, 132.0), px("U1", "20")], 0.4)
-# C1 decoupling (VSERVO pad on the drop side)
-c1v = px("C1", "1")
-pcb.via("VSERVO", DROP, c1v[1])
-pcb.track("VSERVO", [(DROP, c1v[1]), c1v], 0.4)
-# R17 enable pull-up: approach R17.1 from the left so we never cross R17.2.
-pcb.via("VSERVO", DROP, 142.0)
-pcb.track("VSERVO", [(DROP, 142.0), (111.0, 142.0), (111.0, 146.0),
-                     px("R17", "1")], 0.4)
+pcb.track("VSERVO", [(DROP, rail_y), (DROP, 146.5)], 0.5, B)
+pcb.via("VSERVO", DROP, 146.5)
+# F trunk left along the bottom of the U2 cluster, up into VIN.
+pcb.track("VSERVO", [(DROP, 146.5), (130.5, 146.5), (130.5, 136.863),
+                     px("U2", "1")], 0.4)
+# C5 input cap: tap the trunk, approach pad 1 from below (pad 2 is GND, above).
+pcb.track("VSERVO", [(133.0, 146.5), px("C5", "1")], 0.4)
+# EN tied to VIN: loop over the top of the part so we clear the GND pad 2
+# sitting between them on the same row.
+pcb.track("VSERVO", [px("U2", "1"), (128.95, 135.6), (127.05, 135.6),
+                     px("U2", "3")], 0.3)
+
+# --- V5BUF: U2 output -> U1 VCC, C1, C6, R17 --------------------------------
+# Leaves pad 5 downward (pad 4 blocks the leftward exit on that row), runs a
+# lane under the part to C6 and R17, and crosses to the U1/C1 side on B.Cu so
+# it never fights the VSERVO trunk on F.
+pcb.track("V5BUF", [px("U2", "5"), (128.95, 142.5), (124.0, 142.5),
+                    px("C6", "1")], 0.4)
+pcb.track("V5BUF", [(124.0, 142.5), (111.0, 142.5), (111.0, 146.0),
+                    px("R17", "1")], 0.4)
+pcb.via("V5BUF", 120.0, 142.5)
+pcb.track("V5BUF", [(120.0, 142.5), (120.0, 139.5), (135.5, 139.5)], 0.4, B)
+pcb.via("V5BUF", 135.5, 139.5)
+# C1 decoupling: approach pad 1 from below (pad 2 is GND, above it).
+pcb.track("V5BUF", [(135.5, 139.5), (137.0, 139.5), px("C1", "1")], 0.4)
+# U1 VCC (pin 20): climb clear of C1 and enter the top row from the left, where
+# nothing else lands.
+pcb.track("V5BUF", [(137.0, 139.5), (138.5, 139.5), (138.5, 133.35),
+                    px("U1", "20")], 0.4)
 
 # --- BUF fan-out: U1 outputs Y0..Y7 up to the series resistors --------------
 # Both endpoints are in ascending x order, so straight risers (to y=130) then
@@ -305,12 +347,16 @@ for ref, num, vx, vy in [
     ("C2", "2", 187.0, 127.05),
     ("C3", "2", 187.0, 135.05),
     ("C4", "2", 187.0, 143.05),
+    ("U2", "2", 128.0, 141.0),
+    ("C5", "2", 135.0, 142.225),
+    ("C6", "2", 121.5, 135.225),
 ]:
     pcb.connect_pad("GND", ref, num, [pcb.via("GND", vx, vy)], 0.3)
 
 # --- silkscreen -------------------------------------------------------------
 pcb.silk("AXA-005 8CH RC SERVO BANK", 148.0, 158.0, 1.0)
 pcb.silk("VSERVO 5-6V ONLY - NOT FROM PMOD", 150.0, 116.0, 1.0)
+pcb.silk("U2 5V LDO -> BUFFER RAIL", 124.0, 131.0, 0.8)
 pcb.silk("SIG V+ GND", 112.0, 112.5, 0.8)
 pcb.silk("74HCT541 rev0.1", 148.0, 138.0, 0.8, layer=pcbnew.B_SilkS)
 

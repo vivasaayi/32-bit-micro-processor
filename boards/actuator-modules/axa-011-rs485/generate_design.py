@@ -44,7 +44,7 @@ def main() -> None:
         comments=[
             "AruviX actuator line - catalog #11 - level L3 (half-duplex UART + DE turnaround)",
             "MAX3485 3.3 V transceiver; JP1 bridged = DE drives ~RE (auto half-duplex)",
-            "120R termination (JP3) and 560R failsafe bias (JP4/JP5) open by default",
+            "120R termination (JP3) and 390R failsafe bias (JP4/JP5) open by default",
             "NOT RELEASED: ERC/DRC and design-review checklist must pass first",
         ],
     )
@@ -67,8 +67,11 @@ def main() -> None:
     )
     sch.text(
         "MULTI-DROP RULES: terminate (JP3) at THE TWO BUS ENDS ONLY. Failsafe bias\n"
-        "(JP4/JP5, 560R) at EXACTLY ONE node per bus - it holds A-B > +200 mV while every\n"
-        "driver idles, so receivers do not chatter on noise. All jumpers open by default.",
+        "(JP4/JP5, 390R) at EXACTLY ONE node per bus - it holds A-B > +200 mV while every\n"
+        "driver idles, so receivers do not chatter on noise. All jumpers open by default.\n"
+        "BIAS MATH (worst case = BOTH ends terminated, so A-B sees 120R||120R = 60R):\n"
+        "Vab = 3V3 x 60 / (390 + 60 + 390) = 236 mV > 200 mV spec. 560R would give only\n"
+        "168 mV and leave RO undefined on an idle bus - that is why these are 390R.",
         20, 52, 1.4, "bus-warning", True,
     )
 
@@ -180,14 +183,20 @@ def main() -> None:
         fields=resistor_fields("RC0603FR-07120RL"),
     )
     sch.passive(
-        "Device:R", "R4", "560R", R0603, 102, 145, "3V3", "A_BIAS",
-        description="Failsafe bias: A to 3V3 (behind JP4)",
-        fields=resistor_fields("RC0603FR-07560RL"),
+        "Device:R", "R4", "390R 1%", R0603, 102, 145, "3V3", "A_BIAS",
+        description=(
+            "Failsafe bias: A to 3V3 (behind JP4). 390R holds A-B at 236 mV with "
+            "both bus ends terminated (60R); 560R gave only 168 mV, under the 200 mV spec"
+        ),
+        fields=resistor_fields("RC0603FR-07390RL"),
     )
     sch.passive(
-        "Device:R", "R5", "560R", R0603, 116, 145, "B_BIAS", "GND",
-        description="Failsafe bias: B to GND (behind JP5)",
-        fields=resistor_fields("RC0603FR-07560RL"),
+        "Device:R", "R5", "390R 1%", R0603, 116, 145, "B_BIAS", "GND",
+        description=(
+            "Failsafe bias: B to GND (behind JP5). Matched to R4 so the bias divider "
+            "is symmetric about the bus common mode"
+        ),
+        fields=resistor_fields("RC0603FR-07390RL"),
     )
     sch.passive(
         "Device:C", "C1", "100nF 16V X7R", C0603, 130, 145, "3V3", "GND",

@@ -11,7 +11,7 @@
 		(company "AruviX Platform")
 		(comment 1 "AruviX actuator line - catalog #11 - level L3 (half-duplex UART + DE turnaround)")
 		(comment 2 "MAX3485 3.3 V transceiver; JP1 bridged = DE drives ~RE (auto half-duplex)")
-		(comment 3 "120R termination (JP3) and 560R failsafe bias (JP4/JP5) open by default")
+		(comment 3 "120R termination (JP3) and 390R failsafe bias (JP4/JP5) open by default")
 		(comment 4 "NOT RELEASED: ERC/DRC and design-review checklist must pass first")
 	)
 	(lib_symbols
@@ -1889,7 +1889,7 @@
 		)
 		(uuid "944d3a62-1269-529c-bcc0-ef6094c2f6f5")
 	)
-	(text "MULTI-DROP RULES: terminate (JP3) at THE TWO BUS ENDS ONLY. Failsafe bias\n(JP4/JP5, 560R) at EXACTLY ONE node per bus - it holds A-B > +200 mV while every\ndriver idles, so receivers do not chatter on noise. All jumpers open by default."
+	(text "MULTI-DROP RULES: terminate (JP3) at THE TWO BUS ENDS ONLY. Failsafe bias\n(JP4/JP5, 390R) at EXACTLY ONE node per bus - it holds A-B > +200 mV while every\ndriver idles, so receivers do not chatter on noise. All jumpers open by default.\nBIAS MATH (worst case = BOTH ends terminated, so A-B sees 120R||120R = 60R):\nVab = 3V3 x 60 / (390 + 60 + 390) = 236 mV > 200 mV spec. 560R would give only\n168 mV and leave RO undefined on an idle bus - that is why these are 390R."
 		(exclude_from_sim no)
 		(at 20.32 52.07 0)
 		(effects
@@ -3006,7 +3006,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "560R"
+		(property "Value" "390R 1%"
 			(at 104.14 142.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3026,7 +3026,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Description" "Failsafe bias: A to 3V3 (behind JP4)"
+		(property "Description" "Failsafe bias: A to 3V3 (behind JP4). 390R holds A-B at 236 mV with both bus ends terminated (60R); 560R gave only 168 mV, under the 200 mV spec"
 			(at 101.6 144.78 0)
 			(hide yes)
 			(show_name no)
@@ -3040,7 +3040,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN" "RC0603FR-07560RL"
+		(property "MPN" "RC0603FR-07390RL"
 			(at 101.6 144.78 0)
 			(hide yes)
 			(show_name no)
@@ -3095,7 +3095,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "560R"
+		(property "Value" "390R 1%"
 			(at 118.11 142.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3115,7 +3115,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Description" "Failsafe bias: B to GND (behind JP5)"
+		(property "Description" "Failsafe bias: B to GND (behind JP5). Matched to R4 so the bias divider is symmetric about the bus common mode"
 			(at 115.57 144.78 0)
 			(hide yes)
 			(show_name no)
@@ -3129,7 +3129,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN" "RC0603FR-07560RL"
+		(property "MPN" "RC0603FR-07390RL"
 			(at 115.57 144.78 0)
 			(hide yes)
 			(show_name no)

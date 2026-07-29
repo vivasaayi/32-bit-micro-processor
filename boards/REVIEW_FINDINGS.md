@@ -5,12 +5,16 @@ Issues surfaced while writing the per-board circuit-review guides
 findings on **unfabricated** boards — fix before committing a board to a fab
 panel. Grouped by severity. Each guide's own text has the full context.
 
-## Release blockers (fix before fab)
+## Release blockers
 
-| Board | Finding | Action |
+**Both original blockers are now FIXED** (schematic + layout + fab package
+regenerated, ERC 0/0, DRC 0 violations / 0 unconnected). They remain listed
+here with their resolution so the history is not lost. No open blockers.
+
+| Board | Finding | Resolution |
 | --- | --- | --- |
-| `axa-011-rs485` | 560 Ω failsafe bias gives ~168 mV idle on a doubly-terminated bus — below the ±200 mV RS-485 spec, so the receiver output is undefined when the bus is idle | Recompute bias (stronger pull, or single-end termination); re-verify ≥200 mV |
-| `axa-005-servo-bank` | VSERVO = 6 V exceeds the 74HCT541 recommended 5.5 V max supply | Restrict to 5 V servos, or move the buffer to a 5 V rail with the servo rail separate |
+| `axa-011-rs485` | 560 Ω failsafe bias gave ~168 mV idle on a doubly-terminated bus (A−B sees 120 ‖ 120 = 60 Ω) — below the ±200 mV RS-485 spec, so RO was undefined when the bus was idle | **FIXED:** R4/R5 respun 560 Ω → **390 Ω 1%**. Worst case now 3.3 × 60/840 = **236 mV**, above spec with margin. Bias current ~3.6 mA; driver load ~55 Ω, still above the 54 Ω RS-485 minimum. Bench-verify the 236 mV figure |
+| `axa-005-servo-bank` | VSERVO = 6 V exceeded the 74HCT541's recommended 5.5 V max supply. Related latent issue found while fixing: R17 pulled the enable inputs to that same 6 V rail, above the '541 input abs-max of VCC+0.5 V | **FIXED:** added **U2 AP2204K-5.0 LDO** (+ C5/C6 1 µF) generating a dedicated 5 V logic rail **V5BUF** for U1 VCC, C1 and R17. Servos keep the full 5–6 V VSERVO rail, so 6 V high-torque servos stay supported. AP2204K accepts 24 V in, so no new voltage ceiling was introduced. Bench proof: V5BUF ≈ 5.0 V regardless of VSERVO |
 
 ## Corrections already applied during review (verify they stuck)
 

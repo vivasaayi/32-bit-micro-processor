@@ -11,7 +11,7 @@
 		(company "AruviX Platform")
 		(comment 1 "AruviX actuator line - catalog #5 - level L2 (8x independent fabric PWM)")
 		(comment 2 "Servo power VSERVO 5-6 V on J3 screw terminal - NEVER through the PMOD")
-		(comment 3 "74HCT541 runs from VSERVO; TTL inputs accept 3.3 V = the level-shift lesson")
+		(comment 3 "74HCT541 runs from a local 5 V LDO (U2); TTL inputs accept 3.3 V = level-shift lesson")
 		(comment 4 "NOT RELEASED: ERC/DRC and design-review checklist must pass first")
 	)
 	(lib_symbols
@@ -517,6 +517,200 @@
 					)
 					(fill
 						(type background)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Regulator_Linear:AP2204K-5.0"
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at -5.08 5.715 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "AP2204K-5.0"
+				(at 0 5.715 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
+				(at 0 8.255 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2204.pdf"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "150mA low dropout linear regulator, wide input voltage range, 5.0V fixed positive output, SOT-23-5"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "linear regulator ldo fixed positive"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "SOT?23?5*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "AP2204K-5.0_0_1"
+				(rectangle
+					(start -5.08 4.445)
+					(end 5.08 -5.08)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "AP2204K-5.0_1_1"
+				(pin power_in line
+					(at -7.62 2.54 0)
+					(length 2.54)
+					(name "VIN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 -7.62 90)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -7.62 0 0)
+					(length 2.54)
+					(name "EN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 5.08 0 180)
+					(length 2.54)
+					(hide yes)
+					(name "NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_out line
+					(at 7.62 2.54 180)
+					(length 2.54)
+					(name "VOUT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
 					)
 				)
 			)
@@ -1925,7 +2119,7 @@
 		)
 		(uuid "cf9e0b37-3427-503b-a5a6-289d37f588c3")
 	)
-	(text "PWM lesson: eight INDEPENDENT phase-aligned 50 Hz servo channels generated in fabric\n(deliberately no PCA9685). The 74HCT541 is powered from the servo rail: its TTL-threshold\ninputs (VIH 2.0 V) accept the host's 3.3 V CMOS levels while its outputs swing to VSERVO -\nthat is the 3.3 V -> 5 V level-shift lesson. JP1 (bridged) grounds ~OE1/~OE2; cut it to\nforce all outputs hi-Z (R17 then pulls the enables high)."
+	(text "PWM lesson: eight INDEPENDENT phase-aligned 50 Hz servo channels generated in fabric\n(deliberately no PCA9685). The 74HCT541 runs from the regulated 5 V rail V5BUF: its\nTTL-threshold inputs (VIH 2.0 V) accept the host's 3.3 V CMOS levels while its outputs\nswing to 5 V - that is the 3.3 V -> 5 V level-shift lesson. JP1 (bridged) grounds\n~OE1/~OE2; cut it to force all outputs hi-Z (R17 then pulls the enables to V5BUF)."
 		(exclude_from_sim no)
 		(at 20.32 31.75 0)
 		(effects
@@ -1934,7 +2128,7 @@
 		)
 		(uuid "02a77f78-f5d9-5e3c-8454-7a578efc16c4")
 	)
-	(text "SERVO POWER: VSERVO = 5-6 V ON J3 ONLY. 74HCT541 ABSOLUTE MAX VCC IS 7 V -\nUSE 5-6 V SERVOS ONLY, NEVER A 2S PACK DIRECTLY. Bulk capacitor quality matters:\neight stalling servos brown out thin rails. Grounds join on this module."
+	(text "SERVO POWER: VSERVO = 5-6 V ON J3 ONLY, NEVER A 2S PACK DIRECTLY (abs max here is\nthe AP2204K's 24 V input, but servos are the real 6 V limit). U2 regulates VSERVO down\nto 5 V for the buffer, because the 74HCT541's RECOMMENDED supply is only 4.5-5.5 V -\nfeeding it 6 V directly was out of spec. Servos still get the full VSERVO rail.\nBulk capacitor quality matters: eight stalling servos brown out thin rails."
 		(exclude_from_sim no)
 		(at 20.32 52.07 0)
 		(effects
@@ -2414,7 +2608,7 @@
 		)
 		(uuid "4ca03c18-5498-55fd-a437-c111d229163b")
 	)
-	(label "VSERVO"
+	(label "V5BUF"
 		(at 119.38 59.69 0)
 		(effects
 			(font (size 1.27 1.27))
@@ -2429,6 +2623,117 @@
 			(justify left bottom)
 		)
 		(uuid "fc9f1310-1b45-53c9-abad-81c42073c25f")
+	)
+	(symbol
+		(lib_id "Regulator_Linear:AP2204K-5.0")
+		(at 165.1 139.7 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e27946f3-33ba-54ca-bf0b-5b4bffaccd67")
+		(property "Reference" "U2"
+			(at 167.64 134.62 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "AP2204K-5.0"
+			(at 167.64 137.16 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
+			(at 165.1 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2204.pdf"
+			(at 165.1 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "5 V 150 mA LDO: regulates VSERVO down to the 74HCT541 logic rail"
+			(at 165.1 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Diodes Incorporated"
+			(at 165.1 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "AP2204K-5.0TRG1"
+			(at 165.1 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "63dc92df-384e-5e78-84cf-664bfee1757a")
+		)
+		(pin "2"
+			(uuid "e141787e-6e79-5981-95c9-485580d97346")
+		)
+		(pin "3"
+			(uuid "413f33d5-74d4-5826-97d8-8d3956597c7f")
+		)
+		(pin "5"
+			(uuid "bd18e55a-a496-500e-b989-d639e1187a93")
+		)
+		(instances
+			(project "axa-005-servo-bank"
+				(path "/e8167596-c5d9-52ec-bd4f-10ef74a63496"
+					(reference "U2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VSERVO"
+		(at 157.48 137.16 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "1c416d16-ebe9-59d6-b0b8-d3003514419a")
+	)
+	(label "VSERVO"
+		(at 157.48 139.7 180)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "c37de31c-590d-5a46-bbb6-a3ec2c99637c")
+	)
+	(label "GND"
+		(at 165.1 147.32 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "f6e45724-b399-5f7d-b234-5d68664edfe3")
+	)
+	(label "V5BUF"
+		(at 172.72 137.16 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "a09a5598-0fbb-5fde-9ea3-2a0243867789")
 	)
 	(symbol
 		(lib_id "Jumper:SolderJumper_2_Bridged")
@@ -4153,7 +4458,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Description" "Enable pull-up: with JP1 cut, ~OE1/~OE2 rise to VSERVO and outputs go hi-Z"
+		(property "Description" "Enable pull-up: with JP1 cut, ~OE1/~OE2 rise to V5BUF and outputs go hi-Z. Tied to V5BUF (not VSERVO) so the enable input never exceeds the 74HCT541 input abs-max of VCC+0.5 V"
 			(at 142.24 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -4189,7 +4494,7 @@
 			)
 		)
 	)
-	(label "VSERVO"
+	(label "V5BUF"
 		(at 142.24 135.89 0)
 		(effects
 			(font (size 1.27 1.27))
@@ -4278,7 +4583,7 @@
 			)
 		)
 	)
-	(label "VSERVO"
+	(label "V5BUF"
 		(at 30.48 153.67 0)
 		(effects
 			(font (size 1.27 1.27))
@@ -4562,6 +4867,184 @@
 		(uuid "92bb962e-6a41-5e69-84f9-2c290409acc1")
 	)
 	(symbol
+		(lib_id "Device:C")
+		(at 156.21 157.48 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f1fc5aee-35be-55fc-98b7-8c63ca592172")
+		(property "Reference" "C5"
+			(at 158.75 152.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "1uF 25V X7R"
+			(at 158.75 154.94 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 156.21 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 156.21 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "AP2204K input capacitor (datasheet minimum 1 uF ceramic)"
+			(at 156.21 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Murata"
+			(at 156.21 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM188R71E105KA12D"
+			(at 156.21 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "06a91b5f-c685-5f5c-a5b6-a9dd60c9c949")
+		)
+		(pin "2"
+			(uuid "83156e7f-8008-5cd7-8deb-aee1c592c842")
+		)
+		(instances
+			(project "axa-005-servo-bank"
+				(path "/e8167596-c5d9-52ec-bd4f-10ef74a63496"
+					(reference "C5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VSERVO"
+		(at 156.21 153.67 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "3856cefb-592a-588f-98ae-0c3c1fe9564d")
+	)
+	(label "GND"
+		(at 156.21 161.29 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "552fc13c-50c5-5a0b-8dc9-955402837e9f")
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 170.18 157.48 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f7d264f0-4578-5df0-8883-fdf6aa7324d0")
+		(property "Reference" "C6"
+			(at 172.72 152.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "1uF 25V X7R"
+			(at 172.72 154.94 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 170.18 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 170.18 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "AP2204K output capacitor (datasheet minimum 1 uF ceramic for stability)"
+			(at 170.18 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Manufacturer" "Murata"
+			(at 170.18 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "MPN" "GRM188R71E105KA12D"
+			(at 170.18 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1"
+			(uuid "b1f02f97-1524-54d1-9e33-1ac22eb2b244")
+		)
+		(pin "2"
+			(uuid "a37b7ce9-ea7f-5de0-bd11-182a3c4d37de")
+		)
+		(instances
+			(project "axa-005-servo-bank"
+				(path "/e8167596-c5d9-52ec-bd4f-10ef74a63496"
+					(reference "C6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "V5BUF"
+		(at 170.18 153.67 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "02bd0c84-2400-5e15-ad48-33424c45888d")
+	)
+	(label "GND"
+		(at 170.18 161.29 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "08eaf638-2fa0-503e-a7de-c644dd956568")
+	)
+	(symbol
 		(lib_id "power:PWR_FLAG")
 		(at 100.33 157.48 0)
 		(unit 1)
@@ -4753,7 +5236,7 @@
 		)
 		(uuid "45a5f2c8-38d8-5ab3-90bb-895851ade0bf")
 	)
-	(text "PMOD PIN MAP (TYPE 1 GPIO, ALL HOST-DRIVEN)\n1 PWM1   2 PWM2   3 PWM3   4 PWM4   5 GND   6 3V3\n7 PWM5   8 PWM6   9 PWM7   10 PWM8  11 GND  12 3V3\nServo headers J4-J11: 1 SIG, 2 VSERVO, 3 GND. Servo power on J3 only."
+	(text "PMOD PIN MAP (TYPE 1 GPIO, ALL HOST-DRIVEN)\n1 PWM1   2 PWM2   3 PWM3   4 PWM4   5 GND   6 3V3\n7 PWM5   8 PWM6   9 PWM7   10 PWM8  11 GND  12 3V3\nServo headers J4-J11: 1 SIG, 2 VSERVO, 3 GND. Servo power on J3 only.\nRails: VSERVO 5-6 V (servos, J3) | V5BUF 5 V from U2 (74HCT541 only) | 3V3 (PMOD)."
 		(exclude_from_sim no)
 		(at 20.32 180.34 0)
 		(effects

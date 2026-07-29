@@ -22,7 +22,7 @@ The board is a half-duplex RS-485 bus node. A MAX3485 3.3 V transceiver
 converts the FPGA's single-ended UART (TXD/RXD on PMOD Type 3 UART
 positions) to the differential A/B pair on a 3-position screw terminal, with
 the host FPGA also owning the driver-enable (DE) turnaround. Termination
-(120 Ω) and fail-safe bias (560 Ω pair) sit behind solder jumpers so one
+(120 Ω) and fail-safe bias (390 Ω pair) sit behind solder jumpers so one
 board design serves any position on a multi-drop bus: middle node, bus end,
 or the single bias master. All jumpers ship open except JP1, which ties ~RE
 to DE for automatic half-duplex receiver muting.
@@ -39,10 +39,10 @@ PMOD J1 (Type 3 UART positions)
   1 DE ────────┬────────────────> DE  ┌──────────────┐
                │ R2 10k to GND       │              │  A ──┬──────────> J2.1 A
   2 TXD ────────────────────────> DI  │   MAX3485    │      ├─ JP3+R3 120R ─┐
-  3 RXD <── R1 100R ── RS_RO ─── RO  │     U1       │      ├─ JP4+R4 560R to 3V3
+  3 RXD <── R1 100R ── RS_RO ─── RO  │     U1       │      ├─ JP4+R4 390R to 3V3
   4 RE_HOST ── JP2 (open) ─┐         │  half-duplex │  B ──┼──────┬───> J2.2 B
                JP1 (bridged)├──> ~RE  │  transceiver │      └──────┘
-  DE ──────────────────────┘         │              │      └─ JP5+R5 560R to GND
+  DE ──────────────────────┘         │              │      └─ JP5+R5 390R to GND
   5/11 GND ──────────────────────────┤ GND          │
   6/12 3V3 ── C1 100nF ──────────────┤ VCC          │  GND ────────> J2.3 GND
                                      └──────────────┘
@@ -153,7 +153,7 @@ slot. RXD is transceiver-driven through R1 per the line rule.
 
 ### 4.2 Termination/bias jumper matrix
 
-All values assume VCC = 3.3 V, R3 = 120 Ω, R4 = R5 = 560 Ω, receiver input
+All values assume VCC = 3.3 V, R3 = 120 Ω, R4 = R5 = 390 Ω, receiver input
 resistance ≥ 12 kΩ (datasheet minimum), and an otherwise idle (undriven)
 bus. "Far termination" means a second 120 Ω at the other physical bus end.
 Measure A−B differentially at J2.
@@ -162,10 +162,10 @@ Measure A−B differentially at J2.
 | --- | --- | --- | ---: | --- |
 | open | open | none | indeterminate (≈0 V, high-Z; RO floats toward fail-safe '1' only if inputs are truly open) | Not a valid bus idle: receivers may chatter on noise |
 | bridged | open | none | ≈ 0 V | Indeterminate; the classic "terminated but unbiased" chatter case — this is the fail-safe lesson |
-| open | bridged | none | ≈ +3.0 V (3.3 V × 12 kΩ / 13.12 kΩ) | Strong '1'; fine for a short unterminated bench bus |
-| bridged | bridged | none | ≈ +319 mV (3.3 V × 120 / 1240) | Valid: above the +200 mV worst-case threshold |
-| bridged | bridged | 120 Ω | ≈ +168 mV (3.3 V × 60 / 1180) | **Below the ±200 mV worst-case spec.** Typical receivers (50 mV hysteresis, thresholds near 0 V) will read '1', but it is not guaranteed. Review finding — see Section 12 |
-| open | bridged | 120 Ω | ≈ +319 mV | Valid: bias node in the middle, single far-end termination |
+| open | bridged | none | ≈ +3.1 V (3.3 V × 12 kΩ / 12.78 kΩ) | Strong '1'; fine for a short unterminated bench bus |
+| bridged | bridged | none | ≈ +440 mV (3.3 V × 120 / 900) | Valid: well above the +200 mV worst-case threshold |
+| bridged | bridged | 120 Ω | ≈ +236 mV (3.3 V × 60 / 840) | **Valid** — this is the worst case (both ends terminated, A−B sees 60 Ω) and it is what sets R4/R5 = 390 Ω. The original 560 Ω gave only 168 mV here, under spec; see Section 12 |
+| open | bridged | 120 Ω | ≈ +440 mV | Valid: bias node in the middle, single far-end termination |
 | any | JP4 only or JP5 only | any | shifted common mode, diff ≈ 0 V | Misconfiguration; never bridge one bias jumper alone |
 
 Rules restated from the design: terminate at the two physical bus ends
@@ -204,8 +204,8 @@ physical part.
 | R1 | 100 Ω, Yageo RC0603FR-07100RL | Series protection between transceiver-driven RO and PMOD RXD (line rule: transceiver-driven pins get series R) | Direct RO-to-FPGA connection; a host pin misconfigured as output fights RO unlimited | Open kills receive only — a useful diagnostic signature; wrong high value plus FPGA input capacitance only matters above UART rates |
 | R2 | 10 kΩ, RC0603FR-0710KL | DE pull-down: node idles as receiver until the host deliberately drives DE high | Unconfigured FPGA leaves DE floating; the node can seize the bus at power-up | Open recreates the floating-DE hazard; short-to-GND makes transmit impossible (DE never rises) — check if a node receives but never transmits |
 | R3 | 120 Ω 1%, RC0603FR-07120RL | Bus termination behind JP3; matches typical twisted-pair Z0 | Unterminated bus end reflects edges; harmless on short bench wiring, corrupting on long runs at speed | Value only in circuit when JP3 is bridged; bridging at more than two nodes overloads drivers and collapses VOD |
-| R4 | 560 Ω, RC0603FR-07560RL | Fail-safe bias, A to 3V3, behind JP4 | Idle terminated bus floats to 0 V differential; receivers chatter | Must be bridged together with JP5 at exactly one node; alone it only shifts common mode |
-| R5 | 560 Ω, RC0603FR-07560RL | Fail-safe bias, B to GND, behind JP5 | Same as R4 | Same pairing rule; see the matrix row showing 560 Ω is marginal against double termination |
+| R4 | 390 Ω 1%, RC0603FR-07390RL | Fail-safe bias, A to 3V3, behind JP4 | Idle terminated bus floats to 0 V differential; receivers chatter | Must be bridged together with JP5 at exactly one node; alone it only shifts common mode. Sized so the worst case (both ends terminated) still clears 200 mV |
+| R5 | 390 Ω 1%, RC0603FR-07390RL | Fail-safe bias, B to GND, behind JP5 | Same as R4 | Same pairing rule; must match R4 so the bias divider stays symmetric about the bus common mode |
 | C1 | 100 nF 16 V X7R, Murata GRM188R71C104KA01D | U1 VCC decoupling | Supply bounce during driver switching into 54 Ω (tens of mA edges) | The only bypass on the board; verify placement adjacent to pin 8 when layout exists |
 
 ### 5.3 Configuration jumpers (all DNP-in-BOM solder jumpers)
@@ -234,7 +234,7 @@ revision before procurement.
 | Data rate | 10 Mbps guaranteed (MAX3485; **no slew limiting**) | UART use is orders of magnitude below this. Note the family tradeoff: the slew-limited MAX3483 (0.25 Mbps) tolerates poor termination and radiates less; the MAX3485's fast edges make correct termination genuinely matter — deliberate for teaching |
 | Differential output VOD | ≥ 1.5 V into 54 Ω (RS-485, two terminations); ≥ 2.0 V into 100 Ω; ΔVOD ≤ 0.2 V between states | The bench pass/fail number: |A−B| ≥ 1.5 V driven, both polarities, into 54 Ω. Typ curve shows ≈2.4 V at 25 °C into 54 Ω |
 | Driver common-mode VOC | ≤ 3 V; ΔVOC ≤ 0.2 V | (A+B)/2 stays within 0–3 V while driving |
-| Receiver threshold VTH | −0.2 to +0.2 V over −7 V ≤ VCM ≤ +12 V; 50 mV typ hysteresis | The 200 mV number the bias network must beat; also why the 168 mV double-terminated case is a finding |
+| Receiver threshold VTH | −0.2 to +0.2 V over −7 V ≤ VCM ≤ +12 V; 50 mV typ hysteresis | The 200 mV number the bias network must beat; the 390 Ω pair clears it at 236 mV even doubly terminated |
 | Receiver input | RIN ≥ 12 kΩ; 32 transceivers per bus; common mode −7 to +12 V | 1 unit load; sets the bias-network math and the ground-wire requirement |
 | Driver enable | tPZH/tPZL 45 ns typ / 90 ns max | Enable-to-valid-output; capture on the scope, expect well under 1 µs |
 | Driver disable | tPHZ 40/90 ns, tPLZ 40/80 ns typ/max | Bus release after DE falls; the hardware part of turnaround |
@@ -258,9 +258,9 @@ be corrected to match the schematic.
 | Quiescent 3.3 V current | ≤ 2.2 mA (no load, DE high); ≈1–2 mA idle | Bench supply readout at first power |
 | Driven |A−B|, 54 Ω load | ≥ 1.5 V both polarities; ≈2.4 V typ | Scope, A and B vs GND, math A−B |
 | Driven common mode (A+B)/2 | 0–3 V | Scope math |
-| Idle A−B, bias + single term | ≈ +319 mV | DMM/scope at J2, bus undriven |
-| Idle A−B, bias only | ≈ +3.0 V | Same |
-| Idle A−B, bias + double term | ≈ +168 mV (below worst-case spec) | Same; record against the finding |
+| Idle A−B, bias + single term | ≈ +440 mV | DMM/scope at J2, bus undriven |
+| Idle A−B, bias only | ≈ +3.1 V | Same |
+| Idle A−B, bias + double term | ≈ +236 mV (worst case, above spec) | Same; this is the number that justifies 390 Ω — record it |
 | DE rise to valid differential | ≤ 90 ns | Scope: DE and A−B |
 | DE fall to bus released | ≤ 90 ns | Scope: DE and A−B decaying to bias level |
 | Firmware turnaround dead time | design choice; suggest ≤ 1 bit time after final stop bit at 115200 baud (8.68 µs/bit) | Scope: DE vs TXD last stop bit vs reply start bit |
@@ -405,7 +405,7 @@ be resolved before a multi-drop deployment is declared released.
 | Node transmits but never receives | RO at U1 pin 1 vs RXD at J1 pin 3 | R1 open, JP1 cut with JP2 open (~RE floating), host pin direction |
 | Receives own transmission (echo) | ~RE during transmit | JP1 not actually bridged, or JP2 config intended and echo expected |
 | |A−B| far below 1.5 V driven | count terminations on the bus; A/B at U1 vs at J2 | more than two 120 Ω loads, solder fault, damaged driver |
-| RXD chatters when bus idle | idle A−B voltage | no bias node on the bus, single bias jumper only, or the 168 mV double-termination margin case |
+| RXD chatters when bus idle | idle A−B voltage | no bias node on the bus, or a single bias jumper bridged alone |
 | Everything inverted (idle reads as break) | A vs B assignment end to end | A/B swapped at one J2; vendor A/B naming mismatch on the far device |
 | Works on bench, fails on long cable | idle and driven levels at far end; GND-to-GND offset between nodes | missing GND reference wire (common-mode range), missing far termination |
 | First bytes after direction change lost | DE and ~RE timing capture | HDL turnaround bug; or JP2 config entering shutdown (allow recovery time) |
@@ -444,14 +444,17 @@ into the FPGA HDL where the curriculum wants it.
 
 Open findings, in order of importance:
 
-1. **Nothing is fabricated.** No layout, no board, no HDL, no measurement.
-   This entire guide is prospective.
-2. **560 Ω bias vs double termination is marginal.** ≈168 mV idle
-   differential is below the ±200 mV worst-case receiver threshold. It will
-   usually work (typical thresholds are near 0 V with 50 mV hysteresis) but
-   is not guaranteed by spec. Either accept it with a measurement-backed
-   waiver, or respin the bias values before a fully terminated multi-drop
-   bus is declared supported.
+1. **Nothing is fabricated.** No board, no HDL, no measurement. This guide is
+   prospective; layout and a DRC-clean fab package now exist, but no physical
+   board has been built or probed.
+2. **RESOLVED — bias respun from 560 Ω to 390 Ω.** The original 560 Ω pair
+   gave only ≈168 mV idle differential against double termination (A−B sees
+   120 Ω ‖ 120 Ω = 60 Ω), below the ±200 mV worst-case receiver threshold, so
+   RO was undefined on an idle bus. R4/R5 are now 390 Ω 1%, giving ≈236 mV in
+   that worst case — above spec with margin, and still ≈3.6 mA of bias current
+   and a ≈55 Ω driver load (above the 54 Ω RS-485 minimum). Verify the 236 mV
+   figure on the bench before declaring a fully terminated multi-drop bus
+   supported.
 3. **No transient protection on A/B.** Absolute maximum −7.5/+12.5 V, no
    TVS, on a bus that shares cable runs with actuator wiring in this
    product line. Acceptable for a bench curriculum board; a finding for
