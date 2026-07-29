@@ -21,11 +21,18 @@ needed), design notes, BOM, and generated fabrication files.
 | `battery-power-input/` | 2S/3S LiPo input: protection, 5 V/3.3 V bucks, INA226 telemetry | Schematic ERC-clean |
 | `robot-power-dist/` | Gated, fused 4-channel motor-rail fan-out with per-channel telemetry | Schematic ERC-clean |
 | `pmod-common/` | Shared PMOD module generator libraries and authoring guide | Live |
-| `comms-modules/` | 8-module connectivity line (Ethernet, WiFi/BLE, LoRa, nRF24, crypto, USB console) | Planning |
-| `lab-modules/` | 9-module instruments & classroom adapters (logic analyzer, scope AFE, Arduino/Grove/Qwiic adapters) | Planning |
 
-Cross-line ideas, host-board dependencies, and the parts watchlist live in
-[`BACKLOG.md`](BACKLOG.md).
+## Production tracking
+
+- **[`STATUS.md`](STATUS.md)** — live per-board production status (ERC / PCB /
+  DRC / fab package), generated from `kicad-cli` by `tools/gen_status.sh`.
+- **[`ROADMAP.md`](ROADMAP.md)** — the definition of "production ready", the
+  wave plan for turning 94 designs into fab-ready boards, and the physical
+  milestone.
+- **[`BACKLOG.md`](BACKLOG.md)** — cross-line ideas, host-board dependencies,
+  and the parts watchlist.
+- `tools/fab_export.sh <dir>` — DRC-gates a board and emits its gerber/drill/
+  CPL/BOM fab package.
 
 ## Directory convention
 
