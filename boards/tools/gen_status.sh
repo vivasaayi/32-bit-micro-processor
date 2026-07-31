@@ -76,4 +76,8 @@ echo "- **HDL**: shared cores live in \`pmod-common/hdl/\` (i2c/spi/uart/1-wire/
 echo "  servo/quad/i2s/ws2812/seg7/debounce). Per-board work is a top-level demo + pin map."
 echo "- **Physical**: order a panel, assemble, bench-test — needs the \$30 fab order; not in repo."
 } > "$OUT"
-echo "Wrote $OUT"
+# NOTE: this goes to stderr on purpose. The script writes $OUT itself, so any
+# `gen_status.sh > STATUS.md` would truncate the file and then overwrite its
+# first bytes with this message. Keeping it off stdout makes that redirect
+# harmless instead of silently corrupting the header.
+echo "Wrote $OUT" >&2
