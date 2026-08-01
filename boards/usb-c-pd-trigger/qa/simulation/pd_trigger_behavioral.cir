@@ -1,0 +1,56 @@
+* USB-C PD trigger rev 0.1 behavioral sanity model
+* This is not a HUSB238A or TPS259470A transistor-level vendor model.
+* It checks resistor encodings, interlock sequencing, dividers, and dVdt inrush.
+
+* HUSB238A analog straps use a nominal 100 uA source.
+I5 0 vset5 100u
+R5 vset5 0 1m
+I9 0 vset9 100u
+R9 vset9 0 3k
+I12 0 vset12 100u
+R12code vset12 0 6.04k
+I15 0 vset15 100u
+R15code vset15 0 11k
+I20 0 vset20 100u
+R20code vset20 0 19.1k
+
+* Divider sanity at the USB-PD 20 V +5% high-line point. EN/UVLO uses
+* the vendor-documented 470k pull-up plus internal UVP and is checked in QA.
+VHIGH highline 0 21
+Rovtop highline ov 1.74meg
+Rovbot ov 0 100k
+Rsentop highline sense 187k
+Rsenbot sense 0 33k
+
+* Non-shorting selector model: EN is deliberately low during both gaps.
+VSEL selected 0 PWL(0 5 4m 5 4.001m 0 5m 0 5.001m 9 9m 9 9.001m 0 10m 0 10.001m 20 15m 20)
+VEN enabled 0 PWL(0 1 4m 1 4.001m 0 5m 0 5.001m 1 9m 1 9.001m 0 10m 0 10.001m 1 15m 1)
+SINTERLOCK selected contract enabled 0 INTERLOCK
+RINTERLOCK contract 0 1meg
+.model INTERLOCK SW(Ron=1m Roff=1G Vt=0.5 Vh=0.1)
+
+* TPS25947 Equation 5: 330 pF corresponds to about 6.06 V/ms.
+* An ideal programmed ramp into 10 uF is used to confirm C*dV/dt inrush.
+VRAMP ramp 0 PULSE(0 20 1m 3.3m 3.3m 8m 25m)
+CRAMP ramp 0 10u
+
+.control
+set noaskquit
+tran 2u 15m
+meas tran vset_5 find v(vset5) at=2m
+meas tran vset_9 find v(vset9) at=2m
+meas tran vset_12 find v(vset12) at=2m
+meas tran vset_15 find v(vset15) at=2m
+meas tran vset_20 find v(vset20) at=2m
+meas tran ov_at_21v find v(ov) at=2m
+meas tran sense_at_21v find v(sense) at=2m
+meas tran contract_5 find v(contract) at=2m
+meas tran gap_5_to_9_max max v(contract) from=4.01m to=4.99m
+meas tran contract_9 find v(contract) at=7m
+meas tran gap_9_to_20_max max v(contract) from=9.01m to=9.99m
+meas tran contract_20 find v(contract) at=12m
+meas tran ramp_current_min min i(VRAMP) from=1.01m to=4.29m
+quit
+.endc
+
+.end

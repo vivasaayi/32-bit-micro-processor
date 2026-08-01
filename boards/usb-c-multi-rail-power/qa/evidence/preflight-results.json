@@ -1,0 +1,342 @@
+{
+  "generated_at": "2026-07-11T15:26:07.537533-04:00",
+  "project": "usb-c-multi-rail-power",
+  "revision": "0.1",
+  "results": [
+    {
+      "test_id": "CAD-001",
+      "category": "CAD integrity",
+      "name": "Schematic ERC",
+      "status": "PASS",
+      "evidence": "KiCad 10.0.4: 0 violations.",
+      "acceptance": "Zero errors, warnings, and exclusions in the generated schematic."
+    },
+    {
+      "test_id": "CAD-002",
+      "category": "CAD integrity",
+      "name": "PCB DRC",
+      "status": "PASS",
+      "evidence": "0 clearance, short, mask, courtyard, thermal, or silkscreen violations.",
+      "acceptance": "Zero PCB DRC violations after zone refill."
+    },
+    {
+      "test_id": "CAD-003",
+      "category": "CAD integrity",
+      "name": "Routed connectivity",
+      "status": "PASS",
+      "evidence": "0 unconnected PCB items.",
+      "acceptance": "Zero unconnected pads/tracks/vias."
+    },
+    {
+      "test_id": "CAD-004",
+      "category": "CAD integrity",
+      "name": "Schematic/PCB parity",
+      "status": "PASS",
+      "evidence": "0 parity issues, including fields, footprints, and pin nets.",
+      "acceptance": "Zero schematic-parity issues."
+    },
+    {
+      "test_id": "GEN-001",
+      "category": "Reproducibility",
+      "name": "Semantic board regeneration",
+      "status": "PASS",
+      "evidence": "Production 8d99f90390c3042817221a3456d9bdd613368c207af9dc3c461e3ee4c9d834e7; regenerated 8d99f90390c3042817221a3456d9bdd613368c207af9dc3c461e3ee4c9d834e7.",
+      "acceptance": "A fresh generator run matches component fields, pad nets, placement, routes, vias, zones, and rules-relevant geometry; KiCad UUIDs and fill caches are ignored."
+    },
+    {
+      "test_id": "PCB-001",
+      "category": "PCB architecture",
+      "name": "Board geometry and population",
+      "status": "PASS",
+      "evidence": "115.0 x 95.0 mm, 4 layers, 113 footprints, 67 nets, 540 segments, 195 vias, 14 zones.",
+      "acceptance": "Frozen four-layer 115 x 95 mm architecture and reviewed object counts."
+    },
+    {
+      "test_id": "PCB-002",
+      "category": "PCB architecture",
+      "name": "Critical pin/net matrix",
+      "status": "PASS",
+      "evidence": "USB-C VBUS/GND/CC, PD raw/protected paths, TVS/Schottky polarity, bulk-cap polarity, and all four VIN/EN/RT/VOUT/FB paths checked.",
+      "acceptance": "Every safety- and regulation-critical pad is on the intended net."
+    },
+    {
+      "test_id": "PCB-003",
+      "category": "PCB architecture",
+      "name": "High-current spine and thermal vias",
+      "status": "PASS",
+      "evidence": "1 protected-bus segment(s) at 5.0 mm on In2.Cu; four 0.25 mm thermal vias verified beneath each of U2-U5.",
+      "acceptance": "Broad shared 15 V feed exists and every power module has the reviewed EVM-style ground-via field."
+    },
+    {
+      "test_id": "FP-001",
+      "category": "Footprints",
+      "name": "GCT USB4105 land pattern",
+      "status": "PASS",
+      "evidence": "6.40 mm power-pin span; 0.60 x 1.15 mm power pads; 0.30 x 1.15 mm signal pads; shell x=+/-4.32 mm; locating holes 0.65 mm; board-edge datum 3.675 mm.",
+      "acceptance": "Matches the dimensional features in GCT drawing USB4105-GF-A-120 used by the official KiCad footprint."
+    },
+    {
+      "test_id": "FP-002",
+      "category": "Footprints",
+      "name": "TPSM63603 RDH0030A land pattern",
+      "status": "PASS",
+      "evidence": "30 pads; EVM-based corner, side, end, and four central-pad coordinates match the reviewed BSR156A geometry. DRC independently checks the >=0.10 mm copper gaps.",
+      "acceptance": "Custom footprint matches the TI assembled-EVM reference, not the historically misaligned legacy download."
+    },
+    {
+      "test_id": "FP-003",
+      "category": "Footprints",
+      "name": "TVS2200 WSON pinout",
+      "status": "PASS",
+      "evidence": "Pins 1-3 and exposed pad 7 route to GND; pins 4-6 route to raw VBUS; two unnumbered paste apertures are present.",
+      "acceptance": "Exact TI DRV package connectivity and paste segmentation."
+    },
+    {
+      "test_id": "PD-001",
+      "category": "PD policy",
+      "name": "ADC strap tolerance corners",
+      "status": "PASS",
+      "evidence": "ADCIN1: 0.18814 / 0.19121 / 0.19433 inside 0.1425-0.2372 (decode 3 / minimum 15 V); ADCIN2: 0.29720 / 0.30140 / 0.30563 inside 0.2373-0.3671 (decode 4 / maximum 15 V + mismatch disable); ADCIN3: 0.18814 / 0.19121 / 0.19433 inside 0.1425-0.2372 (decode 3 / operating 3 A); ADCIN4: 0.04663 / 0.04752 / 0.04844 inside 0.0229-0.0722 (decode 1 / maximum 3 A)",
+      "acceptance": "Every independent 1% resistor corner stays inside its TPS25730A decode window."
+    },
+    {
+      "test_id": "PD-002",
+      "category": "PD policy",
+      "name": "No fallback and standalone supply mode",
+      "status": "PASS",
+      "evidence": "ADCIN1/2 constrain exactly 15 V; ADCIN3/4 constrain 3 A; PD5VMAX=0; VIN_3V3 and reserved pin 36 are grounded; reserved pin 26 has 10 kOhm to GND; CAP_MIS and SINK_EN have 47 kOhm pull-ups.",
+      "acceptance": "Converter tree remains disconnected unless the source offers the intended explicit contract."
+    },
+    {
+      "test_id": "PD-003",
+      "category": "PD policy",
+      "name": "VBUS surge and reverse-transient protection",
+      "status": "PASS",
+      "evidence": "TVS2200DRVR: 22 V standoff / approximately 27.7 V clamp family recommended by TI for a 28 V-absolute-max VBUS path. SS34 cathode is on VBUS_RAW and anode on GND for negative disconnect transients.",
+      "acceptance": "Legal 20 V VBUS does not forward-bias the clamp, while positive and negative transients have explicit paths."
+    },
+    {
+      "test_id": "REG-001",
+      "category": "Buck design",
+      "name": "Feedback and frequency programming",
+      "status": "PASS",
+      "evidence": "1.1 V: 1.0980 / 1.1000 / 1.1020 V (resistors only); 33.2 kOhm / 400 kHz; 1.8 V: 1.7900 / 1.8060 / 1.8223 V (resistors only); 22.1 kOhm / 600 kHz; 3.3 V: 3.2741 / 3.3200 / 3.3669 V (resistors only); 16.5 kOhm / 800 kHz; 5.0 V: 4.9404 / 5.0200 / 5.1012 V (resistors only); 13.0 kOhm / 1 MHz",
+      "acceptance": "All 1% resistor corners are within +/-3% of the named rail before IC reference/load/temperature error; RT values exactly match the data-sheet table."
+    },
+    {
+      "test_id": "CAP-001",
+      "category": "Capacitance",
+      "name": "Protected-bus maximum",
+      "status": "PASS",
+      "evidence": "47 uF polymer at +20% plus eight 4.7 uF MLCCs at +10% = 97.76 uF.",
+      "acceptance": "Worst positive tolerance remains below the TPS25730A/USB-PD 100 uF sink-bulk limit."
+    },
+    {
+      "test_id": "CAP-002",
+      "category": "Capacitance",
+      "name": "Protected-bus minimum effective capacitance",
+      "status": "CONDITIONAL",
+      "evidence": "Polymer alone contributes 37.6 uF at -20%. After -10% MLCC tolerance and -15% X7R temperature corner, the eight input MLCCs need only 32.7% DC-bias retention to reach 47 uF.",
+      "acceptance": "Passes if the exact GRM31CR71H475KA12L vendor curve retains at least the stated fraction at 15 V; archive that curve with the purchase lot."
+    },
+    {
+      "test_id": "CAP-003",
+      "category": "Capacitance",
+      "name": "PD-controller LDO capacitor windows",
+      "status": "CONDITIONAL",
+      "evidence": "Each GRM31CR71E106KA12L is 10 uF +/-10%, 25 V X7R. Worst maximum is 11.0 uF (below LDO_3V3 maximum 25 uF). With -15% temperature included, C5 needs 65.4% bias retention for the 5 uF minimum and C6 needs 58.8% for the 4.5 uF minimum.",
+      "acceptance": "Exact Murata DC-bias curves at 3.3 V and 1.5 V must meet the stated thresholds; the high voltage rating provides substantial expected margin."
+    },
+    {
+      "test_id": "CAP-004",
+      "category": "Capacitance",
+      "name": "Buck output effective capacitance",
+      "status": "CONDITIONAL",
+      "evidence": "1.1 V: 400 uF nameplate, >= 250 uF effective, curve retention required 91.9% after tolerance/temperature; 1.8 V: 200 uF nameplate, >= 120 uF effective, curve retention required 88.2% after tolerance/temperature; 3.3 V: 94 uF nameplate, >= 40 uF effective, curve retention required 62.6% after tolerance/temperature; 5.0 V: TI application circuit uses the exact two-cap GRM32ER71A476ME15L bank at about 48 uF effective; 48 x 0.80 x 0.85 = 32.6 uF > 25 uF",
+      "acceptance": "Exact capacitor curves/lots must meet the data-sheet effective-capacitance minima. The 1.1 V and 1.8 V rails have the narrowest worst-corner margin and are bench ripple/load-step gates."
+    },
+    {
+      "test_id": "PWR-001",
+      "category": "Power/thermal",
+      "name": "Combined input-power budget",
+      "status": "PASS",
+      "evidence": "Outputs 33.6 W. At conservative 75/80/85/88% rail efficiencies: 39.84 W and 2.656 A at 15 V, leaving 5.16 W / 0.344 A before cable/controller margin.",
+      "acceptance": "Conservative nominal full-load estimate remains inside a 15 V / 3 A contract."
+    },
+    {
+      "test_id": "PWR-002",
+      "category": "Power/thermal",
+      "name": "Protected-bus copper estimate",
+      "status": "PASS",
+      "evidence": "Conservative full-length 66.45 mm x 5.0 mm x 35 um copper model: 6.55 mOhm, 17.4 mV drop, 46.2 mW at 2.656 A. Actual current falls after each branch.",
+      "acceptance": "Shared 15 V spine has low calculated DC drop at minimum specified 1 oz copper; fab DFM and thermal imaging remain required."
+    },
+    {
+      "test_id": "THERM-001",
+      "category": "Power/thermal",
+      "name": "Converter thermal screening",
+      "status": "CONDITIONAL",
+      "evidence": "Estimated module losses/rises using 33.5 C/W: 1.10 W / +37 C, 1.35 W / +45 C, 1.75 W / +59 C, 2.05 W / +69 C. The 5 V channel is worst at about +69 C before mutual heating.",
+      "acceptance": "Analytical screen is plausible at room ambient but cannot capture copper spreading, airflow, adjacent-channel heating, or component tolerance; 60-minute thermal soak is mandatory."
+    },
+    {
+      "test_id": "SIM-001",
+      "category": "Behavioral simulation",
+      "name": "ngspice execution",
+      "status": "PASS",
+      "evidence": "ngspice batch model returned 7 named measurements.",
+      "acceptance": "Behavioral netlist converges and emits every acceptance measurement."
+    },
+    {
+      "test_id": "SIM-002",
+      "category": "Behavioral simulation",
+      "name": "Controlled-ramp inrush",
+      "status": "PASS",
+      "evidence": "Modeled peak source current 0.295 A during the 3.3 V/ms protected-bus ramp into 84.6 uF.",
+      "acceptance": "Averaged ramp current remains below the 0.35 A analytical screening limit."
+    },
+    {
+      "test_id": "SIM-003",
+      "category": "Behavioral simulation",
+      "name": "Combined full-load source current and bus droop",
+      "status": "PASS",
+      "evidence": "Peak/average source current 2.673/2.673 A; minimum/average PD_15V 14.602/14.602 V with 149 mOhm modeled source + switch path.",
+      "acceptance": "Averaged combined-load model stays inside 3 A and above 14 V."
+    },
+    {
+      "test_id": "SIM-004",
+      "category": "Behavioral simulation",
+      "name": "Capability-mismatch isolation",
+      "status": "PASS",
+      "evidence": "Raw mismatch stimulus reaches 12.0 V while protected bus maximum is 0.000000 V.",
+      "acceptance": "Behavioral policy model leaves the downstream bus off for 5/9/12 V source cases."
+    },
+    {
+      "test_id": "MFG-001",
+      "category": "Manufacturing",
+      "name": "Core-SMT BOM qualification",
+      "status": "PASS",
+      "evidence": "81 populated references; missing Manufacturer/MPN/Footprint: none; duplicate references: none.",
+      "acceptance": "Every machine-populated reference resolves to an exact manufacturer part and land pattern."
+    },
+    {
+      "test_id": "MFG-002",
+      "category": "Manufacturing",
+      "name": "Assembly variant/DNP controls",
+      "status": "PASS",
+      "evidence": "DNP_CORE_SMT references: J10, J11, J2, J3, J4, J5, J6, J7, J8, J9.",
+      "acceptance": "Only the optional control, diagnostic, full-load terminal, and breadboard connectors J2-J11 are omitted from core SMT assembly."
+    },
+    {
+      "test_id": "MFG-003",
+      "category": "Manufacturing",
+      "name": "BOM/centroid reference parity",
+      "status": "PASS",
+      "evidence": "Core BOM 81 refs; position file 81 refs; symmetric difference none.",
+      "acceptance": "Every populated core component has exactly one placement record and vice versa."
+    },
+    {
+      "test_id": "MFG-004",
+      "category": "Manufacturing",
+      "name": "Gerber and drill completeness",
+      "status": "PASS",
+      "evidence": "12 Gerber/job artifacts and 5 drill/report/map artifacts. Four copper, two mask, two paste, two silkscreen, edge, PTH, and NPTH data present.",
+      "acceptance": "Complete four-layer fabrication set with separate plated/unplated drills and non-empty layer files."
+    },
+    {
+      "test_id": "MFG-005",
+      "category": "Manufacturing",
+      "name": "Package integrity",
+      "status": "PASS",
+      "evidence": "20 source artifacts match SHA-256 checksums; ZIP contains 21 readable members.",
+      "acceptance": "Fabrication package is internally complete and corruption-detectable."
+    },
+    {
+      "test_id": "DOC-001",
+      "category": "Documentation",
+      "name": "Rendered design outputs",
+      "status": "PASS",
+      "evidence": "One-page A1 schematic, one-page A4 front assembly drawing, and top-side SVG are present. PDF raster review found no clipping or broken glyphs; the assembly export suppresses value strings and preserves references/DNP crosses.",
+      "acceptance": "Readable human-review artifacts accompany machine fabrication data."
+    },
+    {
+      "test_id": "BENCH-001",
+      "category": "Open prototype gates",
+      "name": "PD interoperability",
+      "status": "OPEN",
+      "evidence": "Test at least three independent >=45 W PD adapters, both cable orientations, and rejection of 5/9/12 V or insufficient-current sources.",
+      "acceptance": "Physical source/cable matrix must pass before production release."
+    },
+    {
+      "test_id": "BENCH-002",
+      "category": "Open prototype gates",
+      "name": "Rail regulation, ripple, and load steps",
+      "status": "OPEN",
+      "evidence": "Measure each rail at no load through 3 A, 10%-100% steps, startup/shutdown monotonicity, PG timing, and bandwidth-limited ripple.",
+      "acceptance": "Oscilloscope/e-load evidence required; averaged simulation is not loop-stability proof."
+    },
+    {
+      "test_id": "BENCH-003",
+      "category": "Open prototype gates",
+      "name": "Thermal soak",
+      "status": "OPEN",
+      "evidence": "Run 60 minutes at individual and combined full load at room and worst intended ambient; log U1/U2-U5, connector, capacitor, and copper temperatures.",
+      "acceptance": "No component exceeds its derated temperature limit and no thermal cycling occurs."
+    },
+    {
+      "test_id": "BENCH-004",
+      "category": "Open prototype gates",
+      "name": "Fault and reverse-energy behavior",
+      "status": "OPEN",
+      "evidence": "Hard-short each rail, test simultaneous faults, hot-plug preload, output pre-bias, and reverse injection with USB absent.",
+      "acceptance": "Hiccup/recovery is safe and no upstream or cross-rail damage/overvoltage occurs."
+    },
+    {
+      "test_id": "SAFETY-001",
+      "category": "Open prototype gates",
+      "name": "External CC-port protection",
+      "status": "OPEN",
+      "evidence": "TPS25730A provides CC overvoltage tolerance/monitoring and 330 pF filtering, but no external dedicated IEC ESD/short-to-VBUS protector is populated. A generic 5.5 V shunt must not be added because CC can be exposed to higher fault voltage.",
+      "acceptance": "Assess a USB-C-specific high-voltage CC protector during EMC/USB-IF pre-compliance if the board leaves controlled hobby use."
+    },
+    {
+      "test_id": "SEQ-001",
+      "category": "Open prototype gates",
+      "name": "FPGA-specific sequencing and overvoltage supervision",
+      "status": "OPEN",
+      "evidence": "All four rails default on together; EN and PG are exposed. No independent crowbar/secondary OVP exists on each output.",
+      "acceptance": "Use external sequencing/supervision before powering expensive FPGA silicon with device-specific rail-order requirements."
+    },
+    {
+      "test_id": "CERT-001",
+      "category": "Open prototype gates",
+      "name": "Formal certification",
+      "status": "OPEN",
+      "evidence": "No USB-IF logo qualification, EMC emissions/immunity, electrical-safety, RoHS/REACH production declaration, or accredited-lab report has been performed.",
+      "acceptance": "Certification claims require external lab/manufacturer evidence; this report is design verification only."
+    },
+    {
+      "test_id": "ASSEMBLY-001",
+      "category": "Open prototype gates",
+      "name": "Connector population",
+      "status": "CONDITIONAL",
+      "evidence": "Core assembly is single-sided automated SMT. J2-J11 are intentionally DNP through-hole prototype interfaces; full-load terminals and breadboard headers require a secondary/manual assembly operation.",
+      "acceptance": "Choose a THT assembly service or qualify SMT connector alternatives if a zero-manual-touch product is required."
+    }
+  ],
+  "summary": {
+    "PASS": 28,
+    "CONDITIONAL": 5,
+    "OPEN": 7,
+    "FAIL": 0
+  },
+  "measurements": {
+    "inrush_peak_a": 0.294734,
+    "full_load_source_peak_a": 2.67334,
+    "full_load_source_avg_a": 2.67334,
+    "protected_bus_min_v": 14.6017,
+    "protected_bus_avg_v": 14.6017,
+    "mismatch_bus_max_v": 0.0,
+    "mismatch_raw_max_v": 12.0
+  }
+}

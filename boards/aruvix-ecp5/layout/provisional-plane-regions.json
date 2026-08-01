@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "status": "iterative feasibility geometry; not fabrication approved",
+  "zones": [
+    {
+      "name": "L2_GND",
+      "layer": "In1.Cu",
+      "net": "GND",
+      "priority": 0,
+      "clearance_mm": 0.2,
+      "expected_vias": 234,
+      "polygon_mm": [[100.5, 80.5], [199.5, 80.5], [199.5, 149.5], [100.5, 149.5]]
+    },
+    {
+      "name": "L5_GND",
+      "layer": "In4.Cu",
+      "net": "GND",
+      "priority": 0,
+      "clearance_mm": 0.2,
+      "expected_vias": 234,
+      "polygon_mm": [[100.5, 80.5], [199.5, 80.5], [199.5, 149.5], [100.5, 149.5]]
+    },
+    {
+      "name": "L4_3V3_MAIN",
+      "layer": "In3.Cu",
+      "net": "+3V3",
+      "priority": 1,
+      "clearance_mm": 0.2,
+      "expected_vias": 48,
+      "polygon_mm": [[144.8, 97.4], [160.0, 97.4], [160.0, 102.8], [170.6, 102.8], [170.6, 122.4], [155.2, 122.4], [155.2, 119.4], [144.8, 119.4]]
+    },
+    {
+      "name": "L4_1V2_CORE",
+      "layer": "In3.Cu",
+      "net": "+1V2",
+      "priority": 2,
+      "clearance_mm": 0.2,
+      "expected_vias": 48,
+      "polygon_mm": [[146.4, 111.4], [153.6, 111.4], [153.6, 127.8], [160.0, 127.8], [160.0, 134.0], [138.0, 134.0], [138.0, 127.8], [151.4, 127.8], [151.4, 117.8], [146.4, 117.8]]
+    },
+    {
+      "name": "L4_DCU0_VCCA",
+      "layer": "In3.Cu",
+      "net": "DCU0_VCCA_1V2_FILT",
+      "priority": 3,
+      "clearance_mm": 0.2,
+      "expected_vias": 6,
+      "polygon_mm": [[144.0, 121.0], [148.0, 121.0], [148.0, 122.6], [144.0, 122.6]]
+    },
+    {
+      "name": "L4_DCU0_VCCAUX",
+      "layer": "In3.Cu",
+      "net": "DCU0_VCCAUXA_2V5_FILT",
+      "priority": 3,
+      "clearance_mm": 0.2,
+      "expected_vias": 2,
+      "polygon_mm": [[148.8, 121.8], [151.2, 121.8], [151.2, 122.6], [148.8, 122.6]]
+    }
+  ],
+  "routed_feed_required": {
+    "+2V5": 9,
+    "DCU0_CH0_TX_1V2_FILT": 1,
+    "DCU0_CH0_RX_1V2_FILT": 1
+  }
+}

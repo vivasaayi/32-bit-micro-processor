@@ -1,0 +1,40 @@
+* USB-C 5 V breakout: output short-circuit after startup.
+
+.param VSRC=5
+.param RCABLE=150m
+.param LCABLE=500n
+.param CIN=4.7u
+.param ESR_IN=30m
+.param COUT=10u
+.param ESR_OUT=20m
+.param EFUSE_RON=35m
+.param EFUSE_ILIM=3.42
+.param EFUSE_IREV=1u
+.param EFUSE_DELAY=500u
+.param EFUSE_RAMP=1m
+.param ILOAD1=100m
+.param ILOAD2=100m
+.param TLOAD=1e9
+.param TSHORT=10m
+.param RSHORT=20m
+.param VBACK=0
+.param RBACK=1G
+.param TBACK=1e9
+
+.include ../models/power_path_common.inc
+
+.control
+set noaskquit
+set filetype=ascii
+set wr_singlescale
+set wr_vecnames
+tran 5u 25m
+meas tran vout_before_short FIND v(VOUT_5V) AT=9.5m
+meas tran vout_after_short FIND v(VOUT_5V) AT=12m
+meas tran i_efuse_peak MAX i(V_SENSE_EFUSE) FROM=10m TO=25m
+meas tran p_efuse_peak MAX v(EFUSE_PWR) FROM=10m TO=25m
+wrdata ../results/short_circuit.csv time v(VBUS_RAW) v(VOUT_5V) i(V_SENSE_USB) i(V_SENSE_EFUSE) v(EFUSE_PWR)
+quit
+.endc
+
+.end

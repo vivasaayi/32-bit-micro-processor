@@ -1,0 +1,9 @@
+Bank,Voltage,Class,Primary Use,BBG484 Ball Count Including VCCIO
+0,3.3 V,wide-range,QSPI configuration and PMOD A,25
+1,3.3 V,wide-range,JTAG and SDRAM data/control,42
+2,3.3 V,wide-range,SDRAM address/bank and PMOD B,33
+3,1.8 V,high-performance,Reserved,51
+4,1.8 V,high-performance,Reserved,51
+5,1.8 V,high-performance,Reserved,38
+6,3.3 V,wide-range,UI UART microSD and PS2,33
+7,3.3 V,wide-range,Clock and DVI/HDMI,42

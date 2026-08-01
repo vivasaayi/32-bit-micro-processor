@@ -1,0 +1,297 @@
+Reference,Value,Footprint,P0-A power,P0-B minimum FPGA,P0-C full,Rationale
+C1,4.7uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+C2,22uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+C3,22uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+C4,4.7uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+C5,22uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+C6,22uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+C7,4.7uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+C8,22uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+C9,22uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+C10,10pF DNP,Capacitor_SMD:C_0603_1608Metric,DNP,DNP,DNP,P0-C optional interface or full-feature population
+C11,22pF DNP,Capacitor_SMD:C_0603_1608Metric,DNP,DNP,DNP,P0-C optional interface or full-feature population
+C12,12pF DNP,Capacitor_SMD:C_0603_1608Metric,DNP,DNP,DNP,P0-C optional interface or full-feature population
+C13,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C14,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C15,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C16,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C17,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C18,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C19,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C20,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C21,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C22,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C23,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C24,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C25,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C26,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C27,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C28,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C29,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C30,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C31,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C32,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C33,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C34,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C35,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C36,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C37,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C38,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C39,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C40,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C41,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C42,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C43,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C44,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C45,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C46,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C47,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C48,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C49,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C50,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C51,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C52,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C53,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C54,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C55,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C56,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C57,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C58,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C59,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C60,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C61,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C62,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C63,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C64,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C65,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C66,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C67,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C68,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C69,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C70,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C71,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C72,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C73,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C74,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C75,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C76,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C77,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C78,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C79,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C80,100nF 10V X7R,Capacitor_SMD:C_0201_0603Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C81,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C82,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C83,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C84,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C85,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C86,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C87,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C88,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C89,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C90,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C91,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C92,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C93,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C94,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C95,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C96,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C97,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C98,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C99,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C100,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C101,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C102,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C103,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C104,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C105,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C106,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C107,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C108,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C109,4.7uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C110,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C111,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C112,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C113,4.7uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C114,27pF C0G,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C115,27pF C0G,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C116,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C117,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+C118,22nF 50V C0G,Capacitor_SMD:C_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C119,22nF 50V C0G,Capacitor_SMD:C_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C120,22nF 50V C0G,Capacitor_SMD:C_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C121,22nF 50V C0G,Capacitor_SMD:C_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C122,22nF 50V C0G,Capacitor_SMD:C_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C123,22nF 50V C0G,Capacitor_SMD:C_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C124,22nF 50V C0G,Capacitor_SMD:C_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C125,22nF 50V C0G,Capacitor_SMD:C_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C126,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C127,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C128,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C129,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C130,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C131,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C132,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C133,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C134,10uF 10V X7R,Capacitor_SMD:C_0805_2012Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+C135,4.7uF 25V X7R,Capacitor_SMD:C_0805_2012Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+C136,10uF 6.3V X7R,Capacitor_SMD:C_0805_2012Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+C137,10uF 4V X7R,Capacitor_SMD:C_0805_2012Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+C138,330pF 6.3V C0G,Capacitor_SMD:C_0402_1005Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+C139,330pF 6.3V C0G,Capacitor_SMD:C_0402_1005Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+C140,22uF 25V X7R,Capacitor_SMD:C_1206_3216Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+C141,22uF 25V X7R,Capacitor_SMD:C_1206_3216Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+C142,100nF 25V X7R,Capacitor_SMD:C_0402_1005Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+C143,100nF 10V X7R,Capacitor_SMD:C_0402_1005Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+D1,TPD1E05U06DYA,Diode_SMD:D_SOD-523,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+D2,TPD1E05U06DYA,Diode_SMD:D_SOD-523,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+D3,TPD1E05U06DYA,Diode_SMD:D_SOD-523,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+D4,TPD1E05U06DYA,Diode_SMD:D_SOD-523,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+D5,TPD1E05U06DYA,Diode_SMD:D_SOD-523,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+D6,TPD1E05U06DYA,Diode_SMD:D_SOD-523,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+D7,TPD1E05U06DYA,Diode_SMD:D_SOD-523,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+D8,TPD1E05U06DYA,Diode_SMD:D_SOD-523,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+D9,TPD1E05U06DYA,Diode_SMD:D_SOD-523,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+D10,TPD1E05U06DYA,Diode_SMD:D_SOD-523,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+D11,TPD1E05U06DYA,Diode_SMD:D_SOD-523,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+D12,TPD1E05U06DYA,Diode_SMD:D_SOD-523,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+D13,TPD1E05U06DYA,Diode_SMD:D_SOD-523,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+D14,TPD1E05U06DYA,Diode_SMD:D_SOD-523,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+D15,GREEN,LED_SMD:LED_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+D16,GREEN,LED_SMD:LED_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+D17,GREEN,LED_SMD:LED_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+D18,GREEN,LED_SMD:LED_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+D19,GREEN,LED_SMD:LED_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+D20,GREEN,LED_SMD:LED_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+D21,GREEN,LED_SMD:LED_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+D22,GREEN,LED_SMD:LED_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+F2,100mA PTC,Fuse:Fuse_1206_3216Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+F3,500mA PTC,Fuse:Fuse_1206_3216Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+F4,500mA PTC,Fuse:Fuse_1206_3216Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+F5,500mA PTC,Fuse:Fuse_1206_3216Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+FB1,120R@100MHz 3A,Inductor_SMD:L_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+FB2,120R@100MHz 3A,Inductor_SMD:L_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+FB3,120R@100MHz 3A,Inductor_SMD:L_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+FB4,120R@100MHz 3A,Inductor_SMD:L_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+FB5,120R@100MHz 3A,Inductor_SMD:L_0805_2012Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+FB6,120R@100MHz 3A,Inductor_SMD:L_0805_2012Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+FB7,120R@100MHz 3A,Inductor_SMD:L_0805_2012Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+FB8,120R@100MHz 3A,Inductor_SMD:L_0805_2012Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+FB9,120R@100MHz 3A,Inductor_SMD:L_0805_2012Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+J1,UE76A205000T + U77A1618200T,Connector:Connector_SFP_and_Cage,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+J2,JTAG_RECOVERY,Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+J3,USB_DEBUG_POWER,Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+J4,HDMI_OUT,Connector_Video:HDMI_A_Amphenol_10029449-x01xLF_Horizontal,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+J5,MICROSD,Connector_Card:microSD_HC_Molex_104031-0811,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+J6,PS2_KEYBOARD_ONLY,Connector_USB:USB_A_Wuerth_614004134726_Horizontal,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+J7,PMOD_A,Connector_PinSocket_2.54mm:PinSocket_2x06_P2.54mm_Vertical,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+J8,PMOD_B,Connector_PinSocket_2.54mm:PinSocket_2x06_P2.54mm_Vertical,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+J9,PD_EEPROM_PROG,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+L1,XGL4020-102MEC 1uH,Inductor_SMD:L_Coilcraft_XxL4020,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+L2,XGL4020-102MEC 1uH,Inductor_SMD:L_Coilcraft_XxL4020,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+L3,XGL4020-102MEC 1uH,Inductor_SMD:L_Coilcraft_XxL4020,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+R1,453k 1%,Resistor_SMD:R_0603_1608Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+R2,100k 1%,Resistor_SMD:R_0603_1608Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+R3,100k 1%,Resistor_SMD:R_0603_1608Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+R4,100k 1%,Resistor_SMD:R_0603_1608Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+R5,316k 1%,Resistor_SMD:R_0603_1608Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+R6,100k 1%,Resistor_SMD:R_0603_1608Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+R7,100k 1%,Resistor_SMD:R_0603_1608Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+R8,0R,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R9,0R DNP,Resistor_SMD:R_0603_1608Metric,DNP,DNP,DNP,P0-C optional interface or full-feature population
+R10,0R DNP,Resistor_SMD:R_0603_1608Metric,DNP,DNP,DNP,P0-C optional interface or full-feature population
+R11,0R DNP,Resistor_SMD:R_0603_1608Metric,DNP,DNP,DNP,P0-C optional interface or full-feature population
+R12,0R,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R13,0R DNP,Resistor_SMD:R_0603_1608Metric,DNP,DNP,DNP,P0-C optional interface or full-feature population
+R14,0R DNP,Resistor_SMD:R_0603_1608Metric,DNP,DNP,DNP,P0-C optional interface or full-feature population
+R15,0R DNP,Resistor_SMD:R_0603_1608Metric,DNP,DNP,DNP,P0-C optional interface or full-feature population
+R16,0R DNP,Resistor_SMD:R_0603_1608Metric,DNP,DNP,DNP,P0-C optional interface or full-feature population
+R17,0R DNP,Resistor_SMD:R_0603_1608Metric,DNP,DNP,DNP,P0-C optional interface or full-feature population
+R18,0R DNP,Resistor_SMD:R_0603_1608Metric,DNP,DNP,DNP,P0-C optional interface or full-feature population
+R19,0R DNP,Resistor_SMD:R_0603_1608Metric,DNP,DNP,DNP,P0-C optional interface or full-feature population
+R20,0R DNP,Resistor_SMD:R_0603_1608Metric,DNP,DNP,DNP,P0-C optional interface or full-feature population
+R21,0R DNP,Resistor_SMD:R_0603_1608Metric,DNP,DNP,DNP,P0-C optional interface or full-feature population
+R22,0R DNP,Resistor_SMD:R_0603_1608Metric,DNP,DNP,DNP,P0-C optional interface or full-feature population
+R23,0R DNP,Resistor_SMD:R_0603_1608Metric,DNP,DNP,DNP,P0-C optional interface or full-feature population
+R24,4.7k 1%,Resistor_SMD:R_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+R25,4.7k 1%,Resistor_SMD:R_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+R26,4.7k 1%,Resistor_SMD:R_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+R27,4.7k 1%,Resistor_SMD:R_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+R28,4.7k 1%,Resistor_SMD:R_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+R29,4.7k 1%,Resistor_SMD:R_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+R30,10k 1%,Resistor_SMD:R_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+R31,10k 1%,Resistor_SMD:R_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+R33,499R 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R34,4.7k 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R35,499R 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R36,10k 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R37,10k 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R38,10k 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R39,1k 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R40,33R 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R41,10k 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R42,10k 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R43,4.7k 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R44,10k 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R45,4.7k 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R46,4.7k 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R47,4.7k 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R48,4.7k 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R49,10k 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R50,33R 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R51,33R 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R52,33R 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R53,33R 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R54,33R 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R55,33R 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R56,12k 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R57,10k 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R60,27R 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R61,27R 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R62,33R 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R63,33R 1%,Resistor_SMD:R_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+R64,47k 1%,Resistor_SMD:R_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+R65,47k 1%,Resistor_SMD:R_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+R66,47k 1%,Resistor_SMD:R_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+R67,47k 1%,Resistor_SMD:R_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+R68,47k 1%,Resistor_SMD:R_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+R69,4.7k 1%,Resistor_SMD:R_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+R70,4.7k 1%,Resistor_SMD:R_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+R71,100R 1%,Resistor_SMD:R_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+R72,100R 1%,Resistor_SMD:R_0603_1608Metric,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+R73,330R 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R74,330R 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R75,330R 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R76,330R 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R77,330R 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R78,330R 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R79,330R 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R80,330R 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R81,10k 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R82,10k 1%,Resistor_SMD:R_0603_1608Metric,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+R83,0R 1%,Resistor_SMD:R_0603_1608Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+R84,0R 1%,Resistor_SMD:R_0603_1608Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+R85,2.2k 1%,Resistor_SMD:R_0603_1608Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+R86,2.2k 1%,Resistor_SMD:R_0603_1608Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+R87,10k 1%,Resistor_SMD:R_0603_1608Metric,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+SW1,PROGRAM,Button_Switch_SMD:SW_SPST_PTS645Sx43SMTR92,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+SW2,RESET,Button_Switch_SMD:SW_SPST_PTS645Sx43SMTR92,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+SW3,USER,Button_Switch_SMD:SW_SPST_PTS645Sx43SMTR92,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+TP1,+5V_PROTECTED,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+TP2,+3V3,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+TP3,+1V2,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+TP4,+2V5,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+TP5,SEQ_EN,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+U1,LFE5UM5G-85F-8BG554I,AruviX_ECP5:Lattice_caBGA-554_23x23mm_Layout26x24_P0.8mm,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+U2,TPS62A03A,Package_TO_SOT_SMD:SOT-563,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+U3,TPS62A03A,Package_TO_SOT_SMD:SOT-563,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+U4,TPS62A03A,Package_TO_SOT_SMD:SOT-563,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+U5,W25Q128JVSIQ,Package_SO:SOIC-8_5.3x5.3mm_P1.27mm,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+U6,FT2232HL,Package_QFP:LQFP-64_10x10mm_P0.5mm,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+U7,93LC56B-I/SN,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+U8,USBLC6-2SC6,Package_TO_SOT_SMD:SOT-23-6,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+U9,TPS25751ADREFR,Package_DFN_QFN:Texas_REF0038A_WQFN-38-2EP_6x4mm_P0.4,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+U10,24LC512-I/SN,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+U11,TVS2200DRVR,Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm,POPULATE,POPULATE,POPULATE,"P0-A power-path, regulator, sequencing, or measurement population"
+Y1,125MHz LVDS SiT9121,Oscillator:Oscillator_SMD_SiTime_SiT9121-6Pin_3.2x2.5mm,DNP,DNP,POPULATE,P0-C optional interface or full-feature population
+Y2,12MHz ABM8,Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"
+Y3,25MHz SiT1602,Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_2.5x2.0mm,DNP,POPULATE,POPULATE,"P0-B FPGA configuration, clock, debug/UART, decoupling, or local UI"

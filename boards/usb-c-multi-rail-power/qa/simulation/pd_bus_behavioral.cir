@@ -1,0 +1,35 @@
+* USB-C multi-rail rev-0.1 protected-bus behavioral model
+* Purpose: quantify source current, protected-bus droop, and mismatch isolation.
+* This is an averaged behavioral model, not a TI transistor-level signoff model.
+
+.option noacct
+
+* Averaged valid-contract source.  Its 2.000-6.545 ms ramp is 3.3 V/ms, matching
+* the documented TPS25730A PPHV ramp.  A conservative 120 mOhm represents the
+* cable/connector path and 29 mOhm represents the hot PD switch at temperature.
+VVALID source 0 PWL(0 0 1.999m 0 2m 0 6.545m 15 40m 15)
+RSOURCE source raw 0.12
+CRAW raw 0 4.7u
+RPD raw bus 0.029
+CBULK bus 0 84.6u IC=0
+RBLEED bus 0 1meg
+
+* Four-converter input demand: 10% preload followed by the conservative
+* all-rail estimate (40.1 W / 15 V = 2.6733 A), then return to preload.
+ILOAD bus 0 PWL(0 0 9.999m 0 10m 0.26733 14.999m 0.26733 15m 2.67333 29.999m 2.67333 30m 0.26733 40m 0.26733)
+
+* Capability-mismatch circuit: raw source exercises 5 V, 9 V, and 12 V while
+* the protected path remains disabled.  The 1 GOhm resistor is numerical only.
+VBAD raw_bad 0 PWL(0 0 1m 5 10m 5 10.1m 9 20m 9 20.1m 12 40m 12)
+CBAD bus_bad 0 84.6u IC=0
+RBAD bus_bad 0 1g
+
+.tran 2u 40m uic
+.measure tran inrush_peak_a MAX par('-i(VVALID)') FROM=2m TO=7m
+.measure tran full_load_source_peak_a MAX par('-i(VVALID)') FROM=15m TO=30m
+.measure tran full_load_source_avg_a AVG par('-i(VVALID)') FROM=20m TO=29m
+.measure tran protected_bus_min_v MIN v(bus) FROM=15m TO=30m
+.measure tran protected_bus_avg_v AVG v(bus) FROM=20m TO=29m
+.measure tran mismatch_bus_max_v MAX v(bus_bad) FROM=0 TO=40m
+.measure tran mismatch_raw_max_v MAX v(raw_bad) FROM=0 TO=40m
+.end

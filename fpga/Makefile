@@ -1,16 +1,24 @@
-# AruviX SoC -> ULX3S (ECP5) bitstream, fully open-source (macOS-friendly).
+# AruviX SoC -> ECP5 bitstream, fully open-source and macOS-friendly. This is
+# the active rev-A board flow. The parked LFCPNX/CertusPro-NX research track
+# requires a separate Nexus primitive/Radiant flow.
 #
 #   make            build the bitstream (firmware -> synth -> pnr -> pack)
+#   make board-reva build the standalone computer for the CABGA554 rev-A target
 #   make flash      program the ULX3S over USB (openFPGALoader)
 #   make FW_SRC=... build with a different firmware program
 #
-# Set DEVICE to match your board: 85k (default), 45k, 25k, 12k.
+# Rev-A hardware target:
+#   DEVICE=um5g-85k PACKAGE=CABGA554 SPEED=8
+# The defaults below remain on the known-good ULX3S/BG381 reference. The
+# board-reva target uses the generated CABGA554 pin map and dedicated LPF.
 # Requires oss-cad-suite on PATH (yosys, nextpnr-ecp5, ecppack, openFPGALoader)
 # and the riscv64-elf toolchain for firmware.
 
 TOP      = aruvix_soc
 DEVICE  ?= 85k
 PACKAGE ?= CABGA381
+SPEED   ?= 6
+REVA_LPF ?= ../boards/aruvix-ecp5/pinout/aruvix-ecp5.lpf
 # Firmware defaults to the C blink (compiled by AruviCompiler -> GNU as/ld inside
 # gen_firmware.sh). Override for the assembly blink or any other program, e.g.
 #   make FW_SRC=../sample_programs/blink/assembly/blink.s
@@ -63,7 +71,7 @@ board_top.json: $(BOARD_RTL) aruvios.hex fontrom.hex
 	          synth_ecp5 -top board_top -json board_top.json"
 
 board_top.config: board_top.json board_r1.lpf
-	nextpnr-ecp5 --$(DEVICE) --package $(PACKAGE) --speed 6 \
+	nextpnr-ecp5 --$(DEVICE) --package $(PACKAGE) --speed $(SPEED) \
 	    --json board_top.json --lpf board_r1.lpf --textcfg board_top.config \
 	    --report board_top_timing.json
 	@echo "timing report: fpga/board_top_timing.json"
@@ -73,11 +81,25 @@ board_top.bit: board_top.config
 	@echo "Standalone-computer bitstream ready: fpga/board_top.bit"
 
 board: board_top.bit
+
+board_top_reva.config: board_top.json $(REVA_LPF)
+	nextpnr-ecp5 --um5g-85k --package CABGA554 --speed 8 \
+	    --json board_top.json --lpf $(REVA_LPF) --textcfg $@ \
+	    --report board_top_reva_timing.json
+	@echo "timing report: fpga/board_top_reva_timing.json"
+
+board_top_reva.bit: board_top_reva.config
+	ecppack --compress --freq 62.0 --input $< --bit $@
+	@echo "Rev-A bitstream ready: fpga/board_top_reva.bit"
+
+board-reva: board_top_reva.bit
+
 board-flash: board_top.bit
 	openFPGALoader --board ulx3s board_top.bit
 
 clean:
 	rm -f aruvix.json aruvix.config aruvix.bit $(FIRMWARE) \
-	      board_top.json board_top.config board_top.bit board_top_timing.json
+	      board_top.json board_top.config board_top.bit board_top_timing.json \
+	      board_top_reva.config board_top_reva.bit board_top_reva_timing.json
 
-.PHONY: all flash clean board board-flash
+.PHONY: all flash clean board board-reva board-flash

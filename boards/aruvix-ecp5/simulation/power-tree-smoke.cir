@@ -1,0 +1,38 @@
+* AruviX ECP5 P0 abstract protected-input and rail-sequencing smoke model
+* This is a topology regression, not a switching-regulator stability model.
+
+VUSB vbus_raw 0 PWL(0 0 0.9m 0 1.0m 5)
+RPATH vbus_raw p5 0.08
+CIN p5 0 100u
+R5LOAD p5 0 25
+
+* Behavioral 3.3 V rail, enabled once protected 5 V is valid.
+B3SRC v3_src 0 V=3.3*u(V(p5)-4.5)
+R3OUT v3_src v3 0.035
+C3OUT v3 0 66u
+R3LOAD v3 0 3.3
+
+* Sequencer approximation: 3.3 V must charge SEQ before dependent rails start.
+RSEQ v3 seq 10k
+CSEQ seq 0 0.1u
+RSEQBLEED seq 0 100k
+
+B12SRC v12_src 0 V=1.2*u(V(seq)-2.5)
+R12OUT v12_src v12 0.025
+C12OUT v12 0 66u
+R12LOAD v12 0 0.6
+
+B25SRC v25_src 0 V=2.5*u(V(seq)-2.5)
+R25OUT v25_src v25 0.04
+C25OUT v25 0 44u
+R25LOAD v25 0 5
+
+.control
+set wr_singlescale
+set wr_vecnames
+tran 2u 6m
+wrdata __RESULTS__ time v(p5) v(v3) v(seq) v(v12) v(v25) i(VUSB)
+quit
+.endc
+
+.end

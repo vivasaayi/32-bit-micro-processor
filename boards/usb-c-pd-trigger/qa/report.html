@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>USB-C PD Trigger rev 0.1 — Design Verification Report</title>
+  <style>
+    :root { --ink:#18212f; --muted:#5e6b7c; --line:#d9e0e8; --paper:#fff;
+      --wash:#f4f7fa; --pass:#137a47; --pass-bg:#e8f7ef; --conditional:#8a5b00;
+      --conditional-bg:#fff5d8; --open:#9b3d10; --open-bg:#fff0e8; --fail:#b42318;
+      --fail-bg:#feeceb; --navy:#102a43; --blue:#1665a7; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--wash); color:var(--ink); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { max-width:1440px; margin:0 auto; padding:28px; }
+    header { background:linear-gradient(135deg,#102a43,#174f78); color:#fff; padding:34px; border-radius:16px; box-shadow:0 10px 30px #102a4322; }
+    header h1 { margin:0 0 8px; font-size:32px; line-height:1.15; }
+    header p { max-width:950px; margin:6px 0; color:#dcecf7; }
+    .warning { margin:18px 0 0; padding:14px 16px; background:#7b231c; border:1px solid #ffb4ab; border-radius:9px; color:#fff; font-weight:700; }
+    .cards { display:grid; grid-template-columns:repeat(6,minmax(135px,1fr)); gap:12px; margin:18px 0; }
+    .card { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:16px; }
+    .card .label { color:var(--muted); text-transform:uppercase; letter-spacing:.05em; font-size:11px; }
+    .card .value { margin-top:5px; font-size:22px; font-weight:750; }
+    .pass-text { color:var(--pass); } .open-text { color:var(--open); } .fail-text { color:var(--fail); }
+    section { background:var(--paper); border:1px solid var(--line); border-radius:12px; margin:16px 0; padding:20px; }
+    h2 { margin:0 0 14px; font-size:21px; color:var(--navy); }
+    h3 { color:var(--navy); }
+    .lead { font-size:16px; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .table-wrap { overflow:auto; border:1px solid var(--line); border-radius:9px; }
+    table { border-collapse:collapse; width:100%; min-width:980px; }
+    th { background:#eef3f7; text-align:left; color:#334e68; font-size:12px; text-transform:uppercase; letter-spacing:.035em; }
+    th,td { border-bottom:1px solid var(--line); padding:10px 11px; vertical-align:top; }
+    tbody tr:last-child td { border-bottom:0; }
+    .test-id { white-space:nowrap; font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .requirement { color:var(--muted); margin-top:4px; }
+    .status { display:inline-block; border-radius:999px; padding:3px 8px; font-size:11px; font-weight:800; letter-spacing:.04em; }
+    .status.pass { color:var(--pass); background:var(--pass-bg); }
+    .status.conditional { color:var(--conditional); background:var(--conditional-bg); }
+    .status.open { color:var(--open); background:var(--open-bg); }
+    .status.fail { color:var(--fail); background:var(--fail-bg); }
+    .sources { min-width:170px; } a { color:var(--blue); }
+    code { font:12px ui-monospace,SFMono-Regular,Menlo,monospace; word-break:break-all; }
+    .analogy { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .analogy div { background:#f7fafc; border-left:4px solid #4f86b2; padding:12px; }
+    figure { margin:0; } figure img { display:block; width:100%; max-height:560px; object-fit:contain; background:#17202a; border-radius:8px; }
+    figcaption { margin-top:8px; color:var(--muted); }
+    footer { color:var(--muted); text-align:center; padding:22px; }
+    @media (max-width:1000px) { .cards { grid-template-columns:repeat(2,1fr); } .grid-2,.analogy { grid-template-columns:1fr; } main { padding:12px; } }
+    @media print { body { background:#fff; } main { max-width:none; padding:0; } section,header,.card { break-inside:avoid; box-shadow:none; } a { color:inherit; } }
+  </style>
+</head>
+<body><main>
+  <header>
+    <h1>USB-C PD Trigger rev 0.1</h1>
+    <p>Design review, architecture review, CAD verification, electrical corner analysis, behavioral simulation, manufacturing integration, physical validation plan, and certification gap assessment.</p>
+    <p>Generated 2026-07-11T19:51:34.528608+00:00 from the exact KiCad sources whose hashes appear below. KiCad 10.0.4.</p>
+    <div class="warning">NOT CERTIFIED. The automated prototype gate is PASS, but all OPEN physical and regulatory items must be closed before this design is sold, represented as compliant, or used as a safety-critical power source.</div>
+  </header>
+
+  <div class="cards">
+    <div class="card"><div class="label">Automated gate</div><div class="value pass-text">PASS</div></div>
+    <div class="card"><div class="label">Prototype package</div><div class="value pass-text">PASS WITH CONDITIONS</div></div>
+    <div class="card"><div class="label">Passed</div><div class="value pass-text">41</div></div>
+    <div class="card"><div class="label">Conditional</div><div class="value">5</div></div>
+    <div class="card"><div class="label">Open</div><div class="value open-text">18</div></div>
+    <div class="card"><div class="label">Failed</div><div class="value pass-text">0</div></div>
+  </div>
+
+  <section>
+    <h2>Executive decision</h2>
+    <p class="lead"><strong>Rev 0.1 is internally consistent and suitable for prototype fabrication/first articles, subject to the stated assembly conditions.</strong> ERC, DRC, unrouted connectivity, schematic parity, footprint/package checks, analytical limits, behavioral simulation, BOM/PnP parity, file integrity, and manufacturing exports pass without an automated failure.</p>
+    <p>It is not ready for product release. Thermal performance, hard-short behavior, reverse backfeed, real PD interoperability, selector transition timing, external-capacitance inrush, connector process quality, ESD/surge margin, and applicable certification are intentionally OPEN. “PASS” below means only that the named requirement was supported by the stated evidence.</p>
+  </section>
+
+  <section>
+    <h2>How this maps to software QA</h2>
+    <div class="analogy">
+      <div><strong>ERC ≈ compile/static analysis</strong><br>Pin types, driven power, missing connections, labels, and schematic consistency.</div>
+      <div><strong>DRC ≈ unit tests</strong><br>Clearances, shorts, masks, outline, unrouted items, courtyards, and geometry.</div>
+      <div><strong>Corner math + ngspice ≈ component tests</strong><br>Checks equations, encodings, interlock states, and idealized analog behavior.</div>
+      <div><strong>BOM/PnP/Gerbers ≈ integration/build tests</strong><br>Proves that manufacturing views agree and the release bundle is complete.</div>
+      <div><strong>Bench tests ≈ system/end-to-end tests</strong><br>Exercises actual sources, cables, loads, heat, faults, timing, and assembly variation.</div>
+      <div><strong>Compliance lab ≈ independent certification</strong><br>Uses controlled equipment, current specifications, traceable records, and formal criteria.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Design views and release artifacts</h2>
+    <div class="grid-2">
+      <figure><img src="evidence/board-3d-isometric.png" alt="Isometric PCB render"><figcaption>Isometric render of the exact released PCB. Optional DNP headers/test points remain visible as bare pads; J4 has no bundled 3D body model.</figcaption></figure>
+      <figure><img src="../manufacturing/previews/board-top.svg" alt="Top PCB fabrication preview"><figcaption>Top copper/mask/silkscreen fabrication export from the released PCB.</figcaption></figure>
+    </div>
+    <div>
+        <p><a href="../manufacturing/previews/schematic.pdf">Schematic PDF</a></p>
+        <p><a href="../manufacturing/previews/assembly-front.pdf">Front assembly drawing</a></p>
+        <p><a href="../manufacturing/usb-c-pd-trigger-rev0.1-prototype-fab.zip">Prototype fabrication archive</a></p>
+        <p><a href="../manufacturing/bom-core-smt.csv">Core SMT BOM</a> · <a href="../manufacturing/positions-core-smt.csv">Placement CSV</a> · <a href="board-manifest.json">Semantic PCB manifest</a></p>
+        <p><a href="ngspice.log">ngspice log</a> · <a href="erc.json">ERC JSON</a> · <a href="drc.json">DRC JSON</a> · <a href="evidence/test-results.json">Machine-readable results</a></p>
+    </div>
+  </section>
+
+  <section id="architecture">
+            <h2>Architecture</h2>
+            <div class="table-wrap"><table>
+              <thead><tr><th>ID</th><th>Status</th><th>Test / requirement</th><th>Evidence</th><th>QA interpretation</th><th>Source</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="test-id">ARC-001</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Critical devices are frozen to orderable parts</strong><div class="requirement">Every safety- or power-critical device has an exact manufacturer part number.</div></td>
+                  <td>J1=USB4105-GF-A-120; U1=HUSB238A-BB001; U2=TPS259470ARPWR; Q1=DMP4015SSS-13; D1=TVS2200DRVR; J4=43650-0210</td>
+                  <td>Avoids designing around a generic symbol whose package or behavior can change.</td>
+                  <td class="sources"><a href="https://www.hynetek.com/uploadfiles/site/219/news/24322c00-2276-4d74-98db-c74432318210.pdf">Hynetek HUSB238A Rev. 0.1 data sheet</a>, <a href="https://www.ti.com/lit/ds/symlink/tps25947.pdf">Texas Instruments TPS25947 Rev. C data sheet</a>, <a href="https://www.ti.com/lit/ds/symlink/tvs2200.pdf">Texas Instruments TVS2200 data sheet</a>, <a href="https://www.diodes.com/datasheet/download/DMP4015SSS.pdf">Diodes Incorporated DMP4015SSS data sheet</a>, <a href="https://gct.co/files/drawings/usb4105.pdf">GCT USB4105 B4 mechanical drawing</a>, <a href="https://www.molex.com/en-us/products/part-detail/436500210">Molex 43650-0210 product record</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">ARC-002</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Selector connector implements dual-pole interlock</strong><div class="requirement">One pole selects VSET while a second pole enables the controller only at detents.</div></td>
+                  <td>J2 semantic pad/net matrix matches the 12-wire harness specification.</td>
+                  <td>The selected Grayhill part is non-shorting, so transition gaps release EN_N before an open VSET can be sampled.</td>
+                  <td class="sources"><a href="https://www.hynetek.com/uploadfiles/site/219/news/24322c00-2276-4d74-98db-c74432318210.pdf">Hynetek HUSB238A Rev. 0.1 data sheet</a>, <a href="https://grayhill.com/products/rotational-controls/rotary-switches/56/56a36-01-2-05n/">Grayhill 56A36-01-2-05N product record</a>, <a href="https://www.jst-mfg.com/product/pdf/eng/eSH.pdf">JST SH connector data</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">ARC-003</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>PD contract switch precedes protected output</strong><div class="requirement">Raw VBUS must not reach VOUT before a valid PD contract and eFuse enable.</div></td>
+                  <td>J1/VBUS_RAW → Q1/PD_VBUS → U2/VOUT is present in the PCB netlist.</td>
+                  <td>The HUSB gate-controlled PMOS is the contract boundary; the eFuse is a second independent protection layer.</td>
+                  <td class="sources"><a href="https://www.hynetek.com/uploadfiles/site/219/news/24322c00-2276-4d74-98db-c74432318210.pdf">Hynetek HUSB238A Rev. 0.1 data sheet</a>, <a href="https://www.diodes.com/datasheet/download/DMP4015SSS.pdf">Diodes Incorporated DMP4015SSS data sheet</a>, <a href="https://www.ti.com/lit/ds/symlink/tps25947.pdf">Texas Instruments TPS25947 Rev. C data sheet</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">ARC-004</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Output interfaces enforce full-load versus breadboard use</strong><div class="requirement">The 3 A connection is populated; the breadboard header is optional and limited to 0.5 A.</div></td>
+                  <td>J4=43650-0210 populated; J5 DNP=True.</td>
+                  <td>A solderless breadboard is not part of the 3 A qualification path.</td>
+                  <td class="sources"><a href="https://www.molex.com/en-us/products/part-detail/436500210">Molex 43650-0210 product record</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">ARC-005</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Unsupported high-voltage USB-PD modes are excluded</strong><div class="requirement">Limit the module to fixed SPR PDOs at 5/9/12/15/20 V and 3 A preferred.</div></td>
+                  <td>The frozen BB001 controller and project status intentionally exclude PPS, AVS, EPR, and 5 A.</td>
+                  <td>Keeping scope explicit prevents selector labels from being interpreted as arbitrary-PD support.</td>
+                  <td class="sources"><a href="https://www.hynetek.com/uploadfiles/site/219/news/24322c00-2276-4d74-98db-c74432318210.pdf">Hynetek HUSB238A Rev. 0.1 data sheet</a>, <a href="https://en.hynetek.com/2643.html">Hynetek HUSB238A product record</a></td>
+                </tr></tbody>
+            </table></div>
+          </section>
+          <section id="cad-integrity">
+            <h2>CAD integrity</h2>
+            <div class="table-wrap"><table>
+              <thead><tr><th>ID</th><th>Status</th><th>Test / requirement</th><th>Evidence</th><th>QA interpretation</th><th>Source</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="test-id">CAD-001</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Electrical rules check</strong><div class="requirement">KiCad ERC reports no error, warning, or exclusion result.</div></td>
+                  <td>KiCad 10.0.4: 0 ERC violations.</td>
+                  <td>Comparable to a compiler/static-analysis gate for the schematic.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">CAD-002</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Physical design rules check</strong><div class="requirement">KiCad DRC reports no error, warning, or exclusion result.</div></td>
+                  <td>KiCad 10.0.4: 0 DRC violations.</td>
+                  <td>Checks clearance, shorts, outline, courtyard, silkscreen, mask, thermal, and routing rules.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">CAD-003</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>PCB connectivity is complete</strong><div class="requirement">No unrouted or dangling PCB net item remains.</div></td>
+                  <td>Unconnected items: 0.</td>
+                  <td>Comparable to a connectivity/integration test for the routed netlist.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">CAD-004</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Schematic/PCB parity</strong><div class="requirement">Every PCB component field and net agrees with the schematic.</div></td>
+                  <td>Schematic parity issues: 0.</td>
+                  <td>Prevents a routed PCB from silently diverging from the reviewed schematic and BOM.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">CAD-005</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>No item-specific ERC/DRC waiver</strong><div class="requirement">Release data must contain no hidden per-item exclusions.</div></td>
+                  <td>Project exclusions: 0.</td>
+                  <td>Every reported finding had to be fixed instead of waived.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">CAD-006</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Ignored-rule policy is narrow and audited</strong><div class="requirement">Only inapplicable footprint-filter/type and tuning-profile classes may be ignored.</div></td>
+                  <td>Ignored DRC classes: footprint_filters_mismatch, footprint_type_mismatch, tuning_profile_track_geometries.</td>
+                  <td>Courtyard and via-centering checks were explicitly re-enabled and now pass. The two footprint metadata classes are inapplicable to custom mixed-pad thermal footprints; tuning profiles are not used.</td>
+                  <td class="sources">—</td>
+                </tr></tbody>
+            </table></div>
+          </section>
+          <section id="pcb-and-footprint-review">
+            <h2>PCB and footprint review</h2>
+            <div class="table-wrap"><table>
+              <thead><tr><th>ID</th><th>Status</th><th>Test / requirement</th><th>Evidence</th><th>QA interpretation</th><th>Source</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="test-id">PCB-001</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Board outline and layer stack</strong><div class="requirement">The released outline is a closed 105 x 75 mm rectangle on a four-copper-layer stack.</div></td>
+                  <td>105.0 x 75.0 mm; 4 edge segments; 4 copper layers.</td>
+                  <td>Matches the fabrication notes and plane architecture.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">PCB-002</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Power and ground plane topology</strong><div class="requirement">Ground owns In1; raw, contracted, and output power use distinct F.Cu/In2 regions.</div></td>
+                  <td>Verified 10 named zones: /GND@B.Cu, /GND@F.Cu, /GND@In1.Cu, /PD_VBUS@F.Cu, /PD_VBUS@In2.Cu, /USB_SHIELD@B.Cu, /VBUS_RAW@F.Cu, /VBUS_RAW@In2.Cu, /VOUT@F.Cu, /VOUT@In2.Cu.</td>
+                  <td>Distinct power islands prevent raw VBUS from bypassing Q1 or the eFuse.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">PCB-003</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Power-plane transfer vias</strong><div class="requirement">Each high-current island has multiple plane-transfer vias; ground has distributed stitching.</div></td>
+                  <td>/GND=46, /PD_VBUS=11, /VBUS_RAW=9, /VOUT=16.</td>
+                  <td>This is a topology check, not a substitute for temperature and voltage-drop measurement.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">PCB-004</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>USB4105 land pattern matches KiCad library geometry</strong><div class="requirement">The board copy must match the reviewed GCT USB4105 KiCad land pattern.</div></td>
+                  <td>Board pads=22; library pads=22; exact semantic match.</td>
+                  <td>Includes 16 signal/power contacts, four shield stakes, and two locating holes.</td>
+                  <td class="sources"><a href="https://gct.co/files/drawings/usb4105.pdf">GCT USB4105 B4 mechanical drawing</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">PCB-005</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>USB-C connector edge datum</strong><div class="requirement">The USB4105 footprint origin is 3.675 mm inside the mating board edge.</div></td>
+                  <td>Edge datum = 3.675 mm.</td>
+                  <td>Places the receptacle shell and mating face at the intended board edge.</td>
+                  <td class="sources"><a href="https://gct.co/files/drawings/usb4105.pdf">GCT USB4105 B4 mechanical drawing</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">PCB-006</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>TPS259470 RPW land pattern is synchronized</strong><div class="requirement">The routed board copy must exactly match the qualified local RPW footprint.</div></td>
+                  <td>Board pad objects=14; library pad objects=14.</td>
+                  <td>Split rectangles reproduce TI&#x27;s L-shaped RPW pads while retaining correct pad numbers.</td>
+                  <td class="sources"><a href="https://www.ti.com/lit/ds/symlink/tps25947.pdf">Texas Instruments TPS25947 Rev. C data sheet</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">PCB-007</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Full-load output footprint and polarity</strong><div class="requirement">J4 uses the PnP-capable Molex footprint, correct polarity, and both retention holes.</div></td>
+                  <td>Pin 1=VOUT; pin 2=GND; two 2.54 mm mechanical retention holes.</td>
+                  <td>Connector pinout must also be verified on the first harness.</td>
+                  <td class="sources"><a href="https://www.molex.com/en-us/products/part-detail/436500210">Molex 43650-0210 product record</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">PCB-008</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Clamp packages match exact orderable parts</strong><div class="requirement">The input and output negative clamps must have orderable numbers matching their land patterns.</div></td>
+                  <td>D2=B340A-13-F/SMA; D5=PMEG4010EH,115/SOD123F.</td>
+                  <td>Closes the package mismatch and unsubstantiated-order-code findings from review.</td>
+                  <td class="sources"><a href="https://www.diodes.com/datasheet/download/B340A.pdf">Diodes Incorporated B340A data sheet</a>, <a href="https://www.nexperia.com/product/PMEG4010EH">Nexperia PMEG4010EH product record</a></td>
+                </tr></tbody>
+            </table></div>
+          </section>
+          <section id="electrical-analysis">
+            <h2>Electrical analysis</h2>
+            <div class="table-wrap"><table>
+              <thead><tr><th>ID</th><th>Status</th><th>Test / requirement</th><th>Evidence</th><th>QA interpretation</th><th>Source</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="test-id">ELE-001</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>PD voltage and current straps</strong><div class="requirement">VSET implements 5/9/12/15/20 V; ISET requests 3 A preferred.</div></td>
+                  <td>R7=0R 1%; R8=3.00k 1%; R9=6.04k 1%; R10=11.0k 1%; R11=19.1k 1%; R3=21.0k 1%.</td>
+                  <td>All six strap components are 1% parts and match the controller table.</td>
+                  <td class="sources"><a href="https://www.hynetek.com/uploadfiles/site/219/news/24322c00-2276-4d74-98db-c74432318210.pdf">Hynetek HUSB238A Rev. 0.1 data sheet</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">ELE-002</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>High-voltage eFuse enable method</strong><div class="requirement">Use TI&#x27;s high-voltage pull-up method: R12(min) &gt;= 350 kΩ and no lower divider leg.</div></td>
+                  <td>R12(min)=465.3 kΩ; R13 absent; internal UVP=2.44–2.64 V.</td>
+                  <td>Avoids exceeding the 6.5 V absolute maximum of EN/UVLO at a 20 V contract.</td>
+                  <td class="sources"><a href="https://www.ti.com/lit/ds/symlink/tps25947.pdf">Texas Instruments TPS25947 Rev. C data sheet</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">ELE-003</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>OVLO tolerance window</strong><div class="requirement">Pass the USB-PD 20 V +5% high line and trip below the eFuse&#x27;s 23 V recommended maximum.</div></td>
+                  <td>Trip window=21.360–22.933 V; nominal=22.080 V; worst OVLO pin at 21 V=1.163 V.</td>
+                  <td>Includes resistor tolerance and TI threshold limits at the specified data-sheet conditions; bench overshoot remains an open test.</td>
+                  <td class="sources"><a href="https://www.ti.com/lit/ds/symlink/tps25947.pdf">Texas Instruments TPS25947 Rev. C data sheet</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">ELE-004</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>eFuse current-limit tolerance</strong><div class="requirement">The low limit corner must pass 3 A; the high corner must remain bounded for protection testing.</div></td>
+                  <td>Calculated ILIM=3.013/3.421/3.757 A min/typ/max.</td>
+                  <td>The nominal margin avoids nuisance limiting, but connector/cable drop and temperature are bench items.</td>
+                  <td class="sources"><a href="https://www.ti.com/lit/ds/symlink/tps25947.pdf">Texas Instruments TPS25947 Rev. C data sheet</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">ELE-005</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Overcurrent timer range</strong><div class="requirement">The 2.2 nF timer must produce a bounded millisecond-scale transient-current window.</div></td>
+                  <td>Calculated timer=1.075/1.846/3.351 ms min/typ/max.</td>
+                  <td>Limits energy during sustained overload while tolerating short benign transients.</td>
+                  <td class="sources"><a href="https://www.ti.com/lit/ds/symlink/tps25947.pdf">Texas Instruments TPS25947 Rev. C data sheet</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">ELE-006</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Programmed output slew and capacitive inrush</strong><div class="requirement">The 330 pF dVdt capacitor must limit charging of the fitted 10 µF output capacitor.</div></td>
+                  <td>Slew=6.061 V/ms; 20 V rise≈3.300 ms; ideal C·dV/dt=60.6 mA.</td>
+                  <td>External load capacitance and cable behavior are not included and require oscilloscope validation.</td>
+                  <td class="sources"><a href="https://www.ti.com/lit/ds/symlink/tps25947.pdf">Texas Instruments TPS25947 Rev. C data sheet</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">ELE-007</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Output-sense ADC ceiling</strong><div class="requirement">VOUT_SENSE must remain below 3.3 V at 21 V with 1% divider tolerances.</div></td>
+                  <td>Worst calculated VOUT_SENSE=3.204 V at 21 V.</td>
+                  <td>The receiving ADC still needs a 3.3 V-tolerant input and common board ground.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">ELE-008</td>
+                  <td><span class="status conditional">CONDITIONAL</span></td>
+                  <td><strong>3 A conduction-loss estimate</strong><div class="requirement">Estimate room-temperature switch dissipation and reserve physical thermal closure.</div></td>
+                  <td>eFuse=0.254 W typ/0.405 W max; PMOS≤0.135 W at the 5 V / approximately -4.5 V VGS corner; combined maximum estimate=0.540 W.</td>
+                  <td>The arithmetic passes plausibility review, but hot RDS(on), enclosure, airflow, copper, and ambient require a 3 A thermal soak before product use.</td>
+                  <td class="sources"><a href="https://www.ti.com/lit/ds/symlink/tps25947.pdf">Texas Instruments TPS25947 Rev. C data sheet</a>, <a href="https://www.diodes.com/datasheet/download/DMP4015SSS.pdf">Diodes Incorporated DMP4015SSS data sheet</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">ELE-009</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>PMOS gate-source protection</strong><div class="requirement">Gate drive is current-limited, defaults off, and is clamped to approximately 10 V VGS.</div></td>
+                  <td>R5=10 kΩ series; R6=100 kΩ source-to-gate; D3=BZT52H-C10,115.</td>
+                  <td>Protects the ±20 V PMOS gate while preserving the HUSB open-drain gate function.</td>
+                  <td class="sources"><a href="https://www.hynetek.com/uploadfiles/site/219/news/24322c00-2276-4d74-98db-c74432318210.pdf">Hynetek HUSB238A Rev. 0.1 data sheet</a>, <a href="https://www.diodes.com/datasheet/download/DMP4015SSS.pdf">Diodes Incorporated DMP4015SSS data sheet</a>, <a href="https://assets.nexperia.com/documents/data-sheet/BZT52H_SER.pdf">Nexperia BZT52H series data sheet</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">ELE-010</td>
+                  <td><span class="status conditional">CONDITIONAL</span></td>
+                  <td><strong>TVS-to-eFuse surge margin</strong><div class="requirement">A downstream absolute-maximum rating needs guaranteed margin above the clamp waveform.</div></td>
+                  <td>TVS2200 maximum clamp is 28.4 V at the cited 40 A condition; TPS25947 IN absolute maximum is 28 V.</td>
+                  <td>Normal USB-PD high line is covered, but the worst cited surge point has no guaranteed 0.4 V margin. IEC surge/ESD testing and, if necessary, a revised clamp architecture remain open.</td>
+                  <td class="sources"><a href="https://www.ti.com/lit/ds/symlink/tvs2200.pdf">Texas Instruments TVS2200 data sheet</a>, <a href="https://www.ti.com/lit/ds/symlink/tps25947.pdf">Texas Instruments TPS25947 Rev. C data sheet</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">ELE-011</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Power connectors exceed the 3 A target</strong><div class="requirement">The input and full-load output connector families must be manufacturer-rated above 3 A.</div></td>
+                  <td>GCT lists 5 A collective VBUS for USB4105; Molex lists 8.5 A per contact for 43650-0210.</td>
+                  <td>Ratings assume correct PCB process, mating parts, crimps, wire, and temperature rise.</td>
+                  <td class="sources"><a href="https://gct.co/connector/usb4105">GCT USB4105 product record</a>, <a href="https://www.molex.com/en-us/products/part-detail/436500210">Molex 43650-0210 product record</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">ELE-012</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>eFuse fault pin is isolated from high voltage</strong><div class="requirement">The 5 V recommended / 6.5 V absolute-maximum FLT pin must not be pulled toward 20 V.</div></td>
+                  <td>R16, R21, D7, and J6 are DNP in the core build; FLT remains an open-drain debug net.</td>
+                  <td>Use J6 only in a debug build with an external pull-up of 5 V or less. The legacy VOUT-powered pull-up/LED footprints must never be populated.</td>
+                  <td class="sources"><a href="https://www.ti.com/lit/ds/symlink/tps25947.pdf">Texas Instruments TPS25947 Rev. C data sheet</a></td>
+                </tr></tbody>
+            </table></div>
+          </section>
+          <section id="behavioral-simulation">
+            <h2>Behavioral simulation</h2>
+            <div class="table-wrap"><table>
+              <thead><tr><th>ID</th><th>Status</th><th>Test / requirement</th><th>Evidence</th><th>QA interpretation</th><th>Source</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="test-id">SIM-001</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>VSET strap voltages</strong><div class="requirement">A nominal 100 µA strap source must create the five intended analog codes.</div></td>
+                  <td>vset_5=1e-07 V; vset_9=0.3 V; vset_12=0.604 V; vset_15=1.1 V; vset_20=1.91 V.</td>
+                  <td>Confirms value encoding and simulator/netlist arithmetic.</td>
+                  <td class="sources"><a href="https://www.hynetek.com/uploadfiles/site/219/news/24322c00-2276-4d74-98db-c74432318210.pdf">Hynetek HUSB238A Rev. 0.1 data sheet</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">SIM-002</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Break-before-make output interlock</strong><div class="requirement">Contract output must be zero in both modeled transition gaps and correct at detents.</div></td>
+                  <td>Contracts=5.0/9.0/20.0 V; gaps=0.0/0.0 V.</td>
+                  <td>Confirms the intended interlock state sequence; physical switch timing remains a bench test.</td>
+                  <td class="sources"><a href="https://grayhill.com/products/rotational-controls/rotary-switches/56/56a36-01-2-05n/">Grayhill 56A36-01-2-05N product record</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">SIM-003</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>High-line dividers</strong><div class="requirement">At 21 V nominal components produce the expected OVLO and output-sense voltages.</div></td>
+                  <td>OVLO=1.14130 V; SENSE=3.15000 V.</td>
+                  <td>Cross-checks the independent Python corner calculations.</td>
+                  <td class="sources"><a href="https://www.ti.com/lit/ds/symlink/tps25947.pdf">Texas Instruments TPS25947 Rev. C data sheet</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">SIM-004</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Programmed-ramp capacitor current</strong><div class="requirement">The ideal 20 V/3.3 ms ramp into 10 µF should draw about 60.6 mA.</div></td>
+                  <td>Measured minimum source current=-0.0606061 A.</td>
+                  <td>Confirms the sign and magnitude of C·dV/dt in the behavioral model.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">SIM-005</td>
+                  <td><span class="status conditional">CONDITIONAL</span></td>
+                  <td><strong>Vendor-model coverage</strong><div class="requirement">Simulation must not be represented as transistor-level controller/eFuse validation.</div></td>
+                  <td>The ngspice deck models straps, ideal interlock switching, resistor dividers, and an ideal dVdt ramp.</td>
+                  <td>HUSB238A negotiation state machines, TPS25947 analog dynamics, parasitics, thermal behavior, cable/source behavior, and component statistical distributions are not vendor-modeled.</td>
+                  <td class="sources"><a href="https://www.hynetek.com/uploadfiles/site/219/news/24322c00-2276-4d74-98db-c74432318210.pdf">Hynetek HUSB238A Rev. 0.1 data sheet</a>, <a href="https://www.ti.com/lit/ds/symlink/tps25947.pdf">Texas Instruments TPS25947 Rev. C data sheet</a></td>
+                </tr></tbody>
+            </table></div>
+          </section>
+          <section id="manufacturing-package">
+            <h2>Manufacturing package</h2>
+            <div class="table-wrap"><table>
+              <thead><tr><th>ID</th><th>Status</th><th>Test / requirement</th><th>Evidence</th><th>QA interpretation</th><th>Source</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="test-id">MFG-001</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Complete four-layer Gerber set</strong><div class="requirement">All copper, mask, paste, silkscreen, outline, and job files must be present.</div></td>
+                  <td>Expected and found 12 Gerber artifacts.</td>
+                  <td>Package contents are exact, not inferred from editor state.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">MFG-002</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Separated plated/non-plated drill data</strong><div class="requirement">PTH and NPTH Excellon files, maps, and drill report must be present.</div></td>
+                  <td>Expected and found 5 drill artifacts.</td>
+                  <td>Protects connector retention holes and locating holes from plating ambiguity.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">MFG-003</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>BOM and placement parity</strong><div class="requirement">Every populated SMT BOM reference appears exactly once in the placement file and vice versa.</div></td>
+                  <td>Core BOM references=38; placement references=38; set delta=[].</td>
+                  <td>Comparable to a manufacturing integration test between schematic and PCB exports.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">MFG-004</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Core BOM has resolved orderable fields</strong><div class="requirement">Every populated row needs manufacturer, exact MPN, and a non-provisional qualification state.</div></td>
+                  <td>Missing fields=[]; provisional rows=[].</td>
+                  <td>Passives remain a proposed AVL and must be availability-checked at purchase time.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">MFG-005</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>DNP items excluded from core placement</strong><div class="requirement">Test points, optional headers, and build options must not enter the core SMT placement list.</div></td>
+                  <td>DNP footprints=17; DNP/placement intersection=[].</td>
+                  <td>Prevents automated assembly from populating breadboard/debug options by accident.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">MFG-006</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Critical automated-placement parts present</strong><div class="requirement">All core connectors and protection devices must be in the SMT position file.</div></td>
+                  <td>Verified J1, J2, J4, U1, U2, D1, and Q1 in positions-core-smt.csv.</td>
+                  <td>The external rotary switch and harness remain a separate mechanical BOM.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">MFG-007</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Fabrication evidence hashes verify</strong><div class="requirement">Every file enumerated in SHA256SUMS must exist and match its digest.</div></td>
+                  <td>Verified 24 artifacts; failures=[].</td>
+                  <td>Detects accidental edits or partial package copies after release generation.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">MFG-008</td>
+                  <td><span class="status pass">PASS</span></td>
+                  <td><strong>Prototype archive is readable and self-describing</strong><div class="requirement">The fabrication ZIP must open and include checksums, notes, harness spec, and IPC-D-356 data.</div></td>
+                  <td>Archive entries=25; size=224.9 KiB.</td>
+                  <td>The ZIP is suitable for prototype quotation, subject to the explicit first-article conditions.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">MFG-009</td>
+                  <td><span class="status conditional">CONDITIONAL</span></td>
+                  <td><strong>USB-C shell-stake solder process</strong><div class="requirement">J1&#x27;s four pin-in-paste stakes require assembler-defined paste volume and first-article proof.</div></td>
+                  <td>Standard F.Paste contains the SMT tails; fabrication notes require stencil overprint or controlled jet dispensing for the four shell stakes plus X-ray/retention acceptance.</td>
+                  <td>Do not release volume assembly until solder fill, voiding, coplanarity, and connector retention pass.</td>
+                  <td class="sources"><a href="https://gct.co/files/drawings/usb4105.pdf">GCT USB4105 B4 mechanical drawing</a>, <a href="https://gct.co/news/pin-in-paste">GCT pin-in-paste process note</a></td>
+                </tr>
+                <tr>
+                  <td class="test-id">MFG-010</td>
+                  <td><span class="status conditional">CONDITIONAL</span></td>
+                  <td><strong>Purchase-time AVL and lifecycle check</strong><div class="requirement">Supplier stock, lifecycle, date code, authorized channel, and alternates are time-sensitive.</div></td>
+                  <td>Proposed-AVL rows=19 (R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R14, R15, R17, R18, R19, R20, R22). Critical exact MPNs are frozen.</td>
+                  <td>Re-run an authorized-distributor/lifecycle review immediately before ordering; do not substitute package, voltage, dielectric, tolerance, or thermal ratings without design review.</td>
+                  <td class="sources">—</td>
+                </tr></tbody>
+            </table></div>
+          </section>
+          <section id="physical-validation">
+            <h2>Physical validation</h2>
+            <div class="table-wrap"><table>
+              <thead><tr><th>ID</th><th>Status</th><th>Test / requirement</th><th>Evidence</th><th>QA interpretation</th><th>Source</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="test-id">BEN-001</td>
+                  <td><span class="status open">OPEN</span></td>
+                  <td><strong>First-article assembly inspection</strong><div class="requirement">No bridges, opens, tombstones, voiding outside assembler criteria, wrong DNPs, or insufficient stake fill; connector dimensions and retention accepted.</div></td>
+                  <td>No assembled rev-0.1 result is recorded in this repository.</td>
+                  <td>Must be executed and signed with equipment IDs, calibration dates, raw captures, sample count, ambient, operator, and disposition before product release.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">BEN-002</td>
+                  <td><span class="status open">OPEN</span></td>
+                  <td><strong>Selector-harness continuity and interlock</strong><div class="requirement">Exactly one VSET throw and EN-to-GND close at a detent; both commons are open between detents; no two throws ever overlap. Test 100% of prototype harnesses.</div></td>
+                  <td>No assembled rev-0.1 result is recorded in this repository.</td>
+                  <td>Must be executed and signed with equipment IDs, calibration dates, raw captures, sample count, ambient, operator, and disposition before product release.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">BEN-003</td>
+                  <td><span class="status open">OPEN</span></td>
+                  <td><strong>USB-C orientation and all selector positions</strong><div class="requirement">No uncontracted voltage reaches VOUT; achieved PDO follows documented ceiling/fallback behavior; steady VOUT and status are correct in both orientations.</div></td>
+                  <td>No assembled rev-0.1 result is recorded in this repository.</td>
+                  <td>Must be executed and signed with equipment IDs, calibration dates, raw captures, sample count, ambient, operator, and disposition before product release.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">BEN-004</td>
+                  <td><span class="status open">OPEN</span></td>
+                  <td><strong>Unsupported-PDO and capability-mismatch behavior</strong><div class="requirement">Controller chooses only a documented lower acceptable PDO or reports mismatch; no voltage above the selector ceiling appears at VOUT.</div></td>
+                  <td>No assembled rev-0.1 result is recorded in this repository.</td>
+                  <td>Must be executed and signed with equipment IDs, calibration dates, raw captures, sample count, ambient, operator, and disposition before product release.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">BEN-005</td>
+                  <td><span class="status open">OPEN</span></td>
+                  <td><strong>Hot selector rotation</strong><div class="requirement">The contract switch turns off during every gap; no overshoot above the new target, no overlap request, no destructive oscillation, and clean renegotiation at the next detent.</div></td>
+                  <td>No assembled rev-0.1 result is recorded in this repository.</td>
+                  <td>Must be executed and signed with equipment IDs, calibration dates, raw captures, sample count, ambient, operator, and disposition before product release.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">BEN-006</td>
+                  <td><span class="status open">OPEN</span></td>
+                  <td><strong>3 A load regulation and thermal soak</strong><div class="requirement">No current-limit nuisance trip at 3 A; acceptable output drop; U2, Q1, J1, J4, vias, and copper stay within component/process temperature limits with documented margin.</div></td>
+                  <td>No assembled rev-0.1 result is recorded in this repository.</td>
+                  <td>Must be executed and signed with equipment IDs, calibration dates, raw captures, sample count, ambient, operator, and disposition before product release.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">BEN-007</td>
+                  <td><span class="status open">OPEN</span></td>
+                  <td><strong>Overload, hard-short, timer, and retry</strong><div class="requirement">Measured limits agree with the data-sheet range; no component damage, unsafe temperature, latched unexpected state, or excessive cable/connector stress.</div></td>
+                  <td>No assembled rev-0.1 result is recorded in this repository.</td>
+                  <td>Must be executed and signed with equipment IDs, calibration dates, raw captures, sample count, ambient, operator, and disposition before product release.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">BEN-008</td>
+                  <td><span class="status open">OPEN</span></td>
+                  <td><strong>Reverse-backfeed blocking</strong><div class="requirement">Reverse current into PD_VBUS/VBUS_RAW and the USB-C port stays within the documented eFuse behavior; no source contention, false power-up, or damage.</div></td>
+                  <td>No assembled rev-0.1 result is recorded in this repository.</td>
+                  <td>Must be executed and signed with equipment IDs, calibration dates, raw captures, sample count, ambient, operator, and disposition before product release.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">BEN-009</td>
+                  <td><span class="status open">OPEN</span></td>
+                  <td><strong>Inrush and output-capacitance envelope</strong><div class="requirement">Rise is monotonic, source does not collapse, PMOS/eFuse SOA is respected, and measured inrush/overshoot supports a documented maximum external capacitance.</div></td>
+                  <td>No assembled rev-0.1 result is recorded in this repository.</td>
+                  <td>Must be executed and signed with equipment IDs, calibration dates, raw captures, sample count, ambient, operator, and disposition before product release.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">BEN-010</td>
+                  <td><span class="status open">OPEN</span></td>
+                  <td><strong>Sense output and indicator semantics</strong><div class="requirement">Sense stays below 3.3 V and meets the calibrated divider error budget; green LED means output present only; PD fault indication and the externally pulled-up eFuse fault signal behave as documented.</div></td>
+                  <td>No assembled rev-0.1 result is recorded in this repository.</td>
+                  <td>Must be executed and signed with equipment IDs, calibration dates, raw captures, sample count, ambient, operator, and disposition before product release.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">BEN-011</td>
+                  <td><span class="status open">OPEN</span></td>
+                  <td><strong>ESD and surge immunity</strong><div class="requirement">No unsafe condition or permanent damage; downstream absolute maximums are not exceeded, functional recovery meets the product requirement, and the TVS/eFuse 28.4 V versus 28 V concern is closed.</div></td>
+                  <td>No assembled rev-0.1 result is recorded in this repository.</td>
+                  <td>Must be executed and signed with equipment IDs, calibration dates, raw captures, sample count, ambient, operator, and disposition before product release.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">BEN-012</td>
+                  <td><span class="status open">OPEN</span></td>
+                  <td><strong>PD source/cable interoperability matrix</strong><div class="requirement">No orientation-, source-, or cable-specific unsafe voltage; capability mismatch and cable-current limits are handled predictably; results are recorded by source/cable ID.</div></td>
+                  <td>No assembled rev-0.1 result is recorded in this repository.</td>
+                  <td>Must be executed and signed with equipment IDs, calibration dates, raw captures, sample count, ambient, operator, and disposition before product release.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">BEN-013</td>
+                  <td><span class="status open">OPEN</span></td>
+                  <td><strong>Brownout and attach/detach endurance</strong><div class="requirement">No stuck contract/output state, unexpected high-voltage pulse, connector damage, or loss of protection.</div></td>
+                  <td>No assembled rev-0.1 result is recorded in this repository.</td>
+                  <td>Must be executed and signed with equipment IDs, calibration dates, raw captures, sample count, ambient, operator, and disposition before product release.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">BEN-014</td>
+                  <td><span class="status open">OPEN</span></td>
+                  <td><strong>Harness polarity, crimp, and connector retention</strong><div class="requirement">Polarity is correct; resistance and pull/retention results meet manufacturer/tooling requirements; no intermittent output at 3 A.</div></td>
+                  <td>No assembled rev-0.1 result is recorded in this repository.</td>
+                  <td>Must be executed and signed with equipment IDs, calibration dates, raw captures, sample count, ambient, operator, and disposition before product release.</td>
+                  <td class="sources">—</td>
+                </tr></tbody>
+            </table></div>
+          </section>
+          <section id="certification-gap">
+            <h2>Certification gap</h2>
+            <div class="table-wrap"><table>
+              <thead><tr><th>ID</th><th>Status</th><th>Test / requirement</th><th>Evidence</th><th>QA interpretation</th><th>Source</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="test-id">CERT-001</td>
+                  <td><span class="status open">OPEN</span></td>
+                  <td><strong>USB-IF compliance and interoperability</strong><div class="requirement">Complete the applicable USB Type-C/USB-PD compliance program with authorized tools and current specifications.</div></td>
+                  <td>No accredited-lab report, compliance certificate, or signed applicability file is present.</td>
+                  <td>A custom trigger board must not carry a USB logo or compliance claim solely because negotiation works.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">CERT-002</td>
+                  <td><span class="status open">OPEN</span></td>
+                  <td><strong>EMC regulatory evaluation</strong><div class="requirement">Determine the marketed product configuration and complete applicable FCC/ICES/CE/UKCA emissions and immunity work.</div></td>
+                  <td>No accredited-lab report, compliance certificate, or signed applicability file is present.</td>
+                  <td>The bare module&#x27;s passive/low-frequency behavior does not automatically exempt the final product.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">CERT-003</td>
+                  <td><span class="status open">OPEN</span></td>
+                  <td><strong>Product safety and enclosure review</strong><div class="requirement">Perform a documented standards-applicability, SELV, fire/enclosure, temperature, wiring, and misuse review.</div></td>
+                  <td>No accredited-lab report, compliance certificate, or signed applicability file is present.</td>
+                  <td>The module has no mains isolation and must only be used downstream of a certified isolated USB-PD source.</td>
+                  <td class="sources">—</td>
+                </tr>
+                <tr>
+                  <td class="test-id">CERT-004</td>
+                  <td><span class="status open">OPEN</span></td>
+                  <td><strong>Environmental and production compliance</strong><div class="requirement">Collect supplier declarations and complete applicable RoHS, REACH, WEEE, conflict-mineral, and traceability records.</div></td>
+                  <td>No accredited-lab report, compliance certificate, or signed applicability file is present.</td>
+                  <td>Part-level web records and prototype BOM metadata are not a finished declaration of conformity.</td>
+                  <td class="sources">—</td>
+                </tr></tbody>
+            </table></div>
+          </section>
+
+  <section>
+    <h2>Bench execution procedures</h2>
+    <p>Every item is OPEN until a signed result and raw evidence are attached. Record board serial number/revision, sample count, operator, date, ambient, equipment asset IDs and calibration dates, source/cable/load IDs, firmware/tool versions, oscilloscope captures, thermal images, measured values, deviations, and disposition.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>ID</th><th>Test</th><th>Equipment</th><th>Procedure</th><th>Acceptance</th></tr></thead>
+      <tbody>
+      <tr><td class="test-id">BEN-001</td><td><strong>First-article assembly inspection</strong></td>
+      <td>AOI/microscope, X-ray, calipers, continuity meter</td><td>Inspect polarity and pin 1; X-ray U1/U2/D1 and J1 shell stakes; measure connector coplanarity; check shorts before applying power.</td><td>No bridges, opens, tombstones, voiding outside assembler criteria, wrong DNPs, or insufficient stake fill; connector dimensions and retention accepted.</td></tr>
+      <tr><td class="test-id">BEN-002</td><td><strong>Selector-harness continuity and interlock</strong></td>
+      <td>4-wire meter or continuity fixture; exact production switch/harness lot</td><td>Test all five detents and every adjacent transition slowly in both directions. Verify the matrix in selector-harness-spec.md and monitor both common poles.</td><td>Exactly one VSET throw and EN-to-GND close at a detent; both commons are open between detents; no two throws ever overlap. Test 100% of prototype harnesses.</td></tr>
+      <tr><td class="test-id">BEN-003</td><td><strong>USB-C orientation and all selector positions</strong></td>
+      <td>Programmable USB-PD source/analyzer, oscilloscope, DMM, electronic load</td><td>Attach in both plug orientations at 0 A, select 5/9/12/15/20 V one at a time, and record source PDO, VBUS_RAW, PD_VBUS, VOUT, status pins, and LEDs.</td><td>No uncontracted voltage reaches VOUT; achieved PDO follows documented ceiling/fallback behavior; steady VOUT and status are correct in both orientations.</td></tr>
+      <tr><td class="test-id">BEN-004</td><td><strong>Unsupported-PDO and capability-mismatch behavior</strong></td>
+      <td>At least three PD supplies with deliberately different PDO sets; analyzer</td><td>Request each selector voltage from sources missing that exact PDO and from sources unable to provide 3 A.</td><td>Controller chooses only a documented lower acceptable PDO or reports mismatch; no voltage above the selector ceiling appears at VOUT.</td></tr>
+      <tr><td class="test-id">BEN-005</td><td><strong>Hot selector rotation</strong></td>
+      <td>PD analyzer, ≥100 MHz oscilloscope, differential probes, light resistive load</td><td>While attached, rotate through every adjacent transition in both directions and across the end stops. Capture EN_N, PMOS gate, raw/contracted VBUS, and VOUT.</td><td>The contract switch turns off during every gap; no overshoot above the new target, no overlap request, no destructive oscillation, and clean renegotiation at the next detent.</td></tr>
+      <tr><td class="test-id">BEN-006</td><td><strong>3 A load regulation and thermal soak</strong></td>
+      <td>Electronic load, 4-wire DMM, thermocouples/thermal camera, ambient sensor</td><td>At each achieved PDO, step 0→0.5→1→2→3 A. At worst dissipation, soak 60 minutes at the maximum intended ambient with the intended enclosure and 18–20 AWG output harness.</td><td>No current-limit nuisance trip at 3 A; acceptable output drop; U2, Q1, J1, J4, vias, and copper stay within component/process temperature limits with documented margin.</td></tr>
+      <tr><td class="test-id">BEN-007</td><td><strong>Overload, hard-short, timer, and retry</strong></td>
+      <td>Current-limited PD source, electronic load/short fixture, current probe, oscilloscope, thermal camera</td><td>Sweep through ILIM, apply controlled overloads and a hard short at each PDO, and capture current, timer, fault, thermal response, output discharge, and recovery/retry behavior.</td><td>Measured limits agree with the data-sheet range; no component damage, unsafe temperature, latched unexpected state, or excessive cable/connector stress.</td></tr>
+      <tr><td class="test-id">BEN-008</td><td><strong>Reverse-backfeed blocking</strong></td>
+      <td>Isolated bench supply, ammeter, PD source disconnected and attached cases</td><td>Drive J4 from 0 to each intended VOUT while USB-C is absent, then repeat with a source attached but the contract path off. Respect all absolute maximums.</td><td>Reverse current into PD_VBUS/VBUS_RAW and the USB-C port stays within the documented eFuse behavior; no source contention, false power-up, or damage.</td></tr>
+      <tr><td class="test-id">BEN-009</td><td><strong>Inrush and output-capacitance envelope</strong></td>
+      <td>Oscilloscope, current probe, selectable external capacitors, representative cables/sources</td><td>Capture attach and re-enable ramps at each PDO with fitted 10 µF and with defined external-load capacitance steps. Repeat after hot rotation and rapid detach/reattach.</td><td>Rise is monotonic, source does not collapse, PMOS/eFuse SOA is respected, and measured inrush/overshoot supports a documented maximum external capacitance.</td></tr>
+      <tr><td class="test-id">BEN-010</td><td><strong>Sense output and indicator semantics</strong></td>
+      <td>Calibrated DMM, 3.3 V ADC fixture, loads</td><td>With an external &lt;=5 V pull-up on EFUSE_FLT_N, measure VOUT_SENSE and all populated LEDs/status pins across PDOs, no-load/full-load, fault, and disabled states.</td><td>Sense stays below 3.3 V and meets the calibrated divider error budget; green LED means output present only; PD fault indication and the externally pulled-up eFuse fault signal behave as documented.</td></tr>
+      <tr><td class="test-id">BEN-011</td><td><strong>ESD and surge immunity</strong></td>
+      <td>Qualified ESD/surge lab or calibrated generators; differential probes</td><td>Test applicable IEC 61000-4-2 contact/air points and the agreed VBUS surge profile in positive and negative polarities while monitoring the TVS and downstream eFuse input.</td><td>No unsafe condition or permanent damage; downstream absolute maximums are not exceeded, functional recovery meets the product requirement, and the TVS/eFuse 28.4 V versus 28 V concern is closed.</td></tr>
+      <tr><td class="test-id">BEN-012</td><td><strong>PD source/cable interoperability matrix</strong></td>
+      <td>Representative compliant chargers, power banks, hubs, electronically marked/unmarked cables, analyzer</td><td>Run cold attach, warm attach, detach, every PDO, and 3 A load where supported across the matrix.</td><td>No orientation-, source-, or cable-specific unsafe voltage; capability mismatch and cable-current limits are handled predictably; results are recorded by source/cable ID.</td></tr>
+      <tr><td class="test-id">BEN-013</td><td><strong>Brownout and attach/detach endurance</strong></td>
+      <td>Programmable PD source, relay/USB-C endurance fixture, oscilloscope</td><td>Apply source brownouts and at least the defined prototype attach/detach cycle count at no load and representative load.</td><td>No stuck contract/output state, unexpected high-voltage pulse, connector damage, or loss of protection.</td></tr>
+      <tr><td class="test-id">BEN-014</td><td><strong>Harness polarity, crimp, and connector retention</strong></td>
+      <td>Crimp pull tester, milliohm meter, mating-cycle fixture</td><td>Verify 100% polarity/continuity, crimp height and pull force; measure contact resistance; perform the defined mating/retention cycles on J1/J4 and the selector harness.</td><td>Polarity is correct; resistance and pull/retention results meet manufacturer/tooling requirements; no intermittent output at 3 A.</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Analytical evidence</h2>
+    <div class="grid-2">
+      <div><h3>Calculated values</h3><div class="table-wrap"><table style="min-width:0"><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody><tr><td>ovlo_trip_min_v</td><td>21.359592</td></tr><tr><td>ovlo_trip_typ_v</td><td>22.08</td></tr><tr><td>ovlo_trip_max_v</td><td>22.933103</td></tr><tr><td>ovlo_pin_worst_at_21v_v</td><td>1.163084</td></tr><tr><td>ilim_min_a</td><td>3.0129037</td></tr><tr><td>ilim_typ_a</td><td>3.4211066</td></tr><tr><td>ilim_max_a</td><td>3.7568306</td></tr><tr><td>timer_min_ms</td><td>1.075096</td></tr><tr><td>timer_typ_ms</td><td>1.8455556</td></tr><tr><td>timer_max_ms</td><td>3.351425</td></tr><tr><td>slew_v_per_ms</td><td>6.0606061</td></tr><tr><td>rise_20v_ms</td><td>3.3</td></tr><tr><td>fitted_cap_inrush_a</td><td>0.060606061</td></tr><tr><td>sense_max_at_21v_v</td><td>3.2039275</td></tr><tr><td>efuse_loss_typ_at_3a_w</td><td>0.2538</td></tr><tr><td>efuse_loss_max_at_3a_w</td><td>0.405</td></tr><tr><td>pmos_loss_max_at_3a_w</td><td>0.135</td></tr></tbody></table></div></div>
+      <div><h3>Rule-policy disclosure</h3><p><strong>ERC ignored classes:</strong> single_global_label, four_way_junction, simulation_model_issue, footprint_filter</p><p><strong>DRC ignored classes:</strong> tuning_profile_track_geometries, footprint_filters_mismatch, footprint_type_mismatch</p><p>There are zero item-specific exclusions. ERC ignores stylistic/global-label and unavailable integrated-SPICE-model classes. DRC ignores tuning-profile geometry (no tuning profile is used) and footprint filter/type metadata needed for custom mixed-pad thermal footprints. Missing courtyards and off-center via endpoints are enabled and pass.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Design-source fingerprints</h2>
+    <div class="table-wrap"><table style="min-width:0"><thead><tr><th>File</th><th>SHA-256</th></tr></thead><tbody><tr><td>usb-c-pd-trigger.kicad_pcb</td><td><code>6dbdbe39cb8355d212987e2acd146299bc83f4b52b900c018df33cff57cd85fc</code></td></tr><tr><td>usb-c-pd-trigger.kicad_sch</td><td><code>6314e1010bbff632e2fdd465b489181aa76e23cb5e7155c02792c8ba0681db7e</code></td></tr><tr><td>usb-c-pd-trigger.kicad_pro</td><td><code>76183a5079fc89dc81a73363267b67c8aedcbf016e81f10effd96313462f17b4</code></td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>Primary manufacturer references</h2>
+    <ul><li><a href="https://www.hynetek.com/uploadfiles/site/219/news/24322c00-2276-4d74-98db-c74432318210.pdf">Hynetek HUSB238A Rev. 0.1 data sheet</a></li><li><a href="https://en.hynetek.com/2643.html">Hynetek HUSB238A product record</a></li><li><a href="https://www.ti.com/lit/ds/symlink/tps25947.pdf">Texas Instruments TPS25947 Rev. C data sheet</a></li><li><a href="https://www.ti.com/lit/ds/symlink/tvs2200.pdf">Texas Instruments TVS2200 data sheet</a></li><li><a href="https://www.diodes.com/datasheet/download/DMP4015SSS.pdf">Diodes Incorporated DMP4015SSS data sheet</a></li><li><a href="https://gct.co/files/drawings/usb4105.pdf">GCT USB4105 B4 mechanical drawing</a></li><li><a href="https://gct.co/connector/usb4105">GCT USB4105 product record</a></li><li><a href="https://gct.co/news/pin-in-paste">GCT pin-in-paste process note</a></li><li><a href="https://grayhill.com/products/rotational-controls/rotary-switches/56/56a36-01-2-05n/">Grayhill 56A36-01-2-05N product record</a></li><li><a href="https://www.jst-mfg.com/product/pdf/eng/eSH.pdf">JST SH connector data</a></li><li><a href="https://www.molex.com/en-us/products/part-detail/436500210">Molex 43650-0210 product record</a></li><li><a href="https://www.diodes.com/datasheet/download/B340A.pdf">Diodes Incorporated B340A data sheet</a></li><li><a href="https://assets.nexperia.com/documents/data-sheet/BZT52H_SER.pdf">Nexperia BZT52H series data sheet</a></li><li><a href="https://www.nexperia.com/product/PMEG4010EH">Nexperia PMEG4010EH product record</a></li></ul>
+    <p>References establish design inputs, not product certification. Confirm current revisions, lifecycle, and authorized-channel availability at purchase and certification time.</p>
+  </section>
+
+  <footer>Generated by qa/run_release_qa.py · USB-C PD trigger rev 0.1 · Prototype evidence only</footer>
+</main></body></html>

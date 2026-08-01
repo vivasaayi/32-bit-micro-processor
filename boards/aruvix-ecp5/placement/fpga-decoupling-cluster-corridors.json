@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "status": "placement trial only; L4 corridor geometry not approved",
+  "topology": "plane-coupled perimeter clusters",
+  "via": {
+    "type": "through",
+    "diameter_mm": 0.45,
+    "drill_mm": 0.2,
+    "filled_capped": false
+  },
+  "clusters": [
+    {
+      "name": "EAST_3V3",
+      "rail": "+3V3",
+      "side": "east",
+      "capacitors": 16,
+      "plane_action": "extend the existing L4 rail region to this perimeter cluster"
+    },
+    {
+      "name": "NORTH_3V3",
+      "rail": "+3V3",
+      "side": "north",
+      "capacitors": 8,
+      "plane_action": "extend the existing L4 rail region to this perimeter cluster"
+    },
+    {
+      "name": "SOUTH_1V2",
+      "rail": "+1V2",
+      "side": "south",
+      "capacitors": 24,
+      "plane_action": "extend the existing L4 rail region to this perimeter cluster"
+    },
+    {
+      "name": "WEST_2V5",
+      "rail": "+2V5",
+      "side": "west",
+      "capacitors": 9,
+      "plane_action": "create a routed-feed L4 local region isolated from +1V2 and +3V3"
+    }
+  ]
+}

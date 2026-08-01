@@ -1,0 +1,12 @@
+(footprint "CC_TestPoint_D0.6mm"
+	(version 20260306)
+	(generator "aruvix-generate-design")
+	(layer "F.Cu")
+	(descr "Low-capacitance 0.6 mm SMD USB-PD CC probe pad")
+	(property "Reference" "REF**" (at 0 -1 0) (layer "F.Fab") (hide yes) (effects (font (size 0.7 0.7))))
+	(property "Value" "CC_TestPoint_D0.6mm" (at 0 1 0) (layer "F.Fab") (hide yes) (effects (font (size 0.7 0.7))))
+	(fp_rect (start -0.55 -0.55) (end 0.55 0.55)
+		(stroke (width 0.05) (type default)) (fill none) (layer "F.CrtYd"))
+	(attr smd exclude_from_pos_files exclude_from_bom)
+	(pad "1" smd circle (at 0 0) (size 0.6 0.6) (layers "F.Cu" "F.Mask"))
+)

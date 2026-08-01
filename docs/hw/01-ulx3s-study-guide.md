@@ -1,5 +1,11 @@
 # Phase 1 — ULX3S schematic study guide
 
+> **Active target note, 2026-07-10:** use this guide directly for the rev-A
+> ECP5/ECP5-5G board. ULX3S is the functional and electrical reference, but the
+> new board still gets its own schematic, ball assignments, ERC, layout, and
+> DRC review. The CertusPro-NX/LFCPNX work is parked for a later commercial
+> board.
+
 The reference design is cloned at `~/work/reference/ulx3s` (github.com/emard/ulx3s,
 KiCad legacy format). This guide walks it sheet by sheet in dependency order.
 For each sheet: what it does, the real parts on it, the questions to answer

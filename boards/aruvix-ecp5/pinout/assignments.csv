@@ -1,0 +1,72 @@
+Net,HdlPort,Ball,Direction,IOStandard,PullMode,Drive,Subsystem,Status,Notes
+CLK_25MHZ,clk_25mhz,A2,input,LVCMOS33,,,clock,active,ULC_GPLL1 true input
+RESET_N,rst_n_btn,A4,input,LVCMOS33,UP,,ui,active,Button to ground; external pull-up also required
+USER_BTN_N,,A5,input,LVCMOS33,UP,,ui,reserved,Active-low user button; HDL port not yet added
+PMOD_A1,,AB26,bidirectional,LVCMOS33,,,expansion,reserved,PMOD A pin 1; HDL port not yet added
+PMOD_A2,,AA26,bidirectional,LVCMOS33,,,expansion,reserved,PMOD A pin 2; HDL port not yet added
+PMOD_A3,,AD26,bidirectional,LVCMOS33,,,expansion,reserved,PMOD A pin 3; HDL port not yet added
+PMOD_A4,,AC26,bidirectional,LVCMOS33,,,expansion,reserved,PMOD A pin 4; HDL port not yet added
+PMOD_A7,,AE25,bidirectional,LVCMOS33,,,expansion,reserved,PMOD A pin 7; HDL port not yet added
+PMOD_A8,,AD25,bidirectional,LVCMOS33,,,expansion,reserved,PMOD A pin 8; HDL port not yet added
+PMOD_A9,,AF25,bidirectional,LVCMOS33,,,expansion,reserved,PMOD A pin 9; HDL port not yet added
+PMOD_A10,,AE26,bidirectional,LVCMOS33,,,expansion,reserved,PMOD A pin 10; HDL port not yet added
+PMOD_B1,,L24,bidirectional,LVCMOS33,,,expansion,reserved,PMOD B pin 1; HDL port not yet added
+PMOD_B2,,L25,bidirectional,LVCMOS33,,,expansion,reserved,PMOD B pin 2; HDL port not yet added
+PMOD_B3,,L26,bidirectional,LVCMOS33,,,expansion,reserved,PMOD B pin 3; HDL port not yet added
+PMOD_B4,,M24,bidirectional,LVCMOS33,,,expansion,reserved,PMOD B pin 4; HDL port not yet added
+PMOD_B7,,M26,bidirectional,LVCMOS33,,,expansion,reserved,PMOD B pin 7; HDL port not yet added
+PMOD_B8,,N23,bidirectional,LVCMOS33,,,expansion,reserved,PMOD B pin 8; HDL port not yet added
+PMOD_B9,,N24,bidirectional,LVCMOS33,,,expansion,reserved,PMOD B pin 9; HDL port not yet added
+PMOD_B10,,N26,bidirectional,LVCMOS33,,,expansion,reserved,PMOD B pin 10; HDL port not yet added
+LED0,led[0],A14,output,LVCMOS33,,4,ui,active,Series resistor to LED
+LED1,led[1],A15,output,LVCMOS33,,4,ui,active,Series resistor to LED
+LED2,led[2],A16,output,LVCMOS33,,4,ui,active,Series resistor to LED
+LED3,led[3],A17,output,LVCMOS33,,4,ui,active,Series resistor to LED
+LED4,led[4],A18,output,LVCMOS33,,4,ui,active,Series resistor to LED
+LED5,led[5],A19,output,LVCMOS33,,4,ui,active,Series resistor to LED
+LED6,led[6],A21,output,LVCMOS33,,4,ui,active,Series resistor to LED
+LED7,led[7],A22,output,LVCMOS33,,4,ui,active,Series resistor to LED
+FTDI_RXD,ftdi_rxd,C23,output,LVCMOS33,,,debug,active,FPGA TX to FTDI RXD
+FTDI_TXD,ftdi_txd,C24,input,LVCMOS33,UP,,debug,active,FTDI TXD to FPGA RX
+SD_CLK,sd_clk,D23,output,LVCMOS33,,,storage,active,microSD SPI clock
+SD_CMD,sd_cmd,D24,output,LVCMOS33,,,storage,active,microSD SPI MOSI
+SD_D0,sd_d0,B26,input,LVCMOS33,UP,,storage,active,microSD SPI MISO
+SD_D3,sd_d3,B24,output,LVCMOS33,,,storage,active,microSD SPI chip select
+PS2_CLK,ps2_clk,E24,input,LVCMOS33,UP,,keyboard,active,External 3.3 V pull-up
+PS2_DAT,ps2_dat,E26,input,LVCMOS33,UP,,keyboard,active,External 3.3 V pull-up
+HDMI_D0_P,gpdi_dp[0],C2,output,LVCMOS33,,4,video,active,PL11A true leg
+HDMI_D0_N,gpdi_dn[0],C1,output,LVCMOS33,,4,video,active,PL11B complement leg
+HDMI_D1_P,gpdi_dp[1],D4,output,LVCMOS33,,4,video,active,PL14A true leg
+HDMI_D1_N,gpdi_dn[1],D3,output,LVCMOS33,,4,video,active,PL14B complement leg
+HDMI_D2_P,gpdi_dp[2],D2,output,LVCMOS33,,4,video,active,PL17A true leg
+HDMI_D2_N,gpdi_dn[2],E1,output,LVCMOS33,,4,video,active,PL17B complement leg
+HDMI_CLK_P,gpdi_dp[3],F2,output,LVCMOS33,,4,video,active,PL20A true leg
+HDMI_CLK_N,gpdi_dn[3],F1,output,LVCMOS33,,4,video,active,PL20B complement leg
+CFG_MCLK,,AE3,output,LVCMOS33,,,configuration,fixed,Master SPI clock
+CFG_CS_N,,AB2,output,LVCMOS33,UP,,configuration,fixed,SN/CSN drives flash CS#
+CFG_MCS_N,,AA2,output,LVCMOS33,UP,,configuration,fixed,CSSPIN; 4.7-10 kOhm pull-up near flash
+CFG_MOSI,,AE2,output,LVCMOS33,,,configuration,fixed,D0/MOSI
+CFG_MISO,,AD2,input,LVCMOS33,,,configuration,fixed,D1/MISO
+CFG_IO2,,AF2,bidirectional,LVCMOS33,UP,,configuration,fixed,D2/IO2 drives flash WP#/IO2
+CFG_PROGRAM_N,,AB4,input,LVCMOS33,UP,,configuration,fixed,4.7 kOhm pull-up
+CFG_INIT_N,,AF3,bidirectional,LVCMOS33,UP,,configuration,fixed,4.7 kOhm pull-up
+CFG_DONE,,AC4,bidirectional,LVCMOS33,UP,,configuration,fixed,4.7 kOhm pull-up
+CFG_2,,AD4,input,LVCMOS33,DOWN,,configuration,fixed,Master SPI mode bit 2 = 0
+CFG_1,,AE4,input,LVCMOS33,UP,,configuration,fixed,Master SPI mode bit 1 = 1
+CFG_0,,AF4,input,LVCMOS33,DOWN,,configuration,fixed,Master SPI mode bit 0 = 0
+JTAG_TCK,,AD5,input,LVCMOS33,DOWN,,debug,fixed,4.7 kOhm pull-down
+JTAG_TMS,,AE5,input,LVCMOS33,UP,,debug,fixed,4.7 kOhm pull-up
+JTAG_TDI,,AC5,input,LVCMOS33,UP,,debug,fixed,4.7 kOhm pull-up
+JTAG_TDO,,AB5,output,LVCMOS33,UP,,debug,fixed,4.7 kOhm pull-up
+SFP_TX_P,,AD7,output,CML,,,serdes,routed,DCU0 channel 0 transmit positive
+SFP_TX_N,,AD8,output,CML,,,serdes,routed,DCU0 channel 0 transmit negative
+SFP_RX_P,,AF6,input,CML,,,serdes,routed,DCU0 channel 0 receive positive
+SFP_RX_N,,AF7,input,CML,,,serdes,routed,DCU0 channel 0 receive negative
+SERDES_REFCLK_P,,AF12,input,CML,,,serdes,routed,DCU0 differential reference clock positive
+SERDES_REFCLK_N,,AF13,input,CML,,,serdes,routed,DCU0 differential reference clock negative
+SFP_TX_DISABLE,,AA22,output,LVCMOS33,UP,,serdes-control,routed,Defaults high until FPGA takes control
+SFP_TX_FAULT,,AA23,input,LVCMOS33,UP,,serdes-control,routed,SFP module transmit fault
+SFP_RX_LOS,,AB24,input,LVCMOS33,UP,,serdes-control,routed,SFP module receive loss of signal
+SFP_MOD_ABS,,AA24,input,LVCMOS33,UP,,serdes-control,routed,SFP module absent indication
+SFP_I2C_SCL,,AB25,bidirectional,LVCMOS33,UP,,serdes-control,routed,SFP management I2C clock
+SFP_I2C_SDA,,AA25,bidirectional,LVCMOS33,UP,,serdes-control,routed,SFP management I2C data

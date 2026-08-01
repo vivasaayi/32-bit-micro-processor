@@ -1,5 +1,10 @@
 # AruviX rev-A — custom board design plan & platform review
 
+> **Active board direction, 2026-07-10:** rev-A uses ECP5/ECP5-5G so the board
+> can be built and programmed with the open-source flow and no paid FPGA tool
+> license. The CertusPro-NX/LFCPNX work is parked for a later commercial board.
+> See `boards/aruvix-ecp5/README.md` for the current board-level decision.
+
 Date: 2026-07-05. Status: software stack functionally complete in sim; starting
 the hardware design phase. Budget ~$3000. First-ever PCB; the board is itself a
 learning-platform deliverable ("learn end to end in one place").
@@ -27,7 +32,7 @@ on buying/bringing-up someone else's board.
 **The `term` milestone**: PS/2 keyboard in → AruviOS console → HDMI text out.
 The SoC is a standalone computer. That is exactly what rev-A must run.
 
-### Phase-0 progress (2026-07-05)
+### Phase-0 progress (updated 2026-07-10)
 
 - ✅ `fpga/pll_video.v` — `EHXPLLL`, 25 MHz → 125 MHz (`clk_5x`) + 25 MHz (pixel).
 - ✅ `fpga/board_top.v` — the complete standalone computer: `aruvix_soc` + PLL +
@@ -43,19 +48,17 @@ The SoC is a standalone computer. That is exactly what rev-A must run.
 - ✅ oss-cad-suite installed (`~/tools/oss-cad-suite`, 2026-07-05 build) —
   nextpnr-ecp5, ecppack, openFPGALoader. Add to PATH:
   `export PATH="$HOME/tools/oss-cad-suite/bin:$PATH"`.
-- ✅ **TIMING CLOSED** (LFE5U-45F, speed 6). First run FAILED on `clk_pix`
-  (23.52 < 25 MHz) — critical path was `text_vram`'s combinational textbuf+font
-  lookups (also forced into LUT RAM). Fixed with a 2-stage registered pixel
-  pipeline (both memories now infer EBR; de/hsync/vsync delayed 2 clks to
-  match; testbenches sample with a −2 px offset). After: **clk_pix 50.94 MHz
-  (2× margin), clk_5x 285.71 MHz, core 5.34 MHz — all PASS.** 68/108 DP16KD.
-  All video regressions re-pass (VRAM/SCREEN/TERM/SCROLL).
-- ✅ **`fpga/board_top.bit` packs (1.1 MB)** — the complete standalone computer
-  (AruviOS + font baked in), ready to flash to a ULX3S / rev-A. `make board`.
+- ✅ **TIMING CLOSED** on the exact rev-A `LFE5UM5G-85F-8BG554I` target with
+  `make board-reva`. Available versus required: TMDS shift 405.68 versus
+  125 MHz, pixel 80.52 versus 25 MHz, and core 8.41 versus 3.2 MHz. The video
+  pipeline fix and all video regressions remain in place.
+- ✅ **`fpga/board_top_reva.bit` packs** for the complete standalone computer
+  (AruviOS + font baked in) using the generated CABGA554 constraints.
 
-**Phase 0 is COMPLETE.** The RTL↔PCB contract (board_top.v ports + board_r1.lpf)
-is frozen and proven through the full open-source flow. Next: Phase 1 (KiCad
-bootcamp on the ULX3S sources).
+**Phase 0 is COMPLETE.** The RTL↔PCB contract (`board_top.v` ports plus the
+generated rev-A LPF) is frozen and proven through the full open-source flow.
+Next: capture and review the rev-A schematic, while developing the optional
+DCUA 1.25 Gb/s loopback proof independently of the standalone-computer path.
 
 ### Gaps that block a bitstream (software side, do BEFORE layout)
 
@@ -93,9 +96,9 @@ SoC is BRAM-only — 128 KB), no ESP32, no ADC, no audio, no OLED.
 
 | # | Block | Part (reference) | Notes |
 |---|---|---|---|
-| 1 | FPGA | **LFE5U-45F-6BG381C** | same package as ULX3S 45F ⇒ same pin planning; ~$40 |
+| 1 | FPGA | **LFE5UM5G-85F-8BG554I** | Rev-A OPN frozen: ECP5-5G, 85K, speed grade 8, industrial temperature; BG554 requires its own footprint, pinout, and LPF |
 | 2 | Power in | USB-C 5V, ESD, polyfuse | one connector for power+FTDI |
-| 3 | Rails | 3 bucks or LDOs: **1.1 V** core, **2.5 V** aux, **3.3 V** I/O | copy ULX3S regulators (AP2112/RT8059-class); sequencing: ECP5 is tolerant, bring 1.1 up with 3.3; add testpoints per rail |
+| 3 | Rails | **1.2 V** ECP5-5G core, **2.5 V** auxiliary, **3.3 V** I/O, plus selected SERDES rails | Do not copy ULX3S's 1.1 V core setting; VCCIO must rise before or with VCC/VCCAUX; add test points per rail and follow `boards/aruvix-ecp5/power-plan.md` |
 | 4 | Clock | 25 MHz 3.3 V oscillator | matches `CLK_HZ`; feeds PLL for video |
 | 5 | Config | SPI NOR **W25Q128** on sysCONFIG pins | standalone boot; also programmable via FTDI |
 | 6 | USB/JTAG/UART | **FT2232H** + EEPROM (93LC56) | ch A = JTAG (openFPGALoader), ch B = UART (the AruviOS shell) — identical to ULX3S flow |
@@ -105,16 +108,19 @@ SoC is BRAM-only — 128 KB), no ESP32, no ADC, no audio, no OLED.
 | 10 | UI | 8 LEDs, 2 buttons (reset + user), power LED | `led[7:0]`, `rst_n_btn` |
 | 11 | Expansion | 2× PMOD (12-pin) | escape hatch for future peripherals |
 | 12 | Debug | JTAG header (backup), testpoints: rails, TX/RX, SPI, PS/2, one TMDS pair | first-board insurance |
+| 13 | Optional high-speed link | One SFP+ cage on DCU0 channel 0 | Up to the FPGA's 5 Gb/s limit; first target is 1.25 Gb/s loopback/SGMII; normal computer operation does not depend on it |
 
 ### Board specs
 
-- **4-layer**: Sig / GND / PWR / Sig. JLCPCB impedance-controlled stackup
-  (JLC04161H-7628); 100 Ω differential for TMDS, keep pairs matched ±0.15 mm.
-- BGA381 = 0.8 mm pitch → 4-layer fanout is known-good (ULX3S is 4-layer);
-  0.2/0.4 via-in-pad not required at this pitch.
+- **6-layer impedance-controlled PCB**: initial target Sig / GND / Sig / PWR /
+  GND / Sig. Finalize the stack and 100 Ohm differential geometries with the
+  fabricator for both TMDS and SERDES.
+- CABGA554 is a 23 mm, 0.8 mm-pitch depopulated package. Lattice documents a
+  four-layer escape with 4 mil trace/space and 7 mil via drills; six layers are
+  selected for cleaner rails, reference planes, and high-speed routing margin.
 - **Assembly: JLCPCB SMT** for at least FPGA + FT2232H + regulators (no
   hand-soldered BGA on a first board). Connectors can be hand-soldered.
-- Size target ~ 80×50 mm.
+- Size target ~ 100×70 mm, provisional until SFP+ cage and connector placement.
 
 ### Pin-planning rules (feed into the board top + .lpf)
 
@@ -133,9 +139,9 @@ SoC is BRAM-only — 128 KB), no ESP32, no ADC, no audio, no OLED.
 |---|---|
 | Bench: iron, hot-air, multimeter, USB microscope, flux/tweezers/wick | $350 |
 | Entry scope (used Rigol DS1054Z-class) + cheap logic analyzer | $450 |
-| Rev-A: 5× 4-layer assembled (JLC) + parts (FPGA ~$40 ea) | $700 |
+| Rev-A: 5× 6-layer impedance-controlled assembled boards + parts | $1000–1500 |
 | Practice board (2-layer, learn the flow, see §4) | $60 |
-| Rev-B respin (assume one) | $700 |
+| Rev-B respin (assume one) | $1000–1500 |
 | Connectors, cables, SD cards, keyboards, spares | $150 |
 | Contingency | ~$600 |
 

@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "status": "lane-ordered provisional placement; not fabrication approved",
+  "intra_pair_pitch_mm": 1.55,
+  "inter_pair_pitch_mm": 2.0,
+  "items": [
+    {"reference": "F2", "position_mm": [153.5, 96.5], "rotation_deg": 0.0, "side": "B"},
+    {"reference": "D8", "position_mm": [138.8, 91.5], "rotation_deg": 0.0},
+    {"reference": "D7", "position_mm": [141.75, 94.0], "rotation_deg": 180.0},
+    {"reference": "D6", "position_mm": [142.35, 91.5], "rotation_deg": 0.0},
+    {"reference": "D5", "position_mm": [145.3, 94.0], "rotation_deg": 180.0},
+    {"reference": "D4", "position_mm": [145.9, 91.5], "rotation_deg": 0.0},
+    {"reference": "D3", "position_mm": [148.85, 94.0], "rotation_deg": 180.0},
+    {"reference": "D2", "position_mm": [149.45, 91.5], "rotation_deg": 0.0},
+    {"reference": "D1", "position_mm": [152.4, 94.0], "rotation_deg": 180.0},
+    {"reference": "C125", "position_mm": [139.5, 97.5], "rotation_deg": 90.0},
+    {"reference": "C124", "position_mm": [141.05, 97.5], "rotation_deg": 90.0},
+    {"reference": "C123", "position_mm": [143.05, 97.5], "rotation_deg": 90.0},
+    {"reference": "C122", "position_mm": [144.6, 97.5], "rotation_deg": 90.0},
+    {"reference": "C121", "position_mm": [146.6, 97.5], "rotation_deg": 90.0},
+    {"reference": "C120", "position_mm": [148.15, 97.5], "rotation_deg": 90.0},
+    {"reference": "C119", "position_mm": [150.15, 97.5], "rotation_deg": 90.0},
+    {"reference": "C118", "position_mm": [151.7, 97.5], "rotation_deg": 90.0}
+  ],
+  "lane_order": [
+    {"lane": 1, "pair": "HDMI_CLK", "polarity": "N", "capacitor": "C125", "esd": "D8"},
+    {"lane": 2, "pair": "HDMI_CLK", "polarity": "P", "capacitor": "C124", "esd": "D7"},
+    {"lane": 3, "pair": "HDMI_D0", "polarity": "N", "capacitor": "C123", "esd": "D6"},
+    {"lane": 4, "pair": "HDMI_D0", "polarity": "P", "capacitor": "C122", "esd": "D5"},
+    {"lane": 5, "pair": "HDMI_D1", "polarity": "N", "capacitor": "C121", "esd": "D4"},
+    {"lane": 6, "pair": "HDMI_D1", "polarity": "P", "capacitor": "C120", "esd": "D3"},
+    {"lane": 7, "pair": "HDMI_D2", "polarity": "N", "capacitor": "C119", "esd": "D2"},
+    {"lane": 8, "pair": "HDMI_D2", "polarity": "P", "capacitor": "C118", "esd": "D1"}
+  ]
+}
