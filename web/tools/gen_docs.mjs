@@ -245,6 +245,15 @@ function boardPage(board, prev, next) {
       ${statusBadges(st)}
       <span class="badge muted">${board.components.length} components</span>
     </div>
+    ${
+      renderFor(board.id, "../")
+        ? `<figure class="board-shot">
+             <img src="${renderFor(board.id, "../")}" width="800" height="600"
+                  alt="3D render of the ${escapeHtml(board.code || board.id)} PCB" loading="lazy">
+             <figcaption>Rendered from the PCB layout. No physical board has been manufactured.</figcaption>
+           </figure>`
+        : ""
+    }
     ${guideLink ? `<p>${guideLink}</p>` : ""}
     ${placeholderNote}
 
@@ -318,6 +327,11 @@ function boardCard(board) {
   return `<a class="card" href="${board.id}.html"
      data-line="${board.line}" data-ready="${readiness(board.status)}"
      data-search="${escapeHtml(`${board.id} ${board.code} ${board.title} ${summary}`.toLowerCase())}">
+    ${
+      renderFor(board.id, "../")
+        ? `<span class="card-media"><img src="${renderFor(board.id, "../")}" alt="" loading="lazy" width="800" height="600"></span>`
+        : `<span class="card-media empty" aria-hidden="true">No layout yet</span>`
+    }
     <span class="card-code">${escapeHtml(board.code || line?.name || "")}</span>
     <h3>${escapeHtml(shortNameLong(board))}</h3>
     <p>${escapeHtml(summary || "Documentation generated from the KiCad source.")}</p>
@@ -692,12 +706,16 @@ function docsHome() {
 /* -------------------------------------------------------------------- run */
 
 function copyAssets() {
-  const src = path.join(repoRoot, "web", "assets");
-  const dest = path.join(outRoot, "assets");
-  fs.mkdirSync(dest, { recursive: true });
-  for (const file of fs.readdirSync(src)) {
-    fs.copyFileSync(path.join(src, file), path.join(dest, file));
-  }
+  // Recursive: assets/ now contains a renders/ subdirectory of board images.
+  fs.cpSync(path.join(repoRoot, "web", "assets"), path.join(outRoot, "assets"), {
+    recursive: true,
+  });
+}
+
+/** Board render if one has been generated; null otherwise. */
+function renderFor(boardId, base) {
+  const file = path.join(repoRoot, "web", "assets", "renders", `${boardId}.png`);
+  return fs.existsSync(file) ? `${base}assets/renders/${boardId}.png` : null;
 }
 
 function main() {

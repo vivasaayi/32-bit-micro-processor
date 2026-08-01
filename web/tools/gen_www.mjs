@@ -52,6 +52,14 @@ function readIfExists(file) {
 
 const t = catalog.totals;
 
+/** One representative board per line for the home-page strip. */
+const HERO_BOARDS = [
+  "axs-007-sht31",
+  "axa-011-rs485",
+  "axo-005-lcd1602",
+  "axc-003-wifi",
+];
+
 /* -------------------------------------------------------------------- home */
 
 function home() {
@@ -76,6 +84,20 @@ function home() {
     <div class="hero-actions">
       <a class="btn primary" href="catalog/index.html">Browse the catalog</a>
       <a class="btn ghost" href="${DOCS}/">Read the documentation</a>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="hero-strip">
+      ${HERO_BOARDS.map((id) => {
+        const b = catalog.boards.find((x) => x.id === id);
+        const src = renderFor(id, "");
+        if (!b || !src) return "";
+        return `<a class="hero-shot" href="${DOCS}/boards/${id}.html">
+          <img src="${src}" alt="${escapeHtml(b.code)} PCB render" loading="lazy" width="800" height="600">
+          <span>${escapeHtml(b.code)}</span>
+        </a>`;
+      }).join("")}
     </div>
   </section>
 
@@ -174,6 +196,11 @@ function catalogPage() {
           (b) => `<a class="card" href="${DOCS}/boards/${b.id}.html"
         data-line="${b.line}" data-level="${b.level || ""}" data-ready="${readiness(b.status)}"
         data-search="${escapeHtml(`${b.id} ${b.code} ${b.title} ${cardBlurb(b, 140)}`.toLowerCase())}">
+        ${
+          renderFor(b.id, "../")
+            ? `<span class="card-media"><img src="${renderFor(b.id, "../")}" alt="" loading="lazy" width="800" height="600"></span>`
+            : `<span class="card-media empty" aria-hidden="true">Layout in progress</span>`
+        }
         <span class="card-code">${escapeHtml(b.code || "")}</span>
         <h3>${escapeHtml(shortTitle(b))}</h3>
         <p>${escapeHtml(cardBlurb(b, 140))}</p>
@@ -412,12 +439,16 @@ function aboutPage() {
 /* -------------------------------------------------------------------- run */
 
 function copyAssets() {
-  const src = path.join(repoRoot, "web", "assets");
-  const dest = path.join(outRoot, "assets");
-  fs.mkdirSync(dest, { recursive: true });
-  for (const file of fs.readdirSync(src)) {
-    fs.copyFileSync(path.join(src, file), path.join(dest, file));
-  }
+  // Recursive: assets/ now contains a renders/ subdirectory of board images.
+  fs.cpSync(path.join(repoRoot, "web", "assets"), path.join(outRoot, "assets"), {
+    recursive: true,
+  });
+}
+
+/** Board render if one has been generated; null otherwise. */
+function renderFor(boardId, base) {
+  const file = path.join(repoRoot, "web", "assets", "renders", `${boardId}.png`);
+  return fs.existsSync(file) ? `${base}assets/renders/${boardId}.png` : null;
 }
 
 function main() {

@@ -26,6 +26,26 @@ To preview locally:
 cd web/dist/docs && python3 -m http.server 8000
 ```
 
+## Board renders
+
+```sh
+web/tools/render_boards.sh          # render boards whose image is missing or stale
+web/tools/render_boards.sh --force  # re-render everything (~3 min for 91 boards)
+```
+
+Produces `assets/renders/<board-id>.png` — a 3D product shot per laid-out board,
+via `kicad-cli pcb render`, on a transparent background so the same image works
+on both the light and dark themes.
+
+**These PNGs are committed to the repo, deliberately.** Cloudflare Pages has
+Node but not KiCad, so renders cannot be produced at deploy time. Run this
+script locally after changing a layout and commit the result; the site build
+itself needs nothing but Node.
+
+Rendering is incremental — a board is skipped when its PNG is newer than its
+`.kicad_pcb` — so re-running costs nothing. Boards with no layout simply have no
+image, and the sites fall back to a "layout in progress" placeholder.
+
 ## How it works
 
 ```
@@ -50,6 +70,7 @@ schematic and rebuild; never edit the generated HTML.
 | Path | Role |
 | --- | --- |
 | `tools/extract_catalog.mjs` | Parses every `.kicad_sch`, builds `data/catalog.json` |
+| `tools/render_boards.sh` | 3D board renders via kicad-cli (run locally, committed) |
 | `tools/gen_www.mjs` | Builds oliyam.com |
 | `tools/gen_docs.mjs` | Builds docs.oliyam.com |
 | `tools/check_links.mjs` | Fails the build on dead internal links |
@@ -94,7 +115,8 @@ revalidate-always for HTML so a deploy is visible immediately.
 
 - `dist/` and `data/catalog.json` are **not committed** — they are derived, and
   Cloudflare regenerates them on every build.
-- Build output is ~11 MB, almost entirely the 546 documentation pages.
+- Build output is ~27 MB for docs and ~16 MB for www; the board renders in
+  `assets/renders/` (16 MB, committed) are copied into both.
 - No build-time environment variables or secrets are needed.
 
 ## Editorial rule
