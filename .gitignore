@@ -207,3 +207,6 @@ boards/**/*-cache.lib
 boards/**/.history/
 boards/**/*.lck
 boards/**/__pycache__/
+
+# Wrangler (Cloudflare CLI) local cache — contains account state, never commit
+.wrangler/
